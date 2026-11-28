@@ -301,8 +301,9 @@ for n, (a, m) in store.items():
             bx = np.array([b[0] for b in bots]); by = np.array([b[1] for b in bots], float)
             lo = np.percentile(by, 35)   # ligne d'ourlet : la partie haute des bords (les franges qui pendent sont coupées)
             k_ = np.polyfit(bx, np.minimum(by, lo + 2), 1)
+            xc_, hw_ = (bx.min() + bx.max()) / 2, max(1, (bx.max() - bx.min()) / 2)
             for x in bx:
-                yl = np.polyval(k_, x)
+                yl = lo - 10 + 12 * np.sqrt(max(0, 1 - ((x - xc_) / hw_) ** 2))   # bas arrondi : plus bas au milieu de la jambe, remonte sur les côtés
                 for y in range(int(yl) - 1, H2):
                     big[y, x, 3] *= float(np.clip(yl - y + .5, 0, 1))
     if n not in LONG:
