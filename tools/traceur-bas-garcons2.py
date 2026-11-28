@@ -93,7 +93,7 @@ for n, x0, x1, ya, yb in P:
     full = ndimage.binary_fill_holes(full)
     bgc = np.median(a[bg], axis=0) if bg.any() else np.array([217, 229, 239])
     dbg = np.sqrt(((a.astype(float) - bgc) ** 2).sum(2))
-    gap = (dbg < 12) | skin | (white & (np.arange(h)[:, None] > bt - 30)) | (~m & (dbg < 22))
+    gap = (dbg < 12) | skin | (white & (np.arange(h)[:, None] > bt - 30) & (n in LONG)) | (~m & (dbg < 22))
     crotch = t + int((bt - t) * (.18 if n != 'jupejean' else 1.1))
     gl, gk = ndimage.label(gap & full)
     for i in range(1, gk + 1):
@@ -124,6 +124,13 @@ for n, x0, x1, ya, yb in P:
     for i in range(1, hn + 1):
         c = hl == i
         if c.sum() < 40 and not (c[0].any() or c[-1].any() or c[:, 0].any() or c[:, -1].any()): full[c] = True
+    if n not in LONG:
+        # shorts : le bas (bandes blanches, ourlet) est gardé tel que dessiné — tout ce qui n'est ni fond ni peau, sous l'ourlet repéré
+        ys2 = np.nonzero(full.any(1))[0]; xs2 = np.nonzero(full.any(0))[0]
+        zone2 = np.zeros_like(full); zone2[max(0, ys2.max() - 25):, xs2.min():xs2.max() + 1] = True
+        cloth = ~bg & ~ndimage.binary_dilation(skin, iterations=1) & (dbg > 18)
+        full = full | (zone2 & cloth)
+        lab2, n2 = ndimage.label(full); full = lab2 == (np.argmax(ndimage.sum(full, lab2, range(1, n2 + 1))) + 1)
     m = full; a = out
     masks[n] = m
     cv2.imwrite(f'{SP}/mask-{n}.png', np.dstack([a, (m * 255).astype(np.uint8)]))
@@ -292,6 +299,15 @@ for n, (a, m) in store.items():
     cols = np.where((big[..., 3] > 0).any(0))[0]; c0_ = max(0, cols.min() - 1); big = big[:, c0_:cols.max() + 2]
     shift = PAD - c0_
     if n not in LONG:
+        # shorts : trous dans le tissu (entre les bandes) bouchés
+        Ah = big[..., 3] > 100; Af = Ah.copy()
+        for y in range(Af.shape[0]):
+            q = np.nonzero(Ah[y])[0]
+            if len(q): Af[y, q.min():q.max() + 1] = True
+        holes = Af & ~Ah
+        if holes.any():
+            rgb5 = np.clip(big[..., :3], 0, 255).astype(np.uint8); rgb5 = cv2.inpaint(rgb5, holes.astype(np.uint8), 3, cv2.INPAINT_TELEA)
+            big[..., :3] = np.where(holes[..., None], rgb5, big[..., :3]); big[..., 3] = np.where(holes, 255, big[..., 3])
         # shorts : les deux jambes se rejoignent au milieu (elles couvrent l'intérieur des cuisses), couture fine au centre
         A0 = big[..., 3] > 128; H2, W2 = A0.shape; cxs = W2 / 2; gap = np.zeros(A0.shape, bool)
         for y in range(H2):
@@ -328,9 +344,35 @@ for n, (a, m) in store.items():
             k_ = np.polyfit(bx, np.minimum(by, lo + 2), 1)
             xc_, hw_ = (bx.min() + bx.max()) / 2, max(1, (bx.max() - bx.min()) / 2)
             for x in bx:
-                yl = lo - 10 + 12 * np.sqrt(max(0, 1 - ((x - xc_) / hw_) ** 2))   # bas arrondi : plus bas au milieu de la jambe, remonte sur les côtés
-                for y in range(int(yl) - 1, H2):
-                    big[y, x, 3] *= float(np.clip(yl - y + .5, 0, 1))
+                yl = (lo - 10 + 12 * np.sqrt(max(0, 1 - ((x - xc_) / hw_) ** 2))) if n != 'gshortbandes' else (np.percentile(by, 40) - 2 + 4 * np.sqrt(max(0, 1 - ((x - xc_) / hw_) ** 2)))   # short à bandes : coupé sous la bande noire du bas, les deux bandes blanches restent entières
+                # bord net : les 4 px au-dessus du bord prennent la couleur du tissu juste au-dessus (plus de liseré clair ni de franges)
+                y4 = int(yl) - 6
+                if 0 <= y4 < H2:
+                    for y in range(y4 + 1, min(H2, int(yl) + 2)):
+                        if not (n == 'gshortbandes'): big[y, x, :3] = big[y4, x, :3] * .92 + big[y, x, :3] * .08   # bas arrondi : plus bas au milieu de la jambe, remonte sur les côtés
+                yi = int(yl)
+                src_y = max(0, yi - 7)
+                for y in range(max(0, yi - 5), min(H2, yi + 2)):   # bord du bas propre : tissu repris juste au-dessus (plus de franges)
+                    if big[src_y, x, 3] > 200 and n != 'gshortbandes': big[y, x, :3] = big[src_y, x, :3] * .93   # (short à bandes : les bandes du bas restent)
+                full_ = big[src_y, x, 3] > 200
+                if n == 'gshortbandes' and full_:   # trous dans la bande du bas : bouchés avec la couleur au-dessus
+                    for y in range(max(0, yi - 8), min(H2, yi + 2)):
+                        if big[y, x, 3] < 200: big[y, x, :3] = big[y - 1, x, :3]
+                for y in range(max(0, yi - 5), H2):   # alpha recalculé : plein jusqu'au bord, bord anti-crénelé, rien dessous
+                    big[y, x, 3] = 255 * float(np.clip(yl - y + .5, 0, 1)) if full_ else big[y, x, 3] * float(np.clip(yl - y + .5, 0, 1))
+            if n == 'gshortbandes':
+                # bas à bandes : profil propre (noir / blanc / noir / blanc / noir) pris au milieu de la jambe, recopié sur toute la largeur en suivant l'arrondi
+                D = int(SPEC.get('bandes', 24))
+                yls = {x: (np.percentile(by, 40) - 2 + 4 * np.sqrt(max(0, 1 - ((x - xc_) / hw_) ** 2))) for x in bx}
+                mid = [x for x in bx if abs(x - xc_) < hw_ * .35]
+                prof = np.median(np.array([[big[int(yls[x]) - d, x, :3] for d in range(D)] for x in mid]), 0)
+                for x in bx:
+                    yi = int(yls[x])
+                    for d in range(D):
+                        y = yi - d
+                        if 0 <= y < H2 and (big[y, x, 3] > 0 or d > 0):
+                            big[y, x, :3] = prof[d]
+                            if d > 0: big[y, x, 3] = 255
     if n not in LONG:
         rr_ = np.nonzero((big[..., 3] > 20).any(1))[0]; big = big[:rr_.max() + 1]   # plus de lignes vides sous l'ourlet
     else:
