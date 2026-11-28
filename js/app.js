@@ -777,7 +777,7 @@ function body(s,p,sk,skD,skDD,skL){
  <pattern id="${p}qlt" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 H20 M0,0 V20" stroke="#000" stroke-opacity=".2" stroke-width="1.4"/></pattern></defs>`;
  let o=`<ellipse cx="200" cy="878" rx="80" ry="9" fill="#000" opacity=".13"/>`;
   {/* jean long décalqué : les jambes ne sont dessinées que sous l'ourlet (elles ne dépassent jamais sur les côtés) */
-   const JA=typeof JEAN_ART!=='undefined'&&s.bottom!=='bermuda'&&s.bottom!=='jupejean'&&!(s.dress&&s.dress!=='aucune')&&JEAN_ART[s.bottom],hy=JA?(JEAN_PROF[s.bottom]||s.bottom==='joggajust'||SHORTS_G.includes(s.bottom)?376+JA.h*(856-376)/JEAN_ART.mom.h-6:900):0;/* pantalons longs décalqués : les jambes restent cachées (elles ne dépassent pas entre les deux jambes du pantalon) */
+   const JA=typeof JEAN_ART!=='undefined'&&s.bottom!=='bermuda'&&s.bottom!=='jupejean'&&!(s.dress&&s.dress!=='aucune')&&JEAN_ART[s.bottom],hy=JA?SHORTS_G.includes(s.bottom)?440:(JEAN_PROF[s.bottom]||s.bottom==='joggajust'?376+JA.h*(856-376)/JEAN_ART.mom.h-6:900):0;/* pantalons longs décalqués : les jambes restent cachées (elles ne dépassent pas entre les deux jambes du pantalon) */
    o+=(JA?`<defs><clipPath id="${p}lgc"><rect x="0" y="${fx(hy)}" width="400" height="700"/></clipPath></defs><g clip-path="url(#${p}lgc)">`:'')+[-1,1].map(k=>`<path d="${legD(G,k)}" fill="${LM}"/>`).join('')+(JA?'</g>':'')}
  o+=`<path d="${torsoD(G,478,0,'flat')}" fill="${sk}"/><ellipse cx="200" cy="398" rx="2.2" ry="3.5" fill="${skDD}" opacity=".45"/>`;
  if(G.f)o+=LN('M170,360 Q186,372 200,378 Q214,372 230,360',skD,1.5,.25);

@@ -89,7 +89,7 @@ for n, x0, x1, ya, yb in P:
     lt_ = np.zeros_like(full); lt_[bt - 24:] = ((L > max(medL + 35, 150)) if n not in PALE else (L > 236))[bt - 24:]
     ll, ln = ndimage.label(lt_)
     for i in range(1, ln + 1):
-        if n in LONG and np.where(ll == i)[0].max() >= bt - 3: full[ll == i] = False   # chaussures (blanches, touchent le bas)
+        pass   # chaussures : le cadre s'arrête au-dessus (rien à retirer)   # chaussures (blanches, touchent le bas)
     full = ndimage.binary_fill_holes(full)
     bgc = np.median(a[bg], axis=0) if bg.any() else np.array([217, 229, 239])
     dbg = np.sqrt(((a.astype(float) - bgc) ** 2).sum(2))
@@ -287,10 +287,35 @@ for n, (a, m) in store.items():
     big = cv2.resize(rgba, None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC)
     PAD = 40
     big = np.pad(np.clip(big, 0, 255), ((0, 0), (PAD, PAD), (0, 0)))
-    if n in LONG and abs(big.shape[0] - ART['mom']['h']) > 4: big = cv2.resize(big, (big.shape[1], int(ART['mom']['h'])), interpolation=cv2.INTER_CUBIC)   # pantalons longs : de la taille aux chaussures
+    if n in LONG: big = cv2.resize(big, (big.shape[1], int(ART['mom']['h'] * 1.035)), interpolation=cv2.INTER_CUBIC)   # pantalons longs : l'ourlet tombe sur les chaussures   # pantalons longs : de la taille aux chaussures
     big = fit_body(n, big)
     cols = np.where((big[..., 3] > 0).any(0))[0]; c0_ = max(0, cols.min() - 1); big = big[:, c0_:cols.max() + 2]
     shift = PAD - c0_
+    if n not in LONG:
+        # shorts : bas net — sous chaque jambe, ligne droite d'un coin à l'autre de l'ourlet, bord adouci sur 1 px
+        A_ = big[..., 3] > 128; H2, W2 = A_.shape; cx2 = W2 / 2
+        for side in (0, 1):
+            xs_ = np.arange(W2)[(np.arange(W2) < cx2) if side == 0 else (np.arange(W2) >= cx2)]
+            bots = [(x, np.nonzero(A_[:, x])[0].max()) for x in xs_ if A_[:, x].any()]
+            if len(bots) < 6: continue
+            bx = np.array([b[0] for b in bots]); by = np.array([b[1] for b in bots], float)
+            lo = np.percentile(by, 35)   # ligne d'ourlet : la partie haute des bords (les franges qui pendent sont coupées)
+            k_ = np.polyfit(bx, np.minimum(by, lo + 2), 1)
+            for x in bx:
+                yl = np.polyval(k_, x)
+                for y in range(int(yl) - 1, H2):
+                    big[y, x, 3] *= float(np.clip(yl - y + .5, 0, 1))
+    if n not in LONG:
+        rr_ = np.nonzero((big[..., 3] > 20).any(1))[0]; big = big[:rr_.max() + 1]   # plus de lignes vides sous l'ourlet
+    else:
+        # bas des pantalons : reste clair des chaussures de la planche (traînées à l'ourlet) repeint avec le tissu au-dessus
+        H3 = big.shape[0]; y9 = int(H3 * .9); A3 = big[..., 3] > 128; Lb = big[..., :3].mean(-1)
+        med = np.median(Lb[:y9][A3[:y9]]); stripe = (Lb[int(H3 * .4):y9] > med + 60).mean(0) > .5   # colonnes des bandes (claires sur toute la hauteur)
+        bad = np.zeros(A3.shape, bool); bad[y9:] = (Lb[y9:] > med + 45) & A3[y9:] & ~stripe[None, :]
+        bad = ndimage.binary_dilation(bad, iterations=1) & A3
+        if bad.any():
+            rgb3 = np.clip(big[..., :3], 0, 255).astype(np.uint8); rgb3 = cv2.inpaint(rgb3, bad.astype(np.uint8), 4, cv2.INPAINT_TELEA)
+            big[..., :3] = np.where(bad[..., None], rgb3, big[..., :3])
     big = np.clip(big, 0, 255).astype(np.uint8)
     from PIL import Image
     Image.fromarray(big, 'RGBA').save(os.path.join(R, f'assets/bas/jean-{n}.png'), optimize=True)
