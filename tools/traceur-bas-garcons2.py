@@ -292,6 +292,31 @@ for n, (a, m) in store.items():
     cols = np.where((big[..., 3] > 0).any(0))[0]; c0_ = max(0, cols.min() - 1); big = big[:, c0_:cols.max() + 2]
     shift = PAD - c0_
     if n not in LONG:
+        # shorts : les deux jambes se rejoignent au milieu (elles couvrent l'intérieur des cuisses), couture fine au centre
+        A0 = big[..., 3] > 128; H2, W2 = A0.shape; cxs = W2 / 2; gap = np.zeros(A0.shape, bool)
+        for y in range(H2):
+            q = np.nonzero(A0[y])[0]
+            if len(q) < 4: continue
+            L_ = q[q < cxs]; R_ = q[q >= cxs]
+            if len(L_) and len(R_):
+                l1, r0 = L_.max(), R_.min()
+                if r0 - l1 > 1: gap[y, l1 + 1:r0] = True
+        # bande claire restée au centre (fond de la planche entre les jambes) : repeinte avec le tissu
+        Lc = big[..., :3].mean(-1); yy0 = int(H2 * .25)
+        for y in range(yy0, H2):
+            q = np.nonzero(A0[y])[0]
+            if not len(q): continue
+            c0, c1 = int(cxs) - 7, int(cxs) + 7
+            ref_ = np.median(Lc[y, max(0, c0 - 14):c0][A0[y, max(0, c0 - 14):c0]]) if A0[y, max(0, c0 - 14):c0].any() else None
+            if ref_ is None: continue
+            gap[y, c0:c1] |= (Lc[y, c0:c1] > ref_ + 30) | ~A0[y, c0:c1]
+        gap = ndimage.binary_dilation(gap, iterations=1)
+        gap[:, :int(cxs) - 9] = False; gap[:, int(cxs) + 9:] = False
+        if gap.any():
+            rgb4 = np.clip(big[..., :3], 0, 255).astype(np.uint8); rgb4 = cv2.inpaint(rgb4, gap.astype(np.uint8), 5, cv2.INPAINT_TELEA)
+            big[..., :3] = np.where(gap[..., None], rgb4, big[..., :3]); big[..., 3] = np.where(gap, 255, big[..., 3])
+            ci = int(round(cxs)); rows_ = np.nonzero(gap.any(1))[0]
+            for y in rows_: big[y, ci - 1:ci + 1, :3] *= .8   # couture
         # shorts : bas net — sous chaque jambe, ligne droite d'un coin à l'autre de l'ourlet, bord adouci sur 1 px
         A_ = big[..., 3] > 128; H2, W2 = A_.shape; cx2 = W2 / 2
         for side in (0, 1):
