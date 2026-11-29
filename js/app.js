@@ -4296,7 +4296,7 @@ function ltOf(id){G.lt=G.lt||{};if(!G.lt[id]||!LT[G.lt[id]]){const W=LT_W[FICHES
  if(G.lt[id]==='ex'){G.ltEx=G.ltEx||{};if(!G.ltEx[id]){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y));if(L.length)G.ltEx[id]=pickR(L);else G.lt[id]='jaloux'}}
  return G.lt[id]}
 const ltLbl=id=>LT[ltOf(id)].l[FICHES[id]&&FICHES[id].g==='f'?0:1];
-function ltReveal(id,why){G.ltSeen=G.ltSeen||{};if(G.ltSeen[id])return;G.ltSeen[id]=1;note(P(`💡 ${WHO[id].name} en amour : ${ltLbl(id)}${why?' — '+why:''}`))}
+function ltReveal(id,why){G.ltSeen=G.ltSeen||{};G.ltSeen[id]=1}/* le profil reste une surprise : rien n'est affiché au joueur (Prescillia) */
 function ltCyc(){const id=G.partner;if(!id||!isNpc(id))return null;
  if(!G.ltc||G.ltc.id!==id){const t=ltOf(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   G.ltc={id,s:G.day,end:t==='bombing'?G.day+R(18,30):t==='ex'?G.day+R(10,24):t==='enchaine'?G.day+R(12,22):t==='badboy'?G.day+R(10,18):null,nice:0,bad:0,cheat:null,alone:-9,exi:0}}
@@ -5695,7 +5695,7 @@ function openFiche(id){
  openSheet(`<div class="row" style="justify-content:flex-end"><button class="gbtn ghost" type="button" data-close aria-label="Fermer">✕</button></div>
  <div class="full-av">${render(avOf(id),FVB,uid(),true)}</div><h2 style="text-align:center">${esc(fullNameOf(id))}, ${f.age} ans</h2><p class="muted" style="text-align:center">${n.handle} · ${statusOf(id)}</p>
  <div class="card felt"><span class="eyebrow">Ce qu${/^[aeiouy]/.test(ilElle(id))?"'":"e "}${ilElle(id)} pense de toi</span><p style="margin:0">${esc(ressenti(id))}</p>${gaugesHTML(id)}</div>
- ${ltFicheHTML(id)}${ficheInfo(id)}
+ ${ficheInfo(id)}
  ${learned(id,'relations')?`<div class="card list"><span class="eyebrow">Ses liens en ce moment</span>${rels}</div>`:''}
  ${phoneCard(id)}`,true);
 }
