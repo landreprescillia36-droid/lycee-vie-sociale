@@ -2164,7 +2164,7 @@ const FICHES={
   amour:"Réservé ; cherche une fille intelligente, curieuse, indépendante, avec qui avoir de vraies discussions ; maladroit pour dire ses sentiments, les montre par des actes ; a du mal à mettre ses études de côté.",
   parle:"Précis et réfléchi, langage assez soutenu mais naturel pour ses 18 ans (pas comme un prof) ; aime expliquer et corrige gentiment ; emojis occasionnels 🤓 😅 📚 ; dit « Techniquement… », « Si on y réfléchit… », « Ce n'est pas exactement ça », « Je pense que… », « C'est assez intéressant », « Logiquement, ça devrait fonctionner », « Je ne suis pas totalement d'accord ».",
   relations:"Légère rivalité scolaire avec Kellian ; apprécie la créativité d'Ethan ; trouve Willan épuisant mais reconnaît qu'il détend l'atmosphère ; s'entend bien avec Jessica et Jade"},
-sacha:{g:'m',o:'homo',age:17,soc:.7,stud:.3,rom:.8,hum:.7,
+sacha:{g:'m',o:'hetero',age:17,soc:.7,stud:.3,rom:.8,hum:.7,
   passe:"Musicien autodidacte, il publie ses sons en ligne et rêve d'en vivre malgré l'avis de son père.",
   famille:"Père chef d'entreprise exigeant, mère chanteuse de gwo ka, un demi-frère plus âgé.",
   qualites:"Créatif, charmeur, ouvert",defauts:"Rêveur, toujours en retard, évite les conflits",
