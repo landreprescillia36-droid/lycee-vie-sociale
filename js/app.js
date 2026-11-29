@@ -1,5 +1,5 @@
 /* numéro de version visible dans l'appli (à augmenter avec VERSION dans sw.js) */
-const APP_VERSION='183';
+const APP_VERSION='184';
 /* gemmes mises de côté pour l'instant (demande de Prescillia) : le compteur G.gems continue en silence,
    mais rien ne les montre, ne les coûte ni ne les annonce. Remettre à true pour les réactiver. */
 const GEMS_ON=false;
@@ -3593,7 +3593,7 @@ function raisonNote(id){const r=raisInit(),k=raisK(),t=r.told[id],me_=nameOf('me
  if(t==='vague'||t==='refus')return `${me_} est resté·e vague sur la raison de son changement de lycée. Ça t'intrigue (${ty}).`;
  return `Tu ne sais pas encore pourquoi ${me_} a changé de lycée : ${(G.met[id]||0)<3?'demande-le-lui un jour':'tu peux le lui demander'}, selon ton caractère (${ty}).`}
 /* question en vrai, à la récré ou à la cantine, pendant les premières semaines */
-function raisAskTick(ph){const r=raisInit(),sd=schoolDay(G.day);if(!sd||sd>45||vsHome()||r.asked.day===G.day||G.asleep||!$('sheet').hidden||cevOpen)return;
+function raisAskTick(ph){const r=raisInit(),sd=schoolDay(G.day);if(Object.keys(r.asked).some(k=>k!=='day')||!sd||sd>45||vsHome()||r.asked.day===G.day||G.asleep||!$('sheet').hidden||cevOpen)return;
  if(!['recre','dej'].includes(ph.type)||Math.random()>.35*popK())return;const map=presence(ph),here=(map[G.place]||[]).filter(id=>!r.told[id]&&!r.asked[id]);if(!here.length)return;
  const id=pickR(here);r.asked[id]=G.day;r.asked.day=G.day;raisPop(id)}
 function raisPop(id){const k=raisK(),ty=RTYPE[id]||'bienv',A=RA[k];
