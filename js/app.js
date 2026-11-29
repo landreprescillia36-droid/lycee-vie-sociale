@@ -2738,7 +2738,7 @@ ${(G.met[id]||0)<3?`IMPORTANT : ${nameOf('me')} est ${nouv()} au lycée cette an
 ${nameOf('me')} : personnalité « ${persoL(me().perso,me().sexe)} »${(G.met[id]||0)>=2&&passOf('me').length?`, passions : ${passTxt('me')}${sharedPass(id,'me').length?` (vous partagez : ${sharedPass(id,'me').map(p=>PASS[p].n.toLowerCase()).join(', ')} — parlez-en avec plaisir)`:''}`:''}.
 ${raisonNote(id)}
 Tes passions : ${passTxt(id)}. Elles colorent tes sujets de conversation et tes propositions de sorties.
-${socNote(id)}${G.partner===id?`\nTu es en couple avec ${nameOf('me')} : appelle cette personne par son prénom ou par ton petit surnom pour elle (« ${petName(id)} »), jamais « frère », « sœur », « gros », « frr » ni « bro ».`:''}
+${socNote(id)}${loveNote(id)}${G.partner===id?`\nTu es en couple avec ${nameOf('me')} : appelle cette personne par son prénom ou par ton petit surnom pour elle (« ${petName(id)} »), jamais « frère », « sœur », « gros », « frr » ni « bro ».`:''}
 ${nameOf('me')} est ${SEXL[me().sexe]}${me().sexe==='f'?' : parle-lui au féminin (accords, « la nouvelle », « contente »…)':me().sexe==='m'?' : parle-lui au masculin (accords, « le nouveau », « content »…)':' : utilise des formulations neutres pour parler de cette personne'}. ${npcLikesMe(id)?'':S(id,`Tu n'es pas attiré·e par son genre : si ${nameOf('me')} te drague, reste gentil·le mais fais comprendre que c'est amical, et garde "amour" à 0.`)}`;
 }
 function buildPrompt(id){
@@ -3438,7 +3438,9 @@ const proposalText=(id,pl)=>{if(isMine(id))return genderize(pickR([`J'aimerais q
 async function sendChat(text){
  text=(text||'').trim();if(!text||!chat||busyId)return;const id=chat.id;
  if(G.partner===id)pcCare(2,'msg');if(isNpc(id)){phInit();G.knows[id]=1}/* tu lui écris : il ou elle a ton numéro, sa réponse arrive */
- pushMsg(id,'me',text);bdayWish(id,text);needUp('soc',isFam(id)?2:3);G.st.msgs++;if(isFam(id))G.st.famTalks++;busyId=id;drawChatMsgs();
+ pushMsg(id,'me',text);bdayWish(id,text);needUp('soc',isFam(id)?2:3);G.st.msgs++;if(isFam(id))G.st.famTalks++;
+ if(isNpc(id)&&ltSilent(id)){saveG();drawChatMsgs();setTimeout(()=>toast(`${WHO[id].name} a vu ton message`),1200);return}
+ busyId=id;drawChatMsgs();
  let out=null;const li=isNpc(id)?loveIntent(id,text):null;
  if(li){await new Promise(r=>setTimeout(r,900+Math.random()*900));out={reponse:li.txt,amitie:1,amour:0}}
  else if(SAMPLE){try{out=await SAMPLE.json(buildPrompt(id),{modelTier:'quick',cache:false})}catch(e){if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code))SAMPLE=null;out=null}}
@@ -3679,7 +3681,7 @@ function partnerTick(){
  const busy=G.plans.some(x=>x.by===id&&x.day===d&&(x.status==='accepted'||x.status==='hour'))||(G.outS&&G.outS.with===id);
  const seen=new Set((G.threads[id]||[]).slice(-40).map(m=>m.text)),pickR=L=>{const f=L.filter(x=>!seen.has(genderize(x,id)));return (f.length?f:L)[Math.floor(Math.random()*(f.length||L.length))]};/* pas deux fois la même phrase de suite */
  const say=(txt,ex)=>{pushMsg(id,'them',genderize(txt,id),ex);G.lastPing[id]=d*1440+G.min};
- pcEvents();if(!G.partner)return;const pc=pcInit();if(pc&&(pc.cold>=d||pc.ev===d||pc.h<30&&Math.random()<.6))return;/* fâché·e ou en froid : pas de mots doux */
+ pcEvents();if(!G.partner||ltMuted(id))return;const pc=pcInit();if(pc&&(pc.cold>=d||pc.ev===d||pc.h<30&&Math.random()<.6))return;/* fâché·e ou en froid : pas de mots doux */
  /* le matin : « bien dormi ? » ; le soir : « bonne nuit » */
  if(h>=7&&h<=9&&!done('m')&&Math.random()<(h===9?1:.5)){set('m');say(pickR(PT_MATIN(pn)));return}
  if(h===22&&!done('n')){set('n');say(pickR(PT_SOIR(pn)));return}
@@ -3695,6 +3697,7 @@ function partnerTick(){
  if(h>=19&&h<=21&&d-(G.ptCall??-9)>=2&&Math.random()<.3){G.ptCall=d;say(pickR([`Je peux t'appeler ${pn} ? J'ai envie d'entendre ta voix 🥺`,`T'es dispo ? Je t'appelle 📞❤️`,`Je peux t'appeler deux minutes ? Tu me manques`,`On s'appelle ce soir ${pn} ? 📞`,`J'ai trop de trucs à te raconter, je peux t'appeler ? 😄`,`T'as cinq minutes pour moi ? Je t'appelle 🥰`,`Je m'ennuie sans toi… je t'appelle ? 📞`]),{mq:{k:'pcall',o:['Oui, appelle-moi 🥰','Pas maintenant']}});return}
  /* un cadeau, de temps en temps */
  if(h>=12&&h<=20&&d-(G.ptGift??-99)>=6&&Math.random()<.12){G.ptGift=d;const [g,e]=pickR(PT_GIFTS);say(pickR([`Je t'ai pris un petit truc… ${g} ${e} Je te le donne demain 🥰`,`J'ai vu ${g} et j'ai pensé à toi ${e} C'est pour toi ❤️`,`Surprise ${e} ${g}, parce que je t'aime`,`Ferme les yeux… ${e} ${g} ! Pour toi ${pn} 🥰`,`J'ai un cadeau pour toi : ${g} ${e} Pas de raison, juste parce que c'est toi`,`Devine ce que je t'ai acheté ? ${g} ${e} J'espère que ça va te plaire 🥹`,`${e} ${g}… parce que tu le mérites ❤️`]));G.ptGot=G.ptGot||[];G.ptGot.push({id,g,e,day:d});relChange(id,0,1);needUp('fun',8);note(`🎁 ${WHO[id].name} t'a offert ${g}`);toast(`🎁 ${WHO[id].name} t'a offert ${g} ${e}`);return}
+ if(ltHoney(id)&&h>=12&&h<=21&&!done('lb')&&Math.random()<.2){set('lb');say(pickR(LT_HONEY(pn)));return}
  /* « tu me manques » */
  if(h>=12&&h<=21&&!done('mq')&&d-(G.ptCall??-9)>0&&Math.random()<.06){set('mq');say(pickR(PT_MANQUE(pn)))}
 }
@@ -3738,7 +3741,7 @@ function formCouple(a,b,why){if(coupleOf(a)||coupleOf(b))return false;G.couples.
 /* G.pc : h = santé du couple (0 à 100), last = dernier jour où tu as pris soin de la relation, cold = boude jusqu'à ce jour,
    tent = camarade qui le ou la tente (vraie rumeur possible), ev = dernier jour d'un souci (dispute, reproche, rumeur) */
 function pcInit(){const id=G.partner;if(!id||!isNpc(id))return null;if(!G.pc||G.pc.id!==id)G.pc={id,h:75,last:G.day,cold:-1,tent:null,ev:G.day-2,low:0,care:{}};return G.pc}
-function pcCare(n,k){const c=pcInit();if(!c)return;if(k){if(c.care[G.day+k])return;c.care[G.day+k]=1}c.h=clamp(c.h+n,0,100);if(n>0)c.last=G.day}
+function pcCare(n,k){const c=pcInit();if(!c)return;if(k){if(c.care[G.day+k])return;c.care[G.day+k]=1}ltNice(n);c.h=clamp(c.h+n,0,100);if(n>0)c.last=G.day}
 const pcTxt=h=>h>=80?'Fusionnel 💞':h>=60?'Ça va bien 😊':h>=40?'Un peu tendu 😕':h>=20?'Ça va mal 😣':'Au bord de la rupture 💔';
 const capF=s=>s.replace(/^./,c=>c.toUpperCase());
 /* chaque matin */
@@ -3748,7 +3751,7 @@ function pcDay(){const c=pcInit();if(!c)return;const id=c.id,gap=G.day-c.last;
  if(!c.tent&&c.h<45&&Math.random()<.12){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y)&&!coupleOf(y));if(L.length)c.tent=pickR(L)}
  if(c.tent&&c.h>=70&&Math.random()<.3)c.tent=null;
  c.low=c.h<10?c.low+1:0;
- if(c.low>=2||c.tent&&c.h<25&&Math.random()<.15)pcLeave(id)}
+ if((c.low>=2||c.tent&&c.h<25&&Math.random()<.15)&&ltOf(id)!=='distant')pcLeave(id)}
 /* il ou elle te quitte */
 function pcLeave(id){const c=G.pc,y=c&&c.tent;pushMsg(id,'them',genderize(pickR(y?[`Faut que je te dise un truc… je crois que je ressens quelque chose pour ${CNAME(y)}. Je préfère arrêter avant de te faire plus de mal 💔`]:["Faut qu'on parle… je crois que c'est mieux qu'on arrête. Ça marche plus entre nous 💔","Je t'aime bien, mais je suis plus heureux·se avec toi… on arrête là 💔","J'ai beaucoup réfléchi… je crois qu'on devrait se séparer. Pardon 💔"]),id));
  breakUp(id,1,1);G.pc=null;if(y&&!coupleOf(y)&&crCan(y,id))setTimeout(()=>{if(!coupleOf(id)&&!coupleOf(y))formCouple(id,y,'tent')},10)}
@@ -3762,6 +3765,7 @@ function pcFightPick(id){const c=G.pc,pn=petName(id),ids=NPCS.map(n=>n.id).filte
  const sad=L.filter(x=>x.just);return pickR(sad.length&&Math.random()<.7?sad:L)}
 function pcEvents(){const c=pcInit();if(!c)return;const id=c.id,h=Math.floor(G.min/60),d=G.day,ph=phase();
  if(ph.type==='cours'||h<12||h>21||c.cold>=d||d-c.ev<2)return;
+ if(ltEvents(c))return;
  /* elle ou il te reproche de le ou la délaisser */
  if(c.h<45&&Math.random()<.15){c.ev=d;pushMsg(id,'them',genderize(pickR(["J'ai l'impression que tu t'intéresses plus à moi…","On se parle presque plus… il se passe quoi ? 😔","Tu me manques, mais j'ai l'impression que c'est pas réciproque 🥺"]),id),
   {mq:{k:'pneg',o:['Pardon, je vais faire plus attention ❤️','On se voit ce week-end ? Rien que nous deux ❤️',P('Je suis juste débordé·e avec les cours'),P('T\'es trop collant·e')],d:{}}});return}
@@ -3773,11 +3777,11 @@ MQ_FX.pneg=(id,j)=>{const c=pcInit();if(!c)return '';
  if(j===0){pcCare(6);c.prom=G.day;return pickR(["D'accord… je te crois ❤️","Merci… j'avais besoin de l'entendre 🥺","Ok ❤️ Tu me manquais c'est tout"])}
  if(j===1){pcCare(10);G.ptRdv=null;return pickR(["Oui !! 🥰 J'ai trop hâte","Tu sais parler toi 😏❤️ Avec plaisir","Rien que nous deux… j'adore l'idée 🥰"])}
  if(j===2){pcCare(2);return pickR(["Je comprends… mais un message ça prend deux secondes 😕","Ok… fais juste un effort stp","Mouais… le bac, toujours le bac 😮‍💨"])}
- c.h=clamp(c.h-14,0,100);c.cold=G.day+1;relChange(id,-4,-6);return pickR(["Collant·e ?? Ok. Je te laisse tranquille alors.","Wow. Merci 🙃","Ok… je retiens."])};
+ ltNice(-4);c.h=clamp(c.h-14,0,100);c.cold=G.day+1;relChange(id,-4,-6);return pickR(["Collant·e ?? Ok. Je te laisse tranquille alors.","Wow. Merci 🙃","Ok… je retiens."])};
 MQ_FX.pfight=(id,j,d)=>{const c=pcInit();if(!c)return '';const J=d.just;
  const E=J?[[8,0,["Merci de le reconnaître… je t'aime ❤️","Ok… on oublie ça 🥺❤️","Ça me touche que tu t'excuses ❤️"]],[1,0,["Mouais… fais attention quand même","Ok… mais j'ai pas trop aimé"]],[-12,2,["Moi j'exagère ?? Ok. Laisse tomber.","Wow. Je vais pas me battre pour ça 😒","Bonne soirée."]],[-8,1,["Tu changes de sujet, comme d'hab…","Super, tu m'écoutes même pas 😒"]]]
   :[[3,0,["Bon… ok 😌","Merci, c'est oublié ❤️"]],[8,0,["Ah… ok, j'avais mal compris. Désolé·e 🥺","T'as raison, j'ai abusé. Pardon ❤️","Ok je me suis fait des films… pardon 🙈"]],[-3,0,["…ok, peut-être que j'exagère un peu 😕","Ok ok… j'étais juste jaloux·se 😶"]],[-6,1,["Tu veux même pas en parler ? 😒","D'accord. Fais comme tu veux."]]];
- const [n,cold,L]=E[j];c.h=clamp(c.h+n,0,100);if(n>0)c.last=G.day;if(cold){c.cold=G.day+cold-1;G.pfight=G.day;relChange(id,-2,-4)}else if(n>0)relChange(id,1,2);return pickR(L)};
+ const [n,cold,L]=E[j];c.h=clamp(c.h+n,0,100);if(j===2)ltNice(-3);if(n>0)c.last=G.day;if(cold){c.cold=G.day+cold-1;G.pfight=G.day;relChange(id,-2,-4)}else if(n>0)relChange(id,1,2);return pickR(L)};
 /* ce qu'on vient te raconter */
 function pcInformer(id){const L=NPCS.map(n=>n.id).filter(x=>x!==id&&hasNum(x)&&G.rel[x].ami>=25);if(G.rival&&G.rival!==id&&hasNum(G.rival)&&Math.random()<.35)return G.rival;return L.length?pickR(L):null}
 function pcRumor(inf,id){const c=G.pc,P2=prn(id),N=CNAME(id),lie=inf===G.rival||Math.random()<.4;
@@ -3879,7 +3883,7 @@ function advFollow(){const s=socInit();s.adv.filter(x=>!x.done&&G.day>=x.due).fo
  if(t)pushMsg(a,'them',t)});s.adv=s.adv.filter(x=>!x.done||G.day-x.due<20)}
 
 /* ---------- vie sociale autonome, chaque matin ---------- */
-function socialDay(){const s=socInit(),ids=NPCS.map(n=>n.id);pcDay();
+function socialDay(){const s=socInit(),ids=NPCS.map(n=>n.id);pcDay();ltDay();
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=ids[i],b=ids[j],ab=link(a,b),ba=link(b,a),k=pk(a,b),sp=sharedPass(a,b),cp=coupleOf(a)===b;
   /* passion commune : ils se retrouvent pour la pratiquer, l'amitié monte */
   if(sp.length&&ab.ami<70&&Math.random()<.05*sp.length){ab.ami=clamp(ab.ami+4,0,100);ba.ami=clamp(ba.ami+4,0,100);const p=pickR(sp);storyJoin(a,b,p);if(ab.ami>=50&&ab.ami<56)newsPush(`${CNAME(a)} et ${CNAME(b)} passent de plus en plus de temps ensemble (${PASS[p].n.toLowerCase()} ${PASS[p].e})`,'🤝')}
@@ -4255,7 +4259,7 @@ function bffAsk(id,a){const n=WHO[id].name,r=G.rel[id];
  openSheet(sheetHead(`⭐ ${n} répond`,'')+`<p class="story-text"><b>${esc(n)} :</b> « ${esc(genderize(line,id))} »</p>${ch?`<p class="muted">${esc(ch)}</p>`:''}<div class="row"><button class="gbtn" type="button" data-close>Continuer</button></div>`);saveG();drawView()}
 /* rompre */
 function breakUpSheet(id){vsPop({eb:'💔 Rompre',t:`Rompre avec ${WHO[id].name} ?`,html:`<div class="av">${avatarOf(id)}</div>`,b:'Tu es sûr·e ? Ça ne se rattrape pas facilement.',ch:[['Rompre avec douceur',()=>breakUp(id,1)],['Rompre par message',()=>breakUp(id,0)],['Non, je reste',()=>({quiet:1})]]})}
-function breakUp(id,soft,them){const n=WHO[id].name;G.partner=null;G.pday=null;const r=G.rel[id];r.amour=0;/* rupture : amour à 0, amitié au plus 10 (Prescillia) */const a0=r.ami,cap=soft?10:5;r.ami=Math.min(r.ami-(soft?8:18),cap);const da=r.ami-a0;const ch=joinFx([`Amour 0`,da?`Amitié ${da}`:'',them?'':respChange(id,soft?0:-6)]);if(!them)mark(id,'abandon');G.pc=null;
+function breakUp(id,soft,them){const n=WHO[id].name;exAdd(id,them?'them':'me');G.ltc=null;G.partner=null;G.pday=null;const r=G.rel[id];r.amour=0;/* rupture : amour à 0, amitié au plus 10 (Prescillia) */const a0=r.ami,cap=soft?10:5;r.ami=Math.min(r.ami-(soft?8:18),cap);const da=r.ami-a0;const ch=joinFx([`Amour 0`,da?`Amitié ${da}`:'',them?'':respChange(id,soft?0:-6)]);if(!them)mark(id,'abandon');G.pc=null;
  G.posts.unshift(mkPost({by:'potins',text:`[Anonyme] : c'est fini entre ${myHandle()} et ${WHO[id].handle} 💔 qui l'a vu venir ?`,c:40,r:300,l:9000}));newsPush(`Toi et ${n}, c'est fini`,'💔');note(them?`${n} a rompu avec toi 💔`:`Tu as rompu avec ${n}`);if(them){toast(`💔 ${n} a rompu avec toi`);return ''}
  if(!soft)pushMsg(id,'them',genderize(pickR(["Par message ?? Sérieux ?! 😡","Tu aurais pu me le dire en face…"]),id));
  return `${n} : « ${genderize(soft?pickR(["Je comprends… même si ça fait mal 😢","Ok… prends soin de toi."]):"…",id)} » · ${ch}`}
@@ -4268,6 +4272,175 @@ MQ_FX.couple=(id,j)=>{const n=WHO[id].name;
   G.partner=id;G.pday=G.day;G.rel[id].amour=Math.max(G.rel[id].amour,85);G.posts.unshift(mkPost({by:'potins',text:`[Officiel] 💞 ${myHandle()} et ${WHO[id].handle}, c'est confirmé !`,c:50,r:800,l:21000}));note(`Tu es en couple avec ${n} 💞`);relChange(id,5,5);return "OUIII 😭💞 je suis trop content·e"}
  if(j===1){relChange(id,-3,-15);return "Ah… d'accord. Je comprends. On reste ami·e·s alors 🙂"}
  socInit().last['ca'+id]=G.day-9;return "Prends ton temps, je t'attends 💕"};
+
+/* ---------- profils amoureux (tirés au sort à chaque partie, découverts avec le temps) et ex ---------- */
+/* G.lt[id] = profil ; G.ltEx[id] = l'ex qu'il ou elle n'a pas oublié·e ; G.ltSeen[id] = profil découvert par le joueur
+   G.ltc = couple en cours {id, s: jour du début, end: jour où il ou elle part (selon le profil), nice/bad: ta façon d'être, cheat, alone, exi}
+   G.ex[id] = {day, by:'me'|'them', moved: null|0|1 (tourné la page), tr: dernière tentative pour le ou la récupérer, lw: dernier message de sa part} */
+const LT={
+ romantique:{l:['Romantique et fidèle','Romantique et fidèle'],x:"Reste et donne tant que c'est réciproque."},
+ bombing:{l:['Love bombing','Love bombing'],x:"Donne tout au début, puis répond de moins en moins… et finit par partir."},
+ infidele:{l:['Infidèle','Infidèle'],x:"Donne tout au début, puis va voir ailleurs."},
+ distant:{l:['Distante','Distant'],x:"Donne au début, puis plus rien… mais attend que ce soit toi qui partes."},
+ jaloux:{l:['Jalouse','Jaloux'],x:"Supporte mal que tu parles à d'autres."},
+ ex:{l:["Pas remise de son ex","Pas remis de son ex"],x:"Aime encore son ex… et peut te quitter pour retourner avec."},
+ grandcoeur:{l:['Grand cœur, trop gentille','Grand cœur, trop gentil'],x:"Donne tout, pardonne tout."},
+ badboy:{l:['Aime les bad boys','Aime les bad girls'],x:"S'ennuie si tu es trop gentil·le… et finit par partir."},
+ existentielle:{l:['Questions existentielles','Questions existentielles'],x:"Te pose sans arrêt de grandes questions sur la vie et sur vous."},
+ boudeuse:{l:['Boudeuse','Boudeur'],x:"Boude au lieu de dire ce qui ne va pas."},
+ communicante:{l:['Aime communiquer','Aime communiquer'],x:"Parle de tout et cherche une relation sur le long terme."},
+ enchaine:{l:['Enchaîne les relations','Enchaîne les relations'],x:"Ne reste jamais longtemps : passe vite à quelqu'un d'autre."}};
+const LT_W={m:[['romantique',22],['bombing',15],['infidele',15],['distant',15],['jaloux',15],['ex',18]],
+ f:[['ex',11],['jaloux',11],['infidele',11],['grandcoeur',11],['badboy',11],['existentielle',11],['boudeuse',11],['communicante',13],['enchaine',10]]};
+function ltOf(id){G.lt=G.lt||{};if(!G.lt[id]||!LT[G.lt[id]]){const W=LT_W[FICHES[id]&&FICHES[id].g==='f'?'f':'m'];let r=Math.random()*W.reduce((a,x)=>a+x[1],0);G.lt[id]=(W.find(x=>(r-=x[1])<0)||W[0])[0]}
+ if(G.lt[id]==='ex'){G.ltEx=G.ltEx||{};if(!G.ltEx[id]){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y));if(L.length)G.ltEx[id]=pickR(L);else G.lt[id]='jaloux'}}
+ return G.lt[id]}
+const ltLbl=id=>LT[ltOf(id)].l[FICHES[id]&&FICHES[id].g==='f'?0:1];
+function ltReveal(id,why){G.ltSeen=G.ltSeen||{};if(G.ltSeen[id])return;G.ltSeen[id]=1;note(P(`💡 ${WHO[id].name} en amour : ${ltLbl(id)}${why?' — '+why:''}`))}
+function ltCyc(){const id=G.partner;if(!id||!isNpc(id))return null;
+ if(!G.ltc||G.ltc.id!==id){const t=ltOf(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  G.ltc={id,s:G.day,end:t==='bombing'?G.day+R(18,30):t==='ex'?G.day+R(10,24):t==='enchaine'?G.day+R(12,22):t==='badboy'?G.day+R(10,18):null,nice:0,bad:0,cheat:null,alone:-9,exi:0}}
+ return G.ltc}
+const ltDays=()=>{const c=ltCyc();return c?G.day-c.s:0};
+/* ce que tu fais pour lui ou elle : compte pour les profils « bad boy » */
+function ltNice(n){const c=ltCyc();if(!c)return;if(n>0)c.nice+=n;else c.bad+=-n}
+/* phase froide : il ou elle écrit moins et répond moins (0 à 1) */
+function ltCold(id){if(G.partner!==id)return 0;const t=ltOf(id),c=ltCyc(),d=G.day-c.s,pc=G.pc;
+ if(t==='bombing')return d<8?0:clamp((d-8)/Math.max(6,c.end-c.s-10),.25,.85);
+ if(t==='distant')return d<6?0:.75;
+ if(t==='infidele'&&c.cheat)return .35;
+ if(t==='ex'&&d>=6)return .3;
+ if(t==='enchaine'&&c.end&&c.end-G.day<=4)return .5;
+ if(t==='boudeuse'&&pc&&pc.cold>=G.day)return .7;
+ return 0}
+function ltMuted(id){const k=G.day+'ltm';if(G.done[k]==null)G.done[k]=Math.random()<ltCold(id)?1:0;return !!G.done[k]}
+/* il ou elle laisse ton message en « vu » */
+function ltSilent(id){if(G.partner!==id)return false;const p=ltCold(id)*.65;if(!(Math.random()<p))return false;
+ const t=ltOf(id);if(ltDays()>=12&&(t==='bombing'||t==='distant'))ltReveal(id,t==='bombing'?"au début c'était l'amour fou, maintenant tu es en « vu »":"tu te sens seul·e dans cette relation");return true}
+const ltHoney=id=>{const t=ltOf(id),d=ltDays();return t==='bombing'&&d<8||t==='infidele'&&d<9||t==='enchaine'&&d<6};
+const LT_HONEY=p=>[`T'es la meilleure chose qui me soit arrivée ${p} 🥹`,`Je crois que j'ai jamais ressenti ça pour personne ❤️`,`Je veux passer toute ma vie avec toi ${p} 😍`,`Je parle de toi à tout le monde, ils en ont marre 😂❤️`,`T'es {p:parfait·e}, je te jure 🥰`,`On se connaît depuis pas longtemps mais j'ai l'impression de te connaître depuis toujours 🥹`,`Je pense qu'à toi H24 ${p} 💞`,`Personne m'a jamais rendu·e aussi heureux·se ❤️`];
+const LT_CARE=p=>[`T'as bien mangé ${p} ? Prends soin de toi 🥺`,`Si t'as besoin de quoi que ce soit, je suis là, tu sais ❤️`,`Je t'ai gardé un truc à la cantine demain 🥰`,`T'inquiète pas pour ton contrôle, tu vas tout gérer 💪❤️`,`Je suis trop {p:fier·ère} de toi ${p} 🥹`];
+const LT_TALK=p=>[`On peut parler de nous ${p} ? Je veux savoir comment tu te sens dans notre couple ❤️`,`Tu te vois où dans 5 ans ? Moi je te vois dedans 🥰`,`J'aime trop qu'on se dise tout. Raconte-moi ta journée ❤️`,`Dis-moi si un jour quelque chose te dérange, d'accord ? On en parle toujours 🫶`];
+const LT_EXI=[["Tu crois qu'on serait ensemble si on s'était pas rencontrés au lycée ?","exi"],["Est-ce que tu penses que l'amour, ça dure vraiment pour toujours ?","exi"],["Si je changeais complètement, tu m'aimerais encore ?","exi"],["Tu crois qu'on est vraiment libres, ou que tout est déjà écrit ?","exi"],["Qu'est-ce qui arrive après la mort, d'après toi ?","exi"],["Pourquoi tu m'aimes, moi ? Vraiment ?","exi"],["Est-ce que tu penses que je suis la bonne personne pour toi ?","exi"],["Tu crois qu'on se souviendra de nous dans 20 ans ?","exi"]];
+const LT_BAD=p=>[`T'es un peu trop sage toi 😏`,`Des fois j'aimerais que tu me surprennes un peu plus…`,`T'es mignon·ne, mais t'es un peu trop gentil·le non ? 😅`,`Tu dis jamais non toi… c'est bizarre 🙄`];
+
+/* le matin, après pcDay */
+function ltDay(){const c=ltCyc();if(!c)return;const id=c.id,t=ltOf(id),d=G.day-c.s,pc=pcInit(),N=WHO[id].name,P2=prn(id);
+ if(pc&&(t==='romantique'||t==='grandcoeur'||t==='communicante'))pc.h=clamp(pc.h+1,0,100);
+ if(d===21&&(t==='romantique'||t==='communicante'||t==='grandcoeur'))ltReveal(id,t==='grandcoeur'?'toujours là pour toi':'trois semaines et toujours aussi sincère');
+ if(t==='bombing'&&d===12)note(`${N} t'écrit beaucoup moins qu'au début…`);
+ if(t==='infidele'&&d>=9&&!c.cheat&&Math.random()<.12){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y));if(L.length)c.cheat={y:pickR(L),day:G.day,found:0}}
+ if(c.end&&G.day>=c.end){
+  if(t==='bombing')return ltLeave(id,["Je sais pas comment te dire ça… je ressens plus rien. C'est mieux qu'on arrête là.","J'ai besoin d'air. On arrête. Désolé·e.","Je crois que je me suis emballé·e… c'est fini entre nous."],`${P2.il} est parti${P2.e} aussi vite qu'${P2.il} était arrivé${P2.e}`);
+  if(t==='enchaine'){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y)&&!coupleOf(y)&&crCan(y,id)),y=L.length?pickR(L):null;
+   ltLeave(id,y?[`C'était cool nous deux… mais j'ai rencontré quelqu'un. Je préfère être honnête 😅`,`Je vais pas te mentir, ${CNAME(y)} me plaît. On arrête là ?`]:["C'était bien, mais je passe à autre chose. Sans rancune 😅"],`${P2.il} ne reste jamais longtemps`);
+   if(y)formCouple(id,y,'Encore un nouveau couple 👀');return}
+  if(t==='ex'){const y=G.ltEx&&G.ltEx[id];if(y&&!coupleOf(y)){ltLeave(id,[`Faut que je sois honnête… j'ai jamais vraiment oublié ${CNAME(y)}. On se remet ensemble. Pardon 💔`,`Je suis désolé·e… ${CNAME(y)} et moi, on se reparle. Je l'aime encore. Je peux pas continuer avec toi 💔`],`son cœur était resté avec ${CNAME(y)}`);formCouple(id,y,'Retour de flamme 🔥');return}c.end=null}
+  if(t==='badboy'){if(c.nice>c.bad*6+25)return ltLeave(id,["T'es trop gentil·le… il manque un truc. Je m'ennuie. On arrête.","Tu dis oui à tout… j'ai besoin de quelqu'un qui me surprend. C'est fini."],"tu étais trop gentil·le pour " + prn(id).lui);c.end=G.day+7}}}
+function ltLeave(id,L,why){pushMsg(id,'them',genderize(pickR(L),id));ltReveal(id,why);breakUp(id,1,1);G.pc=null;G.ltc=null}
+
+/* pendant la journée (appelé par pcEvents) : renvoie 1 si un moment a eu lieu */
+function ltEvents(pc){const id=pc.id,t=ltOf(id),c=ltCyc(),d=G.day,dd=d-c.s,N=CNAME(id),pn=petName(id),jl=FICHES[id].g==='f'?'jalouse':'jaloux';
+ const say=(txt,ex)=>{pushMsg(id,'them',genderize(txt,id),ex);G.lastPing[id]=d*1440+G.min};
+ if(t==='jaloux'&&dd>=3&&Math.random()<.07){const L=NPCS.map(n=>n.id).filter(x=>x!==id&&metOf(x)&&G.rel[x].ami>=15);if(L.length){const y=pickR(L),Y=CNAME(y);pc.ev=d;
+  say(pickR([`Pourquoi tu parles autant à ${Y} ?? 😒`,`J'ai vu que t'as répondu à ${Y} et pas à moi… 🙄`,`T'étais où tout à l'heure ? Avec ${Y}, c'est ça ? 😤`,`Ça me rend dingue quand ${Y} te parle 😤`,`Je veux pas que tu traînes avec ${Y}. C'est tout.`]),{mq:{k:'ljal',o:[`Tu n'as aucune raison d'être ${jl} ❤️`,'Je parle à qui je veux',`D'accord, je vais moins lui parler`,`Ta jalousie me fatigue`],d:{y}}});return 1}}
+ if(t==='distant'&&dd>=7&&d-c.alone>=4&&Math.random()<.3){c.alone=d;pc.ev=d;const P2=prn(id);
+  vsPop({eb:'💔 Ton couple',t:`Tu te sens seul·e avec ${N}`,html:`<div class="av">${avatarOf(id)}</div>`,b:`${N} ne t'écrit presque plus, ne propose plus rien… mais ne parle jamais de rompre.`,
+   ch:[[`Lui en parler`,()=>{ltReveal(id,'tu te sens seul·e dans cette relation');say(pickR(["Je sais pas… je suis juste occupé·e en ce moment. Ça va passer.","Ah bon ? Je vois pas le problème…","Je suis comme ça, c'est tout."]));return `${N} répond vaguement… rien ne change vraiment.`}],
+    [`Attendre que ça passe`,()=>`Tu attends… ${needUp('soc',-4)}`],[`Rompre avec ${P2.lui}`,()=>breakUp(id,1)]]});return 1}
+ if(c.cheat&&!c.cheat.found&&d-c.cheat.day>=1&&Math.random()<.3){const inf=pcInformer(id);if(inf){c.cheat.found=1;pc.ev=d;const Y=CNAME(c.cheat.y);
+  if(Math.random()<.5)G.posts.unshift(mkPost({by:'potins',text:`[Anonyme] : ${WHO[id].handle} et ${WHO[c.cheat.y].handle} vus très très proches hier soir 👀 et ${myHandle()} dans tout ça ?`,c:60,r:900,l:12000}));
+  pushMsg(inf,'them',genderize(pickR([`Je sais pas comment te dire ça… j'ai vu ${N} embrasser ${Y} 😶`,`Faut que tu saches… ${N} et ${Y}, hier soir, ils étaient ensemble. Vraiment ensemble 😬`]),inf),{mq:{k:'lcheat',o:['Je vais lui demander','Je te crois pas',`C'est fini, je ${prn(id).le} quitte`],d:{id,y:c.cheat.y}}});return 1}}
+ if(t==='existentielle'&&dd>=2&&!G.done[d+'lexi']&&Math.random()<.18){G.done[d+'lexi']=1;pc.ev=d;c.exi++;if(c.exi>=3)ltReveal(id,'encore une grande question');
+  say(pickR(LT_EXI)[0],{mq:{k:'lexi',o:['Je prends le temps de lui répondre vraiment','Je réponds par une blague 😄','Je sais pas trop…','Encore une question ? 😮‍💨'],d:{}}});return 1}
+ if(t==='boudeuse'&&dd>=3&&Math.random()<.08){pc.ev=d;pc.cold=d;
+  say(pickR(["…","Rien.","Laisse tomber.","Non ça va. 🙂","Fais ce que tu veux."]),{mq:{k:'lboud',o:[`Qu'est-ce qui se passe ? Parle-moi ❤️`,'Je te laisse tranquille',`Tu boudes encore ?`],d:{}}});return 1}
+ if(t==='ex'&&dd>=4&&G.ltEx&&G.ltEx[id]&&Math.random()<.1){pc.ev=d;const Y=CNAME(G.ltEx[id]);
+  say(pickR([`${Y} m'a écrit hier… enfin bref, c'est rien 😅`,`J'ai revu ${Y} au CDI… ça m'a fait bizarre`,`Tu sais, ${Y} et moi on a vécu beaucoup de choses… enfin. Laisse.`,`J'ai réécouté une chanson que j'écoutais avec ${Y}… pourquoi je te dis ça moi 😅`]),{mq:{k:'lexm',o:[`Tu penses encore à ${Y} ?`,'Ok…','Pourquoi tu me parles de ton ex ?'],d:{y:G.ltEx[id]}}});return 1}
+ if(t==='communicante'&&!G.done[d+'ltalk']&&Math.random()<.1){G.done[d+'ltalk']=1;say(pickR(LT_TALK(pn)),{mq:{k:'ltalk',o:['Oui, parlons-en ❤️','Plus tard…'],d:{}}});return 1}
+ if(t==='badboy'&&dd>=4&&c.nice>c.bad*6+12&&!G.done[d+'lbad']&&Math.random()<.12){G.done[d+'lbad']=1;say(pickR(LT_BAD(pn)));return 1}
+ if(t==='grandcoeur'&&!G.done[d+'lcare']&&Math.random()<.1){G.done[d+'lcare']=1;say(pickR(LT_CARE(pn)));pcCare(2);return 1}
+ return 0}
+MQ_FX.ljal=(id,j,d)=>{const pc=pcInit();if(!pc)return '';ltReveal(id,`${prn(id).il} surveille avec qui tu parles`);
+ if(j===0){pc.h=clamp(pc.h+3,0,100);ltNice(3);return pickR(["Pardon… j'ai juste peur de te perdre 🥺","Ok… mais promets-moi 🥺","Je sais… je suis bête ❤️"])}
+ if(j===1){pc.h=clamp(pc.h-10,0,100);pc.cold=G.day;ltNice(-3);relChange(id,-2,-3);return pickR(["Ok. Super. 😒","Très bien. Parle à qui tu veux alors.","Ah ouais ? Ok."])}
+ if(j===2){pc.h=clamp(pc.h+6,0,100);ltNice(4);if(G.rel[d.y])relChange(d.y,-3,0);return pickR(["Merci ❤️ Je t'aime","C'est tout ce que je voulais entendre 🥰"])}
+ pc.h=clamp(pc.h-6,0,100);ltNice(-2);return pickR(["Je suis comme ça… 😔","Si je suis jaloux·se c'est que je tiens à toi !"])};
+MQ_FX.lexi=(id,j)=>{const pc=pcInit();if(!pc)return '';
+ const E=[[7,4,["Waouh… j'adore quand tu me réponds comme ça 🥹","Merci de prendre au sérieux mes questions ❤️"]],[-2,1,["Je suis sérieux·se moi… 😕","Haha… ok. Mais pour de vrai ?"]],[-1,0,["Moi non plus… c'est pour ça que j'y pense tout le temps 😶"]],[-8,-2,["Désolé·e de te saouler avec mes questions…","Ok, je me tais alors."]]][j];
+ pc.h=clamp(pc.h+E[0],0,100);ltNice(E[1]);if(E[0]<-5)pc.cold=G.day;return pickR(E[2])};
+MQ_FX.lboud=(id,j)=>{const pc=pcInit();if(!pc)return '';ltReveal(id,`${prn(id).il} boude au lieu de parler`);
+ if(j===0){ltNice(3);if(Math.random()<.4){pc.cold=G.day-1;pc.h=clamp(pc.h+4,0,100);return pickR(["…t'as pas répondu à mon message hier. Voilà.","C'est juste que… j'ai l'impression que tu fais pas attention à moi."])}return pickR(["Rien je t'ai dit.","Laisse.","Je veux pas en parler."])}
+ if(j===1)return pickR(["Ok.","Bah voilà, tu t'en fiches.","…"]);
+ pc.h=clamp(pc.h-6,0,100);ltNice(-2);return pickR(["Je boude pas. 🙂","Ok, merci, ça aide beaucoup. 🙄"])};
+MQ_FX.lexm=(id,j,d)=>{const pc=pcInit();if(!pc)return '';const Y=CNAME(d.y);
+ if(j===0)return pickR([`Non… enfin, je sais pas. C'est compliqué.`,`Non non ! Pourquoi tu dis ça ? 😅`]);
+ if(j===1)return '';pc.h=clamp(pc.h-3,0,100);return pickR([`Bah… parce que. Laisse tomber.`,`Je t'en parle pas, je te raconte juste ma journée 😒`])};
+MQ_FX.ltalk=(id,j)=>{const pc=pcInit();if(!pc)return '';if(j===0){pcCare(5);return pickR(["J'aime trop quand on se parle comme ça ❤️","C'est pour ça que je t'aime 🥰 On se dit tout"])}pc.h=clamp(pc.h-4,0,100);return pickR(["Ok… mais on en parle, hein ?","Tu dis toujours plus tard 😕"])};
+MQ_FX.lcheat=(inf,j,d)=>{const {id,y}=d;if(G.partner!==id)return "De toute façon c'est fini entre vous, non ?";const N=CNAME(id),Y=CNAME(y);ltReveal(id,`avec ${Y}`);
+ if(j===2){const r=breakUp(id,0);return `Je suis désolé·e pour toi 🫂 ${r?'':''}`.trim()}
+ if(j===1){relChange(inf,-2,0);return pickR(["Ok… mais ouvre les yeux 😕","Je te dis ça pour toi…"])}
+ setTimeout(()=>{if(G.partner!==id)return;const avoue=Math.random()<.5;
+  pushMsg(id,'them',genderize(avoue?pickR([`…c'est vrai. Pardon. Ça voulait rien dire avec ${Y} 😔`,`Je vais pas te mentir… il s'est passé un truc avec ${Y}. Je regrette 😔`]):pickR([`N'importe quoi !! Qui t'a raconté ça ?? 😡`,`Moi et ${Y} ?? Jamais de la vie, on t'a menti`]),id),{mq:{k:'lcheat2',o:avoue?['Je te pardonne… une seule fois','C\'est fini entre nous']:['Je te crois…','Arrête de mentir, c\'est fini'],d:{y}}});saveG();if(chat&&chat.id===id)drawChatMsgs()},2500);
+ return pickR(["Courage… 🫂","Tiens-moi au courant…"])};
+MQ_FX.lcheat2=(id,j)=>{const c=ltCyc();if(!c)return '';if(j===1){breakUp(id,0);return ''}c.cheat=null;const pc=pcInit();if(pc)pc.h=clamp(pc.h-10,0,100);return pickR(["Merci… je te promets que ça arrivera plus ❤️","T'es la meilleure chose qui me soit arrivée, je vais pas tout gâcher 🥺"])};
+
+/* ---------- les ex ---------- */
+function exAdd(id,by){if(!isNpc(id))return;G.ex=G.ex||{};G.ex[id]={day:G.day,by,moved:null,tr:-9,lw:G.day};G.exAsk=id;G.ltLast=null}
+const exOf=id=>G.ex&&G.ex[id]&&G.partner!==id?G.ex[id]:null;
+function exHTML(id){const e=exOf(id);if(!e)return '';const n=G.day-e.day,P2=prn(id),k=e.moved===0;
+ return `<span class="eyebrow">💔 Ton ex</span><p class="muted" style="margin:0 0 6px">Vous avez rompu il y a ${n} jour${n>1?'s':''}${e.by==='them'?` (c'est ${P2.il} qui est parti${P2.e})`:''}. ${e.moved===1?'Tu as tourné la page.':k?`Tu penses encore à ${P2.lui}.`:''}</p>
+ <div class="acts"><button class="act" type="button" data-exo="${k?'moved':'miss'}" data-id="${id}"><span>${k?"J'ai tourné la page":`Je pense encore à ${P2.lui}`}</span></button><button class="act" type="button" data-exo="back" data-id="${id}" ${G.day-e.tr<3?'disabled':''}><span>💌 Lui écrire pour ${P2.le} récupérer</span></button></div>`}
+function exBack(id){const e=exOf(id);if(!e)return null;const t=ltOf(id),y=takenBy(id);e.tr=G.day;
+ pushMsg(id,'me',pickR(["Tu me manques… on pourrait réessayer ?","Je pense encore à toi. On se laisse une deuxième chance ?","J'ai fait une erreur… tu veux qu'on se remette ensemble ?"]));
+ if(y)return {line:`Je suis avec ${WHO[y].name} maintenant… Je suis désolé·e.`,ok:0};
+ let p={romantique:.45,bombing:.8,infidele:.6,distant:.35,jaloux:.6,ex:.2,grandcoeur:.6,badboy:.3,existentielle:.45,boudeuse:.45,communicante:.5,enchaine:.15}[t]||.4;
+ if(e.by==='them'&&t!=='bombing')p-=.2;if(G.rel[id].ami>=40)p+=.15;if(G.day-e.day<3)p-=.15;if(e.by==='me'&&hasMark(id,'abandon'))p-=.1;
+ if(Math.random()<p){exUnite(id);return {line:pickR(["Je t'ai jamais {p:oublié·e}… oui 🥹❤️","J'attendais que tu le dises… on recommence ❤️","Ok… mais cette fois on fait mieux, promis ? ❤️"]),ok:1}}
+ relChange(id,0,-5);return {line:pickR(["Je crois que c'est mieux comme ça… désolé·e.","Non… j'ai tourné la page. Prends soin de toi.","Ça me touche, mais non. Pas cette fois."]),ok:0}}
+function exUnite(id){let ex='';if(G.partner&&G.partner!==id){const old=G.partner;ex=relChange(old,-10,-40);pushMsg(old,'them',"J'ai appris pour toi et "+WHO[id].name+"… c'est fini entre nous. 💔");note(`Tu as quitté ${WHO[old].name}`);exAdd(old,'me');G.exAsk=null}
+ delete G.ex[id];G.partner=id;G.pday=G.day;G.pc=null;G.ltc=null;G.ltLast=id;G.rel[id].amour=Math.max(G.rel[id].amour,80);
+ G.posts.unshift(mkPost({by:'potins',text:`[Anonyme] : ${myHandle()} et ${WHO[id].handle} se sont remis ensemble 👀💞 retour de flamme !`,c:50,r:700,l:15000}));note(`Tu t'es remis·e avec ${WHO[id].name} 💞`);return ex}
+function exAct(id,k){const e=exOf(id);if(!e)return;
+ if(k==='moved'){e.moved=1;romOut(id,"…","Tu as tourné la page")}
+ else if(k==='miss'){e.moved=0;romOut(id,"…",`Tu penses encore à ${prn(id).lui}`)}
+ else if(k==='back'){const r=exBack(id);if(r)romOut(id,r.line,r.ok?'Vous êtes de nouveau ensemble 💞':'')}
+ saveG();const o=$('paOut'),h=o&&o.innerHTML;openPerson(id);const o2=$('paOut');if(o2&&h)o2.innerHTML=h}
+MQ_FX.exback=(id,j)=>{const e=exOf(id);if(!e)return '';e.lw=G.day;
+ if(j===0){if(takenBy(id))return "Attends… je suis avec quelqu'un. J'aurais pas dû t'écrire 😔";exUnite(id);return pickR(["Sérieux ?? 🥹❤️ Je t'ai jamais {p:oublié·e}","J'y croyais plus… je t'aime ❤️"])}
+ if(j===1){e.moved=1;relChange(id,0,-10);return pickR(["D'accord… je te souhaite d'être {p:heureux·se} 🙂","Ok. Je comprends. Prends soin de toi."])}
+ return pickR(["Je t'attendrai 🥺","Prends ton temps… je suis là."])};
+/* chaque heure : nouvel ex, « tu as tourné la page ? », message d'un ex */
+function exTick(){if(G.partner!==G.ltLast){if(G.ltLast&&isNpc(G.ltLast)&&!(G.ex&&G.ex[G.ltLast]&&G.ex[G.ltLast].day===G.day))exAdd(G.ltLast,'me');G.ltLast=G.partner||null}
+ const h=Math.floor(G.min/60);
+ if(G.exAsk&&!G.asleep&&!cevOpen&&!mg&&$('sheet').hidden&&!G.tutoOn){const id=G.exAsk,e=exOf(id);G.exAsk=null;if(e){const P2=prn(id);
+  vsPop({eb:'💔 Après la rupture',t:`Et toi, tu en es où avec ${WHO[id].name} ?`,html:`<div class="av">${avatarOf(id)}</div>`,b:`Tu pourras changer d'avis plus tard dans sa fiche.`,
+   ch:[[`J'ai tourné la page`,()=>{e.moved=1;return `Tu avances. ${needUp('soc',2)}`}],[`Je pense encore à ${P2.lui}`,()=>{e.moved=0;return `${WHO[id].name} occupe encore tes pensées… Tu peux lui écrire depuis sa fiche.`}]]});return}}
+ if(h!==21||!G.ex||G.done[G.day+'exw'])return;G.done[G.day+'exw']=1;
+ for(const id of Object.keys(G.ex)){const e=exOf(id);if(!e||takenBy(id)||G.blocked&&G.blocked[id])continue;const n=G.day-e.day,t=ltOf(id);if(n<5||G.day-e.lw<10)continue;
+  let p={romantique:e.by==='me'?.05:.02,bombing:n>=14?.08:0,infidele:.05,distant:.015,jaloux:.05,ex:.01,grandcoeur:.06,badboy:.02,existentielle:.05,boudeuse:.03,communicante:.05,enchaine:.01}[t]||.03;
+  if(e.moved===0)p*=1.4;if(e.moved===1)p*=.6;if(!(Math.random()<p))continue;e.lw=G.day;
+  pushMsg(id,'them',genderize(pickR(["Je sais que j'ai pas le droit… mais je t'aime toujours ❤️","Tu me manques. Vraiment. Je pense à toi tous les jours 🥺","J'arrive pas à t'oublier… on pourrait réessayer ?","Je suis tombé·e sur une photo de nous… je t'aime encore, tu sais"]),id),{mq:{k:'exback',o:['Moi aussi… on se remet ensemble ? ❤️',"J'ai tourné la page",'Laisse-moi du temps'],d:{}}});break}}
+/* pour l'IA */
+function loveNote(id){const t=ltOf(id),c=G.ltc;
+ if(G.partner===id&&c&&c.id===id){const d=G.day-c.s;
+  const B={romantique:"En amour tu es romantique, attentionné·e, sincère et fidèle.",
+   bombing:d<8?"En amour tu fais du « love bombing » : tu es très démonstratif·ve, tu promets beaucoup, tu dis « je t'aime » très vite.":"Tu t'éloignes : réponses courtes et froides, sans cœur ni mot doux, tu esquives les questions sur votre couple.",
+   infidele:c.cheat?"Tu caches quelque chose : tu restes vague sur tes soirées et tu changes de sujet.":"Tu es très charmeur·se et démonstratif·ve.",
+   distant:d<6?"Tu es gentil·le et présent·e.":"Tu es distant·e : réponses courtes, peu d'intérêt, tu ne proposes rien, mais tu ne parles jamais de rompre.",
+   jaloux:"Tu es jaloux·se et possessif·ve : tu demandes avec qui il ou elle était, tu supportes mal qu'il ou elle parle à d'autres.",
+   ex:G.ltEx&&G.ltEx[id]?`Tu n'as pas oublié ton ex ${CNAME(G.ltEx[id])} : il t'arrive d'en parler sans le vouloir.`:"",
+   grandcoeur:"Tu as un grand cœur : tu es très gentil·le, tu t'inquiètes pour l'autre et tu pardonnes tout.",
+   badboy:"Tu t'ennuies vite avec les gens trop gentils : tu aimes qu'on te surprenne et qu'on ait du caractère.",
+   existentielle:"Tu poses souvent de grandes questions sur la vie, l'amour et votre couple.",
+   boudeuse:"Quand quelque chose ne va pas, tu boudes au lieu d'en parler (« rien », « laisse tomber »).",
+   communicante:"Tu aimes parler de tout, de vos sentiments, et tu cherches une relation sérieuse sur le long terme.",
+   enchaine:"Tu vis l'instant, tu ne te projettes pas et tu t'attaches peu."}[t];return B?'\n'+B:''}
+ const e=exOf(id);if(e)return `\n${nameOf('me')} est ton ex (rupture il y a ${G.day-e.day} jours, ${e.by==='them'?"c'est toi qui es parti·e":"c'est lui ou elle qui t'a quitté·e"}). ${t==='bombing'?"Tu peux redevenir charmeur·se pour le ou la reconquérir.":t==='romantique'||t==='grandcoeur'?"Tu as encore des sentiments.":"Reste naturel·le, un peu gêné·e."}`;
+ return ''}
+/* fiche : ce que tu sais de lui ou d'elle en amour */
+function ltFicheHTML(id){if(!metOf(id))return '';const s=G.ltSeen&&G.ltSeen[id];if(!s&&G.partner!==id&&!exOf(id))return '';
+ return `<div class="card"><span class="eyebrow">💘 En amour</span><p style="margin:0">${s?`<b>${esc(ltLbl(id))}</b> · ${esc(P(LT[ltOf(id)].x))}`:'<span class="muted">Tu ne sais pas encore comment '+prn(id).il+' est en amour… tu le découvriras avec le temps.</span>'}</p></div>`}
 
 const ROM_LBL=['','','',' · ça flirte 👀',' · des sentiments 💓',''];
 /* ce que le ou la camarade sait de la vie sociale du moment (pour l'IA) */
@@ -4496,7 +4669,7 @@ function advance(n){
   if(G.postQ&&G.postQ.length&&G.postQ[0].at<=G.min)publishDue();
   if(!G.storyQ)planStories();if(G.storyQ.length&&G.storyQ[0].at<=G.min)publishStories();
   if(G.min%15===0){if(!G.asleep)G.energy=clamp(G.energy-(G.min<420?2:1),0,100);needTick()}
-  if(G.min%60===0){socialHour();if(!G.asleep){npcPing();partnerTick();familyPing();followTick();checkObjectives()}}
+  if(G.min%60===0){socialHour();exTick();if(!G.asleep){npcPing();partnerTick();familyPing();followTick();checkObjectives()}}
  }
  const ph=phase();
  if(ph.key===G.phaseKey){vsTick();classEventTick(n)}
@@ -5521,7 +5694,7 @@ function openFiche(id){
  openSheet(`<div class="row" style="justify-content:flex-end"><button class="gbtn ghost" type="button" data-close aria-label="Fermer">✕</button></div>
  <div class="full-av">${render(avOf(id),FVB,uid(),true)}</div><h2 style="text-align:center">${esc(fullNameOf(id))}, ${f.age} ans</h2><p class="muted" style="text-align:center">${n.handle} · ${statusOf(id)}</p>
  <div class="card felt"><span class="eyebrow">Ce qu${/^[aeiouy]/.test(ilElle(id))?"'":"e "}${ilElle(id)} pense de toi</span><p style="margin:0">${esc(ressenti(id))}</p>${gaugesHTML(id)}</div>
- ${ficheInfo(id)}
+ ${ltFicheHTML(id)}${ficheInfo(id)}
  ${learned(id,'relations')?`<div class="card list"><span class="eyebrow">Ses liens en ce moment</span>${rels}</div>`:''}
  ${phoneCard(id)}`,true);
 }
@@ -5533,7 +5706,7 @@ function openPerson(id){
  <div class="acts">${acts.map(([a,l])=>`<button class="act" type="button" data-pa="${a}" data-id="${id}" ${G.done[k+a]?'disabled':''}><span>${l}</span></button>`).join('')}</div>
  ${(phInit(),!G.phone[id]||!G.knows[id])?`<div class="acts">${G.phone[id]?'':`<button class="act" type="button" data-phask="${id}"><span>📱 Demander son numéro</span></button>`}${G.knows[id]?'':`<button class="act" type="button" data-phgive="${id}"><span>📱 Donner mon numéro</span></button>`}</div>`:''}${G.phLine&&G.phLine.id===id&&G.phLine.day===G.day&&G.phLine.fresh?`<p class="bubble-them" style="margin:0">« ${esc(G.phLine.t)} »</p>`:''}
  <div class="acts"><button class="act" type="button" data-askopen="${id}"><span>❓ Poser une question</span></button><button class="act" type="button" data-bffopen="${id}"><span>${G.bff===id?'⭐ '+bffWord(id,1):'⭐ Lui demander d\'être '+bffWord(id)}</span></button></div>
- ${romHTML(id)}
+ ${romHTML(id)}${exHTML(id)}
  <p class="story-text" id="paOut"></p>
  <div class="row"><button class="gbtn ghost" type="button" data-fiche="${id}">Voir sa fiche</button></div>`);
 }
@@ -7020,6 +7193,7 @@ $('sheetBody').addEventListener('click',e=>{
  if(b=q('[data-phdel]')){phDelete(b.dataset.phdel);return}
  if(b=q('[data-crushset]')){setMyCrush(b.dataset.crushset);return}
  if(b=q('[data-ro]')){romAct(b.dataset.id,b.dataset.ro);return}
+ if(b=q('[data-exo]')){exAct(b.dataset.id,b.dataset.exo);return}
  if(b=q('[data-gift]')){giveGift(b.dataset.id,b.dataset.gift);return}
  if(b=q('[data-rdv]')){proposeDate(b.dataset.id,b.dataset.rdv);return}
  if(b=q('[data-pback]')){openPerson(b.dataset.pback);return}
