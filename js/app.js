@@ -4512,7 +4512,7 @@ function breakWhy(id,w){const r=lastBreak(id,w)||lastBreak(id);if(!r)return null
 function breakAfter(){(G.breaks||[]).filter(r=>G.day-r.day<=30&&G.day>r.day&&coupleOf(r.v)!==r.c).forEach(r=>{if(Math.random()>.12)return;const {v,c}=r,V=CNAME(v),C=CNAME(c),pool=[];
  const bc=npcBff(c,[v]),bv=npcBff(v,[c]);
  if(bv&&crCan(c,bv)&&!coupleOf(c)&&!coupleOf(bv))pool.push(['flirtbff',()=>{crSet(c,bv,crAm(c,bv)+12);newsPush(`${C} flirte avec ${CNAME(bv)}, ${FICHES[bv].g==='f'?'la meilleure amie':'le meilleur ami'} de ${V}… 👀`,'😏')}]);
- if((coupleOf(c)||coupleOf(v))&&coupleOf(c)!==v)pool.push(['jaloux',()=>{const n=coupleOf(c)?v:c,o=n===v?c:v;newsPush(CG(n,`${CNAME(n)} est jaloux·se en voyant ${CNAME(o)} avec ${CNAME(coupleOf(o))}`),'😤')}]);
+ if((coupleOf(c)||coupleOf(v))&&coupleOf(c)!==v&&coupleOf(c)!=='me'&&coupleOf(v)!=='me')pool.push(['jaloux',()=>{const n=coupleOf(c)?v:c,o=n===v?c:v;newsPush(CG(n,`${CNAME(n)} est jaloux·se en voyant ${CNAME(o)} avec ${CNAME(coupleOf(o))}`),'😤')}]);
  pool.push(['dispute',()=>{link(v,c).ami=clamp(link(v,c).ami-5,0,100);link(c,v).ami=clamp(link(c,v).ami-5,0,100);newsPush(`${V} et ${C} se sont disputé·e·s dans les couloirs`,'⚡')}]);
  if(r.k!=='toxique'&&!coupleOf(v)&&!coupleOf(c))pool.push(['recup',()=>{const back=link(v,c).ami>50&&Math.random()<.3;newsPush(`${C} essaie de récupérer ${V}… 💌`,'💌');if(back&&formCouple(v,c,'Ils se sont remis ensemble !')){G.breaks=G.breaks.filter(z=>z!==r)}}]);
  if(bv)pool.push(['parti',()=>{link(bv,c).ami=clamp(link(bv,c).ami-6,0,100);newsPush(`${CNAME(bv)} a pris le parti de ${V} contre ${C}`,'🛡️')}]);
