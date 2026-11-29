@@ -4335,19 +4335,20 @@ function ltDay(){const c=ltCyc();if(!c)return;const id=c.id,t=ltOf(id),d=G.day-c
   if(t==='enchaine'){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y)&&!coupleOf(y)&&crCan(y,id)),y=L.length?pickR(L):null;
    ltLeave(id,y?[`C'était cool nous deux… mais j'ai rencontré quelqu'un. Je préfère être honnête 😅`,`Je vais pas te mentir, ${CNAME(y)} me plaît. On arrête là ?`]:["C'était bien, mais je passe à autre chose. Sans rancune 😅"],`${P2.il} ne reste jamais longtemps`);
    if(y)formCouple(id,y,'Encore un nouveau couple 👀');return}
-  if(t==='ex'){const y=G.ltEx&&G.ltEx[id];if(y&&!coupleOf(y)){ltLeave(id,[`Faut que je sois honnête… j'ai jamais vraiment oublié ${CNAME(y)}. On se remet ensemble. Pardon 💔`,`Je suis désolé·e… ${CNAME(y)} et moi, on se reparle. Je l'aime encore. Je peux pas continuer avec toi 💔`],`son cœur était resté avec ${CNAME(y)}`);formCouple(id,y,'Retour de flamme 🔥');return}c.end=null}
+  if(t==='ex'){const y=G.ltEx&&G.ltEx[id];if(y&&!coupleOf(y)){ltLeave(id,[`Faut que je sois honnête… j'ai jamais vraiment oublié ${CNAME(y)}. On se remet ensemble. Pardon 💔`,`Je suis désolé·e… ${CNAME(y)} et moi, on se reparle. Je l'aime encore. Je peux pas continuer avec toi 💔`],`son cœur était resté avec ${CNAME(y)}`);formCouple(id,y,'Retour de flamme 🔥');return}c.end=G.day+7}
   if(t==='badboy'){if(c.nice>c.bad*6+25)return ltLeave(id,["T'es trop gentil·le… il manque un truc. Je m'ennuie. On arrête.","Tu dis oui à tout… j'ai besoin de quelqu'un qui me surprend. C'est fini."],"tu étais trop gentil·le pour " + prn(id).lui);c.end=G.day+7}}}
 function ltLeave(id,L,why){pushMsg(id,'them',genderize(pickR(L),id));ltReveal(id,why);breakUp(id,1,1);G.pc=null;G.ltc=null}
 
 /* pendant la journée (appelé par pcEvents) : renvoie 1 si un moment a eu lieu */
 function ltEvents(pc){const id=pc.id,t=ltOf(id),c=ltCyc(),d=G.day,dd=d-c.s,N=CNAME(id),pn=petName(id),jl=FICHES[id].g==='f'?'jalouse':'jaloux';
  const say=(txt,ex)=>{pushMsg(id,'them',genderize(txt,id),ex);G.lastPing[id]=d*1440+G.min};
- if(t==='jaloux'&&dd>=3&&Math.random()<.07){const L=NPCS.map(n=>n.id).filter(x=>x!==id&&metOf(x)&&G.rel[x].ami>=15);if(L.length){const y=pickR(L),Y=CNAME(y);pc.ev=d;
+ if(t==='jaloux'&&dd>=3&&Math.random()<.07){const L=NPCS.map(n=>n.id).filter(x=>x!==id&&metOf(x));if(L.length){const y=pickR(L),Y=CNAME(y);pc.ev=d;
   say(pickR([`Pourquoi tu parles autant à ${Y} ?? 😒`,`J'ai vu que t'as répondu à ${Y} et pas à moi… 🙄`,`T'étais où tout à l'heure ? Avec ${Y}, c'est ça ? 😤`,`Ça me rend dingue quand ${Y} te parle 😤`,`Je veux pas que tu traînes avec ${Y}. C'est tout.`]),{mq:{k:'ljal',o:[`Tu n'as aucune raison d'être ${jl} ❤️`,'Je parle à qui je veux',`D'accord, je vais moins lui parler`,`Ta jalousie me fatigue`],d:{y}}});return 1}}
  if(t==='distant'&&dd>=7&&d-c.alone>=4&&Math.random()<.3){c.alone=d;pc.ev=d;const P2=prn(id);
   vsPop({eb:'💔 Ton couple',t:`Tu te sens seul·e avec ${N}`,html:`<div class="av">${avatarOf(id)}</div>`,b:`${N} ne t'écrit presque plus, ne propose plus rien… mais ne parle jamais de rompre.`,
    ch:[[`Lui en parler`,()=>{ltReveal(id,'tu te sens seul·e dans cette relation');say(pickR(["Je sais pas… je suis juste occupé·e en ce moment. Ça va passer.","Ah bon ? Je vois pas le problème…","Je suis comme ça, c'est tout."]));return `${N} répond vaguement… rien ne change vraiment.`}],
     [`Attendre que ça passe`,()=>`Tu attends… ${needUp('soc',-4)}`],[`Rompre avec ${P2.lui}`,()=>breakUp(id,1)]]});return 1}
+ if(c.cheat&&!c.cheat.found&&d-c.cheat.day>=3&&!pcInformer(id)){c.cheat.found=1;const Y=CNAME(c.cheat.y);G.posts.unshift(mkPost({by:'potins',text:`[Anonyme] : ${WHO[id].handle} et ${WHO[c.cheat.y].handle} vus en train de s'embrasser 😱 et ${myHandle()} dans tout ça ?`,c:80,r:1200,l:15000}));newsPush(`Les Potins disent que ${N} t'a trompé·e avec ${Y}`,'😱');ltReveal(id,`avec ${Y}`);pc.ev=d;return 1}
  if(c.cheat&&!c.cheat.found&&d-c.cheat.day>=1&&Math.random()<.3){const inf=pcInformer(id);if(inf){c.cheat.found=1;pc.ev=d;const Y=CNAME(c.cheat.y);
   if(Math.random()<.5)G.posts.unshift(mkPost({by:'potins',text:`[Anonyme] : ${WHO[id].handle} et ${WHO[c.cheat.y].handle} vus très très proches hier soir 👀 et ${myHandle()} dans tout ça ?`,c:60,r:900,l:12000}));
   pushMsg(inf,'them',genderize(pickR([`Je sais pas comment te dire ça… j'ai vu ${N} embrasser ${Y} 😶`,`Faut que tu saches… ${N} et ${Y}, hier soir, ils étaient ensemble. Vraiment ensemble 😬`]),inf),{mq:{k:'lcheat',o:['Je vais lui demander','Je te crois pas',`C'est fini, je ${prn(id).le} quitte`],d:{id,y:c.cheat.y}}});return 1}}
