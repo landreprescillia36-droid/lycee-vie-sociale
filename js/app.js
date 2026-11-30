@@ -1760,8 +1760,7 @@ const TABS=[
   {id:'eyes',label:'Forme',opts:typeof EYE_ART!=='undefined'?Object.keys(EYE_ART).filter(k=>!isEyeG(k)):Object.keys(EYES),optsM:typeof EYE_ART!=='undefined'?Object.keys(EYE_ART).filter(isEyeG):null,vb:hv('112 155 176 100'),adj:'eyes'},
   {id:'cils',label:'Cils',noM:1,opts:typeof EYE_LASHES!=='undefined'?EYE_LASHES:['naturels'],vb:hv('112 155 176 100')},
   {id:'iris',label:'Iris',cols:IRIS,colsM:IRIS_G},
-  {id:'brows',label:'Sourcils',opts:Object.keys(BROWS),optsM:typeof BROW_ART_G!=='undefined'?Object.keys(BROW_ART_G):null,vb:hv('112 128 176 100'),adj:'brows'},
-  {id:'browColor',label:'Couleur des sourcils',cols:BROWC}]},
+  {id:'brows',label:'Sourcils',opts:Object.keys(BROWS),optsM:typeof BROW_ART_G!=='undefined'?Object.keys(BROW_ART_G):null,vb:hv('112 128 176 100'),adj:'brows'}]},
  {label:'Cheveux',subs:CAT_H.filter(([k])=>['lisse','ondule','boucle','crepu'].includes(k)).map(([k,l])=>({label:l,hairCat:k,noF:k==='ondule'?1:undefined}))/* pas encore de coiffure ondulée pour les filles */.concat([{id:'hairColor',label:'Couleur',cols:HAIR}])},
  {label:'Tenue',subs:Object.entries(WEAR).map(([k,W])=>({label:W.l,wear:k}))},
  {label:'Corps',subs:[
