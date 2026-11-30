@@ -2252,7 +2252,7 @@ const triOf=sd=>sd<=TRI_END[0]?1:sd<=TRI_END[1]?2:3;
 const curTri=()=>triOf(Math.min(sdDone(G.day),TRI_END[2]));
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const r2=v=>Math.round(v*100)/100;
-const PLACES={cafet:'Cafétéria',cour:'Cour',cdi:'CDI',foyer:'Foyer',cantine:'Cantine',maison:'Maison',plage:'Plage',centre:'Centre-ville'};
+const PLACES={cafet:'Cafétéria',cour:'Cour',cdi:'CDI',foyer:'Forum',cantine:'Cantine',maison:'Maison',plage:'Plage',centre:'Centre-ville'};
 const PLACE_OUT={plage:'à la plage',centre:'au centre-ville',glacier:'au glacier du Gosier',sainteanne:'à la plage de Sainte-Anne',carbet:'aux chutes du Carbet',marche:'au marché de Pointe-à-Pitre',resto:'au restaurant créole',cinema:'au cinéma'};
 const SEV=['','Cool','Exigeant·e','Sévère'];
 const weekday=()=>wdOf(G.day);
@@ -2851,9 +2851,9 @@ const REP={
  nael:{spe:["Maths et physique-chimie. J'aime comprendre pourquoi les choses fonctionnent","Maths et physique, évidemment 🤓"],origine:["Petit-Bourg","Je suis de Petit-Bourg"],lecture:["Des romans policiers, et de la vulgarisation scientifique","En ce moment, un livre sur les trous noirs 📚"],salut:["Salut !","Bonjour… enfin, salut 😅"],cava:["Ça va. Un peu de stress pour le prochain contrôle","Plutôt bien, merci"],activite:["Je termine un exercice de mathématiques. J'essaie de comprendre une méthode un peu plus rapide","Je programme un petit jeu, techniquement ça avance"],
   ecole:["Assez, oui. Je préfère anticiper plutôt que de tout faire à la dernière minute","Je fais un planning de révision, tu veux que je te le passe ?"],sport:["Un peu de natation, de temps en temps","Les échecs, ça compte ? 😅"],musique:["R&B, pop et rap mélodique","J'écoute du R&B en révisant"],
   weekend:["Révisions, documentaires, et un café avec des amis","Je vais voir ma grand-mère, ça me fait du bien"],famille:["Non, je suis enfant unique. J'ai plutôt l'habitude d'être tranquille chez moi","Mon père est ingénieur info, ma mère prof de maths… tu vois le genre 😅"],amour:["Pas actuellement. Mais je ne suis pas contre une relation si je rencontre quelqu'un avec qui je m'entends vraiment bien","C'est une question assez personnelle 😅"]},
-sacha:{spe:["Musique et HLP, gros","Arts-musique, forcément 🎧"],origine:["Lamentin, gros","Moi je suis du Lamentin"],lecture:["J'écris des textes pour mes sons","Je lis des paroles de chansons, c'est de la poésie aussi"],salut:["Yo","Salut, bonne vibe ?"],cava:["Tranquille, la vibe est bonne","Ça va gros, et toi ?"],activite:["Je compose un son 🎧","Je gratte ma guitare au foyer"],
+sacha:{spe:["Musique et HLP, gros","Arts-musique, forcément 🎧"],origine:["Lamentin, gros","Moi je suis du Lamentin"],lecture:["J'écris des textes pour mes sons","Je lis des paroles de chansons, c'est de la poésie aussi"],salut:["Yo","Salut, bonne vibe ?"],cava:["Tranquille, la vibe est bonne","Ça va gros, et toi ?"],activite:["Je compose un son 🎧","Je gratte ma guitare au forum"],
   ecole:["Les cours… j'arrive toujours en retard 😅","La musique devrait compter au bac"],sport:["Moi c'est skate","Le foot c'est le délire de Soan"],musique:["T'écoutes quoi toi ? 🎧","Le zouk rétro c'est la base","Je t'envoie mon son si tu veux"],
-  weekend:["Ce week-end je joue avec ma mère, gwo ka","Viens au foyer, on fait de la musique"],famille:["Mon père veut que je fasse du commerce… pas moi","Ma mère chante, c'est elle qui m'a tout appris"],amour:["L'amour c'est dans toutes mes chansons","Raconte, gros 👀"],
+  weekend:["Ce week-end je joue avec ma mère, gwo ka","Viens au forum, on fait de la musique"],famille:["Mon père veut que je fasse du commerce… pas moi","Ma mère chante, c'est elle qui m'a tout appris"],amour:["L'amour c'est dans toutes mes chansons","Raconte, gros 👀"],
   potins:["Les Potins c'est pas ma vibe","Encore eux ?"],fatigue:["Moi je dors jamais, je compose","Repose-toi gros"],manger:["Un bokit et je suis bien","J'ai oublié de manger, encore"],merci:["Tranquille","De rien gros"],
   q:["Bonne question gros","Je sais pas, et toi ?","Peut-être, on verra"],def:["Ah ouais","Tranquille","Je vois la vibe","Intéressant","C'est lourd ça","Ok gros"]}};
 /* une question de présentation déjà posée sur le même sujet (ex. la commune) */
@@ -4795,7 +4795,7 @@ const LOVE={
   if(likesBack(to,35)&&r.amour>=35&&!coupleOf(to)){G.partner=to;G.pday=G.day;r.amour=Math.max(r.amour,90);G.confessAns[to]='yes';sayTo(to,["Moi aussi… depuis longtemps 🥹❤️","J'attendais que tu le dises 🙈💘"]);
    G.posts.unshift(mkPost({by:'potins',text:`[Officiel] 💘 Saint-Valentin : ${myHandle()} et ${WHO[to].handle}, c'est officiel !`,c:60,r:900,l:24000}));note(`Tu es en couple avec ${n} 💞`);return joinFx([`${n} dit oui ! Vous êtes en couple 💞`,j])}
   if(likesBack(to,25)){sayTo(to,["Je… je sais pas quoi dire 🙈 laisse-moi un peu de temps","Tu me fais rougir là… on en reparle ? 🥹"]);return joinFx([`${n} rougit et demande un peu de temps`,relChange(to,1,6),j])}
-  sayTo(to,["T'es adorable, mais je ne te vois pas comme ça… désolé·e 😕","Je t'apprécie beaucoup, mais en ami·e."]);if(Math.random()<.4)fPotins(`une déclaration à ${WHO[to].handle} devant le foyer… et un râteau 😬`);
+  sayTo(to,["T'es adorable, mais je ne te vois pas comme ça… désolé·e 😕","Je t'apprécie beaucoup, mais en ami·e."]);if(Math.random()<.4)fPotins(`une déclaration à ${WHO[to].handle} devant le forum… et un râteau 😬`);
   return joinFx([`${n} te dit gentiment non 💔`,relChange(to,-2,0),j])},
  rencard(to){const n=WHO[to].name,j=jealous(to);
   if(likesBack(to,30)||G.partner===to){const pl=makePlan(to,'demain');pl.status='accepted';pl.place=pickR(['glacier','plage','centre']);planFix(pl);note(`Rencard avec ${n} ${PLACE_OUT[pl.place]} ${planWhen(pl)}`);sayTo(to,["Un rencard ? Carrément 🥰","Ok… j'ai trop hâte 🙈"]);return joinFx([`${n} accepte un rencard ${PLACE_OUT[pl.place]} ${planWhen(pl)} 💕`,relChange(to,1,5),j])}
@@ -4838,7 +4838,7 @@ const FETES=[
   {l:"Visiter le lycée avec quelqu'un",sm:"Amitié",pick:'any',e:3,fx:to=>joinFx([`${WHO[to].name} te fait visiter le lycée`,relChange(to,5)])},
   {l:"T'inscrire à un club",sm:"Grosse amitié avec un membre",pick:'club',e:0,fx:to=>{G.club=to;const k=CLUB_OLD[to];if(!myClubs().includes(k)&&myClubs().length<CLUB_MAX)G.clubs=[...myClubs(),k];return joinFx([`Tu rejoins le ${CLUBS[k].n.toLowerCase()} avec ${WHO[to].name}`,relChange(to,6)])}},
   {l:"Écouter le discours de la proviseure",sm:"Connaître les règles",e:0,fx:()=>{const id=pickR(NPCS).id;return joinFx([`La proviseure rappelle les règles. ${WHO[id].name} te chuchote une blague pendant le discours 😂`,relChange(id,2)])}}]},
- {id:'halloween',date:'2026-10-31',n:'Soirée Halloween au foyer',ic:'🎃',scene:'soiree',post:"[Officiel] 🎃 Soirée Halloween au foyer ! Déguisement obligatoire, même pour les profs 👻 Qui sera le plus effrayant ?",info:"Soirée déguisée au foyer après les cours.",acts:[
+ {id:'halloween',date:'2026-10-31',n:'Soirée Halloween au forum',ic:'🎃',scene:'soiree',post:"[Officiel] 🎃 Soirée Halloween au forum ! Déguisement obligatoire, même pour les profs 👻 Qui sera le plus effrayant ?",info:"Soirée déguisée au forum après les cours.",acts:[
   {l:"Choisir ton déguisement",sm:"Photo sur Insta",pick:'list',list:COSTUMES,e:2,fx:(i,f)=>{G.costume=COSTUMES[i];return `Déguisement de ${COSTUMES[i]} · `+fPhoto(f,best(2),`🎃 Mon déguisement de ${COSTUMES[i]} pour Halloween`,4+Math.floor(Math.random()*5))}},
   {l:"Faire peur à quelqu'un",sm:"Ça passe… ou ça casse",pick:'any',e:2,fx:to=>FICHES[to].hum>.5?joinFx([`${WHO[to].name} hurle puis éclate de rire 😂`,relChange(to,4)]):joinFx([`${WHO[to].name} n'a pas du tout apprécié 😬`,relChange(to,-3)])},
   {l:"Concours du meilleur déguisement",sm:GEMS_ON?"Gemmes si tu gagnes":"Un titre si tu gagnes",e:3,fx:()=>{if(Math.random()<(G.costume?.55:.25)){G.gems+=5;fPotins(`${myHandle()} a gagné le concours du meilleur déguisement 🏆🎃`);return 'Tu gagnes le concours du meilleur déguisement 🏆'+gemTxt(' · +5 gemmes')}return 'Pas de victoire cette fois, mais tout le monde a adoré'}},
@@ -4858,7 +4858,7 @@ const FETES=[
   {l:"Défiler avec le groupe à peau",sm:"Beaucoup d'abonnés",e:10,fx:()=>{const g=8+Math.floor(Math.random()*6);G.ig.fans+=g;return `Tu défiles au son des tambours 🥁🔥 · +${g} abonnés`}},
   {l:"Défiler avec quelqu'un",sm:"Amitié, photo ensemble",pick:'any',e:6,fx:(to,f)=>joinFx([`Tu défiles avec ${WHO[to].name}`,relChange(to,5),fPhoto(f,[to],`🎭 Carnaval avec ${WHO[to].handle}`,3)])},
   {l:"Filmer le défilé pour Insta",sm:"Abonnés",e:1,fx:()=>{const g=4+Math.floor(Math.random()*4);G.ig.fans+=g;return `Ta vidéo du défilé tourne dans tout le lycée · +${g} abonnés`}}]},
- {id:'valentin',date:'2027-02-14',n:'Saint-Valentin',ic:'💘',scene:'couloir',post:"[Anonyme] : Saint-Valentin au lycée 💘 roses, chocolats et lettres d'amour au foyer. On va enfin savoir qui aime qui 👀",info:"Roses, chocolats et lettres d'amour au foyer : c'est le moment de dire ce que tu ressens… ou pas.",acts:[
+ {id:'valentin',date:'2027-02-14',n:'Saint-Valentin',ic:'💘',scene:'couloir',post:"[Anonyme] : Saint-Valentin au lycée 💘 roses, chocolats et lettres d'amour au forum. On va enfin savoir qui aime qui 👀",info:"Roses, chocolats et lettres d'amour au forum : c'est le moment de dire ce que tu ressens… ou pas.",acts:[
   {l:'Déclarer ta flamme',sm:'Tout ou rien 💘',pick:'love',e:0,fx:to=>LOVE.flamme(to)},
   {l:'Proposer un rencard',sm:'Sortie à deux',pick:'love',e:0,fx:to=>LOVE.rencard(to)},
   {l:'Offrir une rose',sm:'Amour',pick:'love',e:0,fx:to=>LOVE.rose(to)},
@@ -4957,7 +4957,7 @@ const INCIDENTS={
   {t:"Jessica a eu 20/20 au bac blanc de physique. Rumeur : elle a rendu sa copie 40 minutes en avance 🤯",self:"j'ai juste beaucoup révisé 😊"}],
  noemie:[{t:"Noémie a mis un petit pont à Soan devant toute la cour. Il ne s'en remet toujours pas 😭⚽",self:"fallait pas me chauffer 😂"},
   {t:"Noémie a contesté une décision de l'arbitre pendant 10 minutes. Carton jaune… et standing ovation des supporters 😤",self:"il y avait main, tout le monde l'a vu !!"}],
- eva:[{t:"Eva a peint une fresque géante sur le mur du foyer… sans autorisation. La proviseure a fini par dire qu'elle la gardait 🎨😳",self:"je suis désolée… mais contente qu'elle reste 🥹"},
+ eva:[{t:"Eva a peint une fresque géante sur le mur du forum… sans autorisation. La proviseure a fini par dire qu'elle la gardait 🎨😳",self:"je suis désolée… mais contente qu'elle reste 🥹"},
   {t:"Soan a écrit « EVA ❤️ » avec des coquillages sur la plage et l'a posté. Tout le lycée en parle 🐚💕",self:"il est trop bête… je l'aime 🥹"}],
  kenza:[{t:"Kenza a reçu trois déclarations d'amour dans la même journée… dont une chantée devant la cantine 🎤😭",self:"je suis pas responsable de ce que ressentent les gens 😘"},
   {t:"Kenza est arrivée au cours de philo avec 20 minutes de retard… et des lunettes de soleil. Mme Florent n'a rien dit 😶",self:"le soleil tapait fort ce matin ✨"},
@@ -5303,7 +5303,7 @@ const NPC_POSTS={
  willan:[{text:"Foot après les cours, on a perdu mais on a rigolé 😂⚽",scene:'cour'},{text:"Plage avec les gars 🌊🔥",scene:'plage'},{text:"Ma petite sœur m'a battu à un jeu vidéo… j'arrête tout 😭"},{text:"Cuisine avec mon frère, chef étoilé 👨‍🍳😂",scene:'chambre'}],
  nael:[{text:"Exercice terminé avec une méthode plus rapide. C'est assez satisfaisant 🤓",scene:'couloir'},{text:"Ciel dégagé ce soir, on voyait Jupiter 🔭",scene:'plage'},{text:"Partie d'échecs avec ma grand-mère. Elle m'a battu. Je n'ai pas d'explication logique 😅"},{text:"Planning de révision prêt pour le trimestre 📚",scene:'chambre'}],
 sacha:[{text:"Nouveau son en écoute privée 🎧 le gwo ka c'est l'avenir",scene:'chambre'},{text:"La musique devrait compter pour le bac. Je dis ça…"},
-  {text:"Répète au foyer à midi, passez écouter 🎸",scene:'couloir'},{text:"Le zouk c'est pas ringard, c'est notre histoire. Point."}]};
+  {text:"Répète au forum à midi, passez écouter 🎸",scene:'couloir'},{text:"Le zouk c'est pas ringard, c'est notre histoire. Point."}]};
 /* qui critique qui sous les posts, et qui prend la défense */
 const DEBATE={
  jade:{critic:'kylian',p:.5,poem:.9,def:['sacha','anais','ines','noah'],
@@ -6212,7 +6212,7 @@ function courDo(k){const ph=phase();if(!['recre','dej'].includes(ph.type))return
   case 'secher':vsInit().skipNext={day:G.day};r='Tu décides de rester dans la cour au lieu d\'aller au prochain cours…';break;
   case 'farce':{const p=pickR(Object.values(PROFS))[0];if(sv(.45)){fin(discReact({k:'farce à un prof',g:5,t:`${p} t'a vu·e`.replace('vu·e',P('vu·e')),b:`Ta farce (de la craie dans le sac de ${p}) est découverte.`}));return}any.slice(0,2).forEach(id=>relChange(id,3));r=`Ta farce à ${p} fait rire toute la cour 😂 Personne ne sait que c'est toi.`;break}
   case 'zone':if(sv(.35)){fin(discReact({k:'zone interdite',g:3,t:'Un surveillant te rattrape',b:'Tu traînes derrière le gymnase, là où c\'est interdit.'}));return}r=sv(.5)?'Derrière le gymnase, tu trouves un coin tranquille. Personne ne t\'a vu·e.':'Tu explores les couloirs du bâtiment C fermé. Frissons garantis.';break;
-  case 'degrader':if(sv(.5)){fin(discReact({k:'dégradation',g:6,t:'Pris·e sur le fait',b:'Tu graves ton prénom sur une table du foyer quand un CPE passe.'}));return}r='Tu tagues discrètement un mur des toilettes. Personne ne t\'a vu·e… pour l\'instant.';break;
+  case 'degrader':if(sv(.5)){fin(discReact({k:'dégradation',g:6,t:'Pris·e sur le fait',b:'Tu graves ton prénom sur une table du forum quand un CPE passe.'}));return}r='Tu tagues discrètement un mur des toilettes. Personne ne t\'a vu·e… pour l\'instant.';break;
   case 'dispute':{const gs=Object.values(GROUPS),a=gs[0],b=gs[1];G.energy=clamp(G.energy-5,0,100);a.m.forEach(id=>relChange(id,2));b.m.forEach(id=>relChange(id,-3));
    if(sv(.4)){fin(discReact({k:'dispute entre groupes',g:4,t:'Les surveillants interviennent',b:`${a.n} et ${b.n} s'accrochent, tu es en plein milieu.`}));return}r=`Tu prends parti pour ${a.n} contre ${b.n}. Ça crie fort, puis tout le monde se disperse.`;break}
  }
@@ -6716,7 +6716,7 @@ const TALK_SCENE={cafet:'cantine',cour:'cour',cdi:'couloir',foyer:'couloir',cant
 const TALK_SUGG=["Salut !","Ça va ?","Tu fais quoi ici ?","On s'assoit ensemble ?","T'as vu le dernier post des Potins ?","Tu fais quoi ce week-end ?"];
 const GESTES={pos:['*sourit*','*rigole*','*te tape dans la main*','*a les yeux qui brillent*'],neg:['*fronce les sourcils*','*croise les bras*','*soupire*','*détourne le regard*'],neu:['*hausse les épaules*','*hoche la tête*','*réfléchit une seconde*','*te regarde*']};
 const PLACE_TALK={cafet:["Tu prends quoi ? Moi un café, je dors debout ☕","Les croissants sont déjà partis, c'est un scandale 😭"],cour:["Il fait trop chaud dans cette cour 😅","Regarde, Soan fait encore le show là-bas 😂"],cdi:["*chuchote* on va se faire griller par la documentaliste","*à voix basse* parle doucement, on est au CDI"],
- foyer:["Le foyer est blindé aujourd'hui","Quelqu'un a mis du zouk au foyer, j'adore"],cantine:["C'est quoi ce plat encore ?","Tu manges ça toi ? 😂"],plage:["L'eau est trop bonne aujourd'hui","Regarde le coucher de soleil…"],centre:["Y a trop de monde au centre-ville aujourd'hui","On passe au glacier après ?"],maison:["On est bien à la maison quand même","Tu as mangé ?"]};
+ foyer:["Le forum est blindé aujourd'hui","Quelqu'un a mis du zouk au forum, j'adore"],cantine:["C'est quoi ce plat encore ?","Tu manges ça toi ? 😂"],plage:["L'eau est trop bonne aujourd'hui","Regarde le coucher de soleil…"],centre:["Y a trop de monde au centre-ville aujourd'hui","On passe au glacier après ?"],maison:["On est bien à la maison quand même","Tu as mangé ?"]};
 const talkPlace=()=>{const ph=phase();return ph.type==='soir'||ph.type==='nuit'?'maison':G.place||'cour'};
 function openTalk(id,o){o=o||{};
  const pl=o.pl||(isFam(id)||guestHere()&&G.guest.id===id?'maison':talkPlace());talk={id,pl,day:G.day,call:!!o.call};
@@ -6813,7 +6813,7 @@ const DAILY={
  kais:{m:["Réveil, musique, lycée. Tranquille","Cours de {mat}. Bof"],j:["Pause avec Noah","Je regarde des vidéos de moteurs à la cantine"],s:["Garage ce soir 🔧","Je surveille ma sœur","Bonne nuit"]},
  willan:{m:["Réveillé à 7 h 40… j'arrive, j'arrive ! 😭","{jour} et je suis déjà fatigué 😂"],j:["Foot à la cantine, qui vient ? ⚽","Cantine avec les gars, j'suis mort de rire 😂"],s:["Session EA FC ce soir 🎮🔥","On fait quoi ce week-end ?","Bonne nuit, ou pas 😂"]},
  nael:{m:["Levé tôt, planning du jour prêt 📚","Cours de {mat} ce matin. C'est assez intéressant, en vrai"],j:["Révisions rapides au CDI","Partie d'échecs à la pause ♟️"],s:["Un peu de programmation ce soir 🤓","Documentaire sur l'espace 🔭","Bonne nuit, demain contrôle"]},
-sacha:{m:["{jour}, nouvelle mélodie dans la tête 🎶","En retard au cours de {mat}… encore 😅"],j:["Session guitare au foyer à midi 🎸","Ma mère m'a appris un nouveau rythme de gwo ka 🥁","Le son avance, bientôt vous l'entendrez 🎧"],s:["Playlist du soir : zouk rétro 💿","Il pleut, parfait pour écrire 🌧️","Bonne nuit, la vibe est bonne ✌️"]}};
+sacha:{m:["{jour}, nouvelle mélodie dans la tête 🎶","En retard au cours de {mat}… encore 😅"],j:["Session guitare au forum à midi 🎸","Ma mère m'a appris un nouveau rythme de gwo ka 🥁","Le son avance, bientôt vous l'entendrez 🎧"],s:["Playlist du soir : zouk rétro 💿","Il pleut, parfait pour écrire 🌧️","Bonne nuit, la vibe est bonne ✌️"]}};
 const KY_LOVE=[{text:"Ma préférée 💕 @eva.clrv",scene:'plage',with:'eva'},{text:"Elle m'a dessiné… je suis trop beau dedans 😎❤️",scene:'cour',with:'eva'},{text:"Coucher de soleil avec ma copine, rien de mieux 🌅💕",scene:'plage',with:'eva'},
  {text:"Je l'ai attendue après son atelier, elle m'a offert une peinture 🥹🎨",scene:'couloir',with:'eva'},{text:"Elle déteste quand je la prends en photo, donc je continue 😂❤️",scene:'cantine',with:'eva'},{text:"Merci la vie de m'avoir mis à côté d'elle en cours 🙏💕",scene:'couloir',with:'eva'}];
 const DAILY_SCENE={m:['cour','couloir'],j:['cantine','cour','basket','couloir'],s:['chambre','plage']};
@@ -6971,11 +6971,11 @@ const CLUBS={
  foot:{n:'Équipe de foot',ic:'⚽',wd:1,m:['kylian','noah','noemie','willan'],sub:'eps',game:'eps',big:"Match contre le lycée Baimbridge",won:"Victoire contre Baimbridge ⚽🔥",lost:"Défaite de justesse contre Baimbridge"},
  hand:{n:'Équipe de hand',ic:'🤾',wd:3,m:['anais'],sub:'eps',game:'eps',big:"Tournoi de hand de l'académie",won:"Le lycée remporte le tournoi de hand 🏆",lost:"Le lycée sort en demi-finale du tournoi"},
  basket:{n:'Équipe de basket',ic:'🏀',wd:3,m:['noah','kylian','kellian'],sub:'eps',game:'eps',big:"Finale du championnat de basket",won:"Champions de basket ! 🏀",lost:"Finale perdue, mais quelle saison"},
- danse:{n:'Club de danse',ic:'💃',wd:0,m:['ines','maelle','kenza'],sub:'eps',game:'eps',big:"Spectacle de danse au foyer",won:"Standing ovation pour le club de danse 💃",lost:"Petit raté dans la choré, mais ambiance de folie"},
+ danse:{n:'Club de danse',ic:'💃',wd:0,m:['ines','maelle','kenza'],sub:'eps',game:'eps',big:"Spectacle de danse au forum",won:"Standing ovation pour le club de danse 💃",lost:"Petit raté dans la choré, mais ambiance de folie"},
  theatre:{n:'Club théâtre',ic:'🎭',wd:2,m:['jade','sacha'],sub:'francais',game:'francais',big:"Représentation de fin de trimestre",won:"La pièce du club théâtre fait salle comble 🎭",lost:"Trou de mémoire sur scène… le public a ri quand même"},
  journal:{n:'Journal du lycée',ic:'📰',wd:1,m:['jade','maelle','jessica','meisha','nael'],sub:'francais',game:'francais',big:"Numéro spécial du journal",won:"Le numéro spécial du journal s'arrache 📰",lost:"Le journal sort avec deux jours de retard"},
  arts:{n:"Atelier d'arts plastiques",ic:'🎨',wd:2,m:['eva','ethan'],sub:'philo',game:'philo',big:"Exposition des élèves au CDI",won:"L'expo de l'atelier d'arts plastiques fait l'unanimité 🎨",lost:"Une toile est tombée pendant le vernissage… mais l'expo plaît quand même"},
- musique:{n:'Club de musique',ic:'🎸',wd:4,m:['sacha','ines'],sub:'anglais',game:'anglais',big:"Concert du club au foyer",won:"Le concert du club de musique enflamme le foyer 🎸",lost:"Coupure de son pendant le concert… mais tout le monde a chanté"}};
+ musique:{n:'Club de musique',ic:'🎸',wd:4,m:['sacha','ines'],sub:'anglais',game:'anglais',big:"Concert du club au forum",won:"Le concert du club de musique enflamme le forum 🎸",lost:"Coupure de son pendant le concert… mais tout le monde a chanté"}};
 const CLUB_OLD={ines:'danse',kylian:'foot',maelle:'danse',noah:'basket',jade:'journal',anais:'hand',kenza:'danse',eva:'arts',noemie:'foot',jessica:'journal',meisha:'journal',ethan:'arts',kellian:'basket',willan:'foot',nael:'journal',sacha:'musique'};
 const CLUB_MAX=2,CLUB_BIG=4;   /* 2 clubs au plus ; grand rendez-vous après 4 séances */
 const myClubs=()=>G.clubs||[];
@@ -7031,7 +7031,7 @@ function tutorTalk(i){const T=G.tutorTalk;if(!T||T.n>=2||!T.opts.includes(i))ret
 const CLUB_LINES={foot:["Entraînement sous la pluie, tout le monde finit couvert de boue 😂","Exercices de passes avec {a}","Petit match entre vous, {a} marque un but incroyable"],
  hand:["Entraînement de tirs avec {a}","Séance de cardio : {a} ne s'arrête jamais 🔥","Tactique au tableau, puis match"],basket:["Lancers francs avec {a}","Match à trois contre trois, {a} fait un dunk 😱","Séance de dribbles"],
  danse:["Nouvelle choré dancehall avec {a} 💃","Répétition devant le miroir, {a} corrige tes pas","Vous inventez un passage ensemble"],theatre:["Lecture de la pièce avec {a}","Improvisations : {a} te fait pleurer de rire","Répétition de ta scène avec {a}"],
- journal:["Conférence de rédaction : {a} veut un article sur la cantine","Tu écris un article avec {a}","Interview d'un prof avec {a}"],arts:["Croquis de modèle vivant avec {a} 🎨","{a} t'apprend l'aquarelle","Vous peignez une toile à quatre mains"],musique:["Répétition avec {a} 🎸","{a} t'apprend trois accords","Vous enregistrez une maquette au foyer"]};
+ journal:["Conférence de rédaction : {a} veut un article sur la cantine","Tu écris un article avec {a}","Interview d'un prof avec {a}"],arts:["Croquis de modèle vivant avec {a} 🎨","{a} t'apprend l'aquarelle","Vous peignez une toile à quatre mains"],musique:["Répétition avec {a} 🎸","{a} t'apprend trois accords","Vous enregistrez une maquette au forum"]};
 function clubBig(k){const c=CLUBS[k];playMini({sub:c.game,n:5,title:c.big},sc=>{const win=sc>=.6;
  G.posts.unshift(mkPost({by:'potins',text:`[Officiel] ${win?c.won:c.lost} · bravo à ${[...c.m.map(i=>WHO[i].name),nameOf('me')].join(', ')} !`,c:20+Math.floor(Math.random()*30),r:300,l:6000+Math.floor(Math.random()*6000)}));
  if(win){G.ig.fans+=15+Math.floor(sc*20);G.gems+=5}
