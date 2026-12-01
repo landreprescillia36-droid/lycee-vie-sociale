@@ -4246,7 +4246,7 @@ function examP(k,bac){const C=chapInit(),v=G.know[k],R=C.res[k]||{};
 const chapLine=()=>{const C=chapInit();if(chapRev())return `📝 ${sdDone(G.day)>TRI_END[2]?'Révisions du bac':'Semaine de révision et de bilan du trimestre'} · l'évaluation porte sur ${sdDone(G.day)>TRI_END[2]?"toute l'année":'tous les chapitres du trimestre'}`;
  const left=chapLen()-chapPos();return `📘 Chapitre ${C.i+1}/${NCHAP} · ${left?`fin du chapitre dans ${left} jour${left>1?'s':''} de cours`:'dernier jour du chapitre'} · la réussite repart de 0 % à chaque chapitre`};
 /* questions du chapitre (ou des chapitres révisés) d'une matière */
-function chapQ(sub,scope){const L=(scope||chapScope()).flatMap(i=>(chapData(sub,i)||{}).q||[]);return L.length?L:null}
+function chapQ(sub,scope){const L=(scope||chapScope()).flatMap(i=>((chapData(sub,i)||{}).q||[]).map(x=>{const y=[...x];y.ch=i;return y}));return L.length?L:null}
 function chapPick(sub,n){const B=chapQ(sub);if(!B)return null;G.mgSeen=G.mgSeen||{};const key='ch-'+sub+'-'+chapScope().join('.'),seen=G.mgSeen[key]||[];
  let pool=shuf(B.map((q,i)=>i).filter(i=>!seen.includes(i)));if(pool.length<n)pool=shuf(B.map((q,i)=>i));const out=pool.slice(0,n);G.mgSeen[key]=[...seen,...out].slice(-Math.max(1,B.length-n));return out.map(i=>B[i])}
 /* gain de réussite : pendant une semaine de révision, il va au chapitre le plus faible du trimestre (ou de l'année avant le bac) */
@@ -6615,7 +6615,7 @@ function mgGen(sub,lv){const r=n=>Math.floor(Math.random()*n),opts=(ok,f)=>{cons
   const p=[.2,.3,.4,.5][r(4)],q=[.5,.6,.7][r(3)];return [`A et B indépendants, P(A) = ${String(p).replace('.',',')}, P(B) = ${String(q).replace('.',',')}. P(A ∩ B) = ?`,...opts(String(+(p*q).toFixed(2)).replace('.',','),()=>String(+(p*q+(r(2)?.1:-.05)*(1+r(2))).toFixed(2)).replace('.',','))]}
  if(sub==='physique'&&lv==='facile'&&Math.random()<.5){const k=r(3),v=1+r(9);if(k===0)return [`${v} km = ? m`,...opts(v*1000,()=>v*[10,100,10000][r(3)])];if(k===1)return [`${v*250} mL = ? L`,...opts(String(v*.25).replace('.',','),()=>String(v*[2.5,.025,25][r(3)]).replace('.',','))];return [`${v} h = ? min`,...opts(v*60,()=>v*[100,30,600][r(3)])]}
  return null}
-function mgPick(sub,lv,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>[...q]);G.mgSeen=G.mgSeen||{};const key=sub+'-'+lv,bank=((MGQ[sub]||{})[lv])||[],seen=G.mgSeen[key]||[],out=[];
+function mgPick(sub,lv,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>{const y=[...q];y.ch=q.ch;return y});G.mgSeen=G.mgSeen||{};const key=sub+'-'+lv,bank=((MGQ[sub]||{})[lv])||[],seen=G.mgSeen[key]||[],out=[];
  const fresh=bank.map((q,i)=>i).filter(i=>!seen.includes(i));let pool=shuf(fresh.length>=n?fresh:bank.map((q,i)=>i));
  for(let i=0;i<n;i++){const g=(sub==='maths'||(sub==='physique'&&i%2===0))?mgGen(sub,lv):null;if(g){out.push(g);continue}const j=pool.shift();if(j==null)break;out.push(bank[j]);seen.push(j)}
  G.mgSeen[key]=seen.slice(-Math.max(1,bank.length-n));return out}
@@ -6630,7 +6630,7 @@ let mgLevelGo=null;
 const mgHas=s=>s==='maths'||!!MGQ[s];
 const mgPtsLine=(sub,pt)=>pt==null?'':`<p class="story-text"><b>${pt>0?'+'+pt:pt} point${Math.abs(pt)>1?'s':''}</b> en ${SUBJ[sub]} · total ${(G.mgPts[sub]>0?'+':'')+G.mgPts[sub]} (≈ ${(mgBonus(sub)>0?'+':'')+String(mgBonus(sub)).replace('.',',')} sur la prochaine note)</p>`;
 
-function quizFor(sub,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>[...q]);if(sub==='maths')return Array.from({length:n},mathQ);
+function quizFor(sub,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>{const y=[...q];y.ch=q.ch;return y});if(sub==='maths')return Array.from({length:n},mathQ);
  if(PAIRS[sub]){const L=shuf(PAIRS[sub]).slice(0,n);return L.map(([w,t])=>[`Traduis « ${w} »`,t,...shuf(PAIRS[sub].filter(p=>p[1]!==t)).slice(0,3).map(p=>p[1])])}
  return shuf(QUIZ[sub]||QUIZ.francais).slice(0,n)}
 const MINI_KIND=sub=>typeof PROGRAMME!=='undefined'&&PROGRAMME[sub]?'quiz':PAIRS[sub]?'memoire':sub==='eps'?'reflexes':'quiz';
@@ -6638,21 +6638,24 @@ const MINI_NAME={quiz:'Quiz',memoire:'Memory',reflexes:'Réflexes'};
 /* mg = partie en cours : {kind, sub|subs, t (secondes), left, timer, done(score 0..1)} */
 let mg=null;
 function miniStop(){if(mg){clearInterval(mg.timer);mg=null}}
-function miniEnd(score){if(!mg)return;const m=mg;clearInterval(m.timer);mg=null;m.done(clamp(score,0,1),m)}
-function miniTick(){if(!mg||mg.paused)return;if(mg.until)mg.left=mg.until-G.min;else mg.left-=.1;const b=$('mgBar');if(b)b.style.width=Math.max(0,mg.left/mg.t*100)+'%';const n=$('mgSec');if(n)n.textContent=mg.until?fmtT(G.min):Math.ceil(Math.max(0,mg.left))+' s';
+function miniEnd(score){if(!mg)return;const m=mg;if(m.held){G.paused=m.gp;m.held=0}clearInterval(m.timer);mg=null;m.done(clamp(score,0,1),m)}
+function mgHold(){if(!mg)return;const fo=!!document.querySelector('#sheetBody .mg-fiche[open]');mg.ficheOpen=fo;const h=mg.paused||fo;if(h&&!mg.held){mg.held=1;mg.gp=G.paused;G.paused=true;if(typeof drawHUD==='function')drawHUD()}else if(!h&&mg.held){mg.held=0;G.paused=mg.gp;if(typeof drawHUD==='function')drawHUD()}return h}
+function miniTick(){if(!mg||mgHold())return;if(mg.until)mg.left=mg.until-G.min;else mg.left-=.1;const b=$('mgBar');if(b)b.style.width=Math.max(0,mg.left/mg.t*100)+'%';const n=$('mgSec');if(n)n.textContent=mg.until?fmtT(G.min):Math.ceil(Math.max(0,mg.left))+' s';
  if(mg.left<=0){mg.kind==='quiz'?miniEnd(mg.ok/mg.Q.length):mg.kind==='memoire'?miniEnd(mg.found/mg.P.length*.9):miniEnd(mg.hits/mg.goal)}}
-const mgHead=(t,sub)=>`<div class="who"><div style="flex:1;min-width:0"><h2>${t}</h2><p class="muted" style="margin:2px 0 0">${sub}</p></div>${mg&&mg.pausable?`<button class="mg-pause" type="button" data-mgpause aria-label="${mg.paused?'Reprendre':'Mettre en pause'}">${mg.paused?'▶':'❚❚ Pause'}</button>`:''}<b id="mgSec" class="mg-sec">${mg?(mg.until?fmtT(G.min):Math.ceil(Math.max(0,mg.left))+' s'):''}</b></div><div class="bar mg-bar"><i id="mgBar" style="width:${mg?Math.max(0,mg.left/mg.t*100):100}%"></i></div>${mg&&mg.pausable?`<div class="mg-pausebox"><p>❚❚ Devoir en pause</p><p class="muted">Le temps est arrêté. Les questions sont cachées.</p><button class="gbtn" type="button" data-mgpause>▶ Reprendre</button></div>`:''}`;
-/* pause : seulement pour les devoirs (o.pausable) */
+const mgHead=(t,sub)=>`<div class="who"><div style="flex:1;min-width:0"><h2>${t}</h2><p class="muted" style="margin:2px 0 0">${sub}</p></div>${mg&&mg.pausable?`<button class="mg-pause" type="button" data-mgpause aria-label="${mg.paused?'Reprendre':'Mettre en pause'}">${mg.paused?'▶':'❚❚ Pause'}</button>`:''}<b id="mgSec" class="mg-sec">${mg?(mg.until?fmtT(G.min):Math.ceil(Math.max(0,mg.left))+' s'):''}</b></div><div class="bar mg-bar"><i id="mgBar" style="width:${mg?Math.max(0,mg.left/mg.t*100):100}%"></i></div>${mg&&mg.pausable?`<div class="mg-pausebox"><p>❚❚ Exercice en pause</p><p class="muted">Le temps est arrêté. Les questions sont cachées.</p><button class="gbtn" type="button" data-mgpause>▶ Reprendre</button></div>`:''}`;
+/* pause : dans tous les exercices ; elle arrête aussi l'horloge du jeu */
 function mgPause(){if(!mg||!mg.pausable)return;mg.paused=!mg.paused;const b=$('sheetBody');b.classList.toggle('mg-paused',mg.paused);const k=b.querySelector('.mg-pause');if(k){k.textContent=mg.paused?'▶':'❚❚ Pause';k.setAttribute('aria-label',mg.paused?'Reprendre':'Mettre en pause')}}
 /* opts : {sub, subs (évaluation : une question par matière), title, n, t} */
 function playMini(o,done){miniStop();const subs=o.subs||[o.sub],kind=o.subs||o.lv?'quiz':MINI_KIND(o.sub);
- mg={kind,t:o.t||(kind==='quiz'?30:kind==='memoire'?45:20),done,title:o.title,sub:o.sub,lv:o.lv,pausable:!!o.pausable,until:o.until};if(o.until)mg.t=Math.max(1,o.until-G.min);/* temps en minutes du jeu (1 s = 1 min) */mg.left=mg.t;
+ mg={kind,t:o.t||(kind==='quiz'?30:kind==='memoire'?45:20),done,title:o.title,sub:o.sub,lv:o.lv,pausable:true,until:o.until};if(o.until)mg.t=Math.max(1,o.until-G.min);/* temps en minutes du jeu (1 s = 1 min) */mg.left=mg.t;
  if(kind==='quiz'){mg.Q=o.subs?shuf(subs.flatMap(s=>quizFor(s,o.per||1).map(q=>{q.sub=s;return q}))):o.lv?mgPick(o.sub,o.lv,o.n||5):quizFor(o.sub,o.n||5);mg.i=0;mg.ok=0;mg.res=[];drawQuiz()}
  else if(kind==='memoire'){const P=shuf(PAIRS[o.sub]).slice(0,6);mg.P=P;mg.cards=shuf(P.flatMap((p,i)=>[{i,t:p[0]},{i,t:p[1]}]));mg.open=[];mg.found=0;mg.tries=0;drawMemo()}
  else{mg.hits=0;mg.goal=10;drawReflex()}
  mg.timer=setInterval(miniTick,100);miniTick()}
 function drawQuiz(){const q=mg.Q[mg.i],ans=shuf(q.slice(1));mg.cur={ok:q[1],sub:q.sub};
- openSheet(mgHead(mg.title,`${mg.lv?MG_LV.find(x=>x[0]===mg.lv)[1]:MINI_NAME.quiz}${q.sub?' · '+SUBJ[q.sub]:''} · question ${mg.i+1}/${mg.Q.length}`)+`<p class="story-text mg-q">${q[0]}</p><div class="choices">${ans.map(a=>`<button class="choice" type="button" data-mgq="${esc(a)}">${esc(a)}</button>`).join('')}</div>`,true)}
+ openSheet(mgHead(mg.title,`${mg.lv?MG_LV.find(x=>x[0]===mg.lv)[1]:MINI_NAME.quiz}${q.sub?' · '+SUBJ[q.sub]:''} · question ${mg.i+1}/${mg.Q.length}`)+`<p class="story-text mg-q">${q[0]}</p><div class="choices">${ans.map(a=>`<button class="choice" type="button" data-mgq="${esc(a)}">${esc(a)}</button>`).join('')}</div>${ficheHTML(q.sub||mg.sub,q.ch)}`,true)}
+/* fiche du cours sous la question : l'ouvrir arrête le chrono (et l'horloge du jeu) le temps de la lire */
+function ficheHTML(sub,ch){const f=typeof FICHES_COURS!=='undefined'&&ch!=null&&(FICHES_COURS[sub]||[])[ch];if(!f)return '';return `<details class="mg-fiche"><summary>📖 Fiche du cours · ${esc(chapName(sub,ch))}</summary><p>${esc(f).replace(/\n/g,'<br>')}</p></details>`}
 function quizPick(a,btn){if(!mg||mg.kind!=='quiz'||mg.lock)return;const good=a===mg.cur.ok;if(good)mg.ok++;mg.res.push({sub:mg.cur.sub,good});mg.lock=true;
  $('sheetBody').querySelectorAll('[data-mgq]').forEach(b=>{if(b.dataset.mgq===mg.cur.ok)b.classList.add('mg-good');else if(b===btn)b.classList.add('mg-bad');b.disabled=true});
  setTimeout(()=>{if(!mg)return;mg.lock=false;mg.i++;if(mg.i>=mg.Q.length)miniEnd(mg.ok/mg.Q.length);else drawQuiz()},good?450:900)}

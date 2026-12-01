@@ -1,6 +1,6 @@
 /* Test sans navigateur : charge js/app.js avec un faux DOM, simule 3 jours de jeu et appelle les écrans principaux.
    Usage : node tools/simulate.js   (ou npm test). Le test échoue si une exception est levée. */
-const fs=require('fs'),path=require('path');const code=fs.readFileSync(path.join(__dirname,'..','js','programme.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','js','app.js'),'utf8');
+const fs=require('fs'),path=require('path');const code=fs.readFileSync(path.join(__dirname,'..','js','programme.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','js','fiches.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','js','app.js'),'utf8');
 function el(id){const o={id,hidden:true,innerHTML:'',textContent:'',value:'',dataset:{},style:{},className:'',
  classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},focus(){},select(){},scrollTop:0,scrollHeight:0,disabled:false};return o}
 const els={};global.document={getElementById:id=>els[id]||(els[id]=el(id)),querySelectorAll:()=>[],querySelector:()=>null,body:el('body'),activeElement:null,hidden:false,addEventListener(){}};

@@ -611,3 +611,8 @@ details.reglages[open] summary::after{content:"▴"}
 .sugg-it .gbtn{min-height:36px;padding:0 12px;font-size:12px}
 /* titres des catégories d'activités (maison) */
 .act-cat{font:800 13px var(--body);letter-spacing:.02em;margin:14px 2px 6px;color:inherit;opacity:.85}
+
+/* fiche du cours sous les questions des exercices */
+.mg-fiche{margin-top:16px;border-radius:14px;background:rgba(127,160,200,.14);padding:0 14px}
+.mg-fiche summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.mg-fiche p{margin:0 0 14px;line-height:1.5;font-size:15px}
