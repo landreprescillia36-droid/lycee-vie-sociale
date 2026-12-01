@@ -4218,19 +4218,41 @@ function clubTopic(t){const s=G.clubS;if(!s)return;const c=CLUBS[s.k];s.left=Mat
  s.msg=L.join(' · ')+' · '+needsFx({soc:12,fun:5});clubSheet();saveG();drawHUD()}
 
 /* ---------- chapitres : la réussite repart de 0 % à chaque chapitre ----------
-   PROGRAMME[matière] = titres des chapitres (programme fourni plus tard par Prescillia). Un chapitre = CHAP_DAYS jours de cours. */
-const CHAP_DAYS=15,PROGRAMME={};
-const chapOf=sd=>sd?Math.floor((Math.min(sd,REV_DAY-1)-1)/CHAP_DAYS):0;
-const chapName=(sub,i)=>(PROGRAMME[sub]||[])[i]||`Chapitre ${i+1}`;
-const chapPos=()=>{const sd=schoolDay(G.day)||1;return ((Math.min(sd,REV_DAY-1)-1)%CHAP_DAYS)+1};
-function chapInit(){G.chap=G.chap||{i:chapOf(schoolDay(G.day)||1),hist:{}};return G.chap}
-function chapTick(){const sd=schoolDay(G.day);if(!sd)return;const C=chapInit(),i=chapOf(sd);if(i===C.i)return;
- Object.keys(SUBJ).forEach(k=>{(C.hist[k]=C.hist[k]||[]).push(G.know[k]);G.know[k]=0});C.i=i;
- note(`📘 Nouveau chapitre dans toutes les matières (${chapName('maths',i)}) : la réussite repart de 0 %`);G.chapNew=1}
-/* note d'un contrôle : on juge ce qui a déjà été vu du chapitre ; au bac, la moyenne de tous les chapitres */
-function examP(k,bac){const v=G.know[k];if(bac){const H=(chapInit().hist[k]||[]),all=[...H,v];return all.reduce((a,b)=>a+b,0)/all.length}
- return clamp(v/clamp(chapPos()/CHAP_DAYS,.34,1),0,100)}
-const chapLine=()=>{const C=chapInit(),left=CHAP_DAYS-chapPos();return `📘 ${chapName('maths',C.i)} · ${left?`fin du chapitre dans ${left} jour${left>1?'s':''} de cours`:'dernier jour du chapitre'} · la réussite repart de 0 % à chaque chapitre`};
+   PROGRAMME (js/programme.js, programme de Prescillia) : 17 chapitres par matière, 2 semaines de cours chacun.
+   1er trimestre : 7 chapitres + 1 semaine de révision et bilan ; 2e : 5 + 1 ; 3e : 5. Après le 3e trimestre : révisions du bac. */
+const NCHAP=17,CH_TRI=[[0,7],[7,5],[12,5]];
+const CHP=(()=>{const P=[];let tri=0,wk=null,w=-1;
+ for(let d=1;d<=CAL_END;d++){const c=CAL[d];if(!c.sd)continue;const t=c.sd>TRI_END[2]?4:triOf(c.sd),mon=d-c.wd;if(t!==tri){tri=t;w=-1;wk=null}if(mon!==wk){wk=mon;w++}
+  let ch,rev;if(t===4){ch=NCHAP-1;rev=1}else{const [b,n]=CH_TRI[t-1];ch=b+Math.min(Math.floor(w/2),n-1);rev=w>=n*2?1:0}P[c.sd]={ch,rev,tri:t>3?3:t}}
+ const len={},pos=[];P.forEach((x,sd)=>{if(!x||x.rev)return;len[x.ch]=(len[x.ch]||0)+1;pos[sd]=len[x.ch]});P.forEach((x,sd)=>{if(x){x.pos=x.rev?len[x.ch]:pos[sd];x.len=len[x.ch]}});return P})();
+const chapAt=sd=>CHP[clamp(sd||1,1,YEAR_DAYS)]||CHP[1];
+const chapOf=sd=>chapAt(sd).ch;
+const chapRev=()=>!!chapAt(schoolDay(G.day)||sdDone(G.day)).rev;
+const chapData=(sub,i)=>(typeof PROGRAMME!=='undefined'&&PROGRAMME[sub]||[])[i];
+const chapName=(sub,i)=>(chapData(sub,i)||{}).t||`Chapitre ${i+1}`;
+const chapPos=()=>chapAt(schoolDay(G.day)||sdDone(G.day)).pos;
+const chapLen=()=>chapAt(schoolDay(G.day)||sdDone(G.day)).len;
+function chapInit(){const sd=schoolDay(G.day)||Math.max(1,sdDone(G.day));if(!G.chap||G.chap.v!==2)G.chap={...(G.chap||{hist:{}}),v:2,i:chapOf(sd),res:{},rev:chapAt(sd).rev};G.chap.res=G.chap.res||{};return G.chap}
+function chapTick(){const sd=schoolDay(G.day);if(!sd)return;const C=chapInit(),x=chapAt(sd);
+ if(x.ch!==C.i){Object.keys(SUBJ).forEach(k=>{(C.hist[k]=C.hist[k]||[]).push(G.know[k]);(C.res[k]=C.res[k]||{})[C.i]=G.know[k];G.know[k]=0});C.i=x.ch;C.rev=x.rev;
+  note(`📘 Nouveau chapitre ${x.ch+1}/${NCHAP} dans toutes les matières (maths : ${chapName('maths',x.ch)}) : la réussite repart de 0 %`);G.chapNew=1;return}
+ if(x.rev&&!C.rev){C.rev=1;Object.keys(SUBJ).forEach(k=>{(C.res[k]=C.res[k]||{})[C.i]=G.know[k]});note(sd>TRI_END[2]?'📝 Révisions du bac : toute l\'année revient':'📝 Semaine de révision et de bilan : l\'évaluation de vendredi porte sur tout le trimestre')}}
+/* chapitres que couvre l'évaluation : le chapitre en cours, ou tout le trimestre pendant la semaine de révision, ou toute l'année avant le bac */
+function chapScope(){const sd=schoolDay(G.day)||Math.max(1,sdDone(G.day)),x=chapAt(sd);if(!x.rev)return [x.ch];if(sd>TRI_END[2])return [...Array(NCHAP).keys()];const [b,n]=CH_TRI[x.tri-1];return [...Array(n).keys()].map(i=>b+i)}
+/* note d'un contrôle : on juge ce qui a déjà été vu du chapitre ; en révision, la moyenne des chapitres du trimestre ; au bac, celle de toute l'année */
+function examP(k,bac){const C=chapInit(),v=G.know[k],R=C.res[k]||{};
+ if(bac||chapRev()){const L=chapScope().map(i=>i===C.i?Math.max(v,R[i]||0):R[i]).filter(x=>x!=null);if(bac){const H=C.hist[k]||[];if(!L.length&&H.length)return [...H,v].reduce((a,b)=>a+b,0)/(H.length+1)}return L.length?L.reduce((a,b)=>a+b,0)/L.length:v}
+ return clamp(v/clamp(chapPos()/chapLen(),.34,1),0,100)}
+const chapLine=()=>{const C=chapInit();if(chapRev())return `📝 ${sdDone(G.day)>TRI_END[2]?'Révisions du bac':'Semaine de révision et de bilan du trimestre'} · l'évaluation porte sur ${sdDone(G.day)>TRI_END[2]?"toute l'année":'tous les chapitres du trimestre'}`;
+ const left=chapLen()-chapPos();return `📘 Chapitre ${C.i+1}/${NCHAP} · ${left?`fin du chapitre dans ${left} jour${left>1?'s':''} de cours`:'dernier jour du chapitre'} · la réussite repart de 0 % à chaque chapitre`};
+/* questions du chapitre (ou des chapitres révisés) d'une matière */
+function chapQ(sub,scope){const L=(scope||chapScope()).flatMap(i=>(chapData(sub,i)||{}).q||[]);return L.length?L:null}
+function chapPick(sub,n){const B=chapQ(sub);if(!B)return null;G.mgSeen=G.mgSeen||{};const key='ch-'+sub+'-'+chapScope().join('.'),seen=G.mgSeen[key]||[];
+ let pool=shuf(B.map((q,i)=>i).filter(i=>!seen.includes(i)));if(pool.length<n)pool=shuf(B.map((q,i)=>i));const out=pool.slice(0,n);G.mgSeen[key]=[...seen,...out].slice(-Math.max(1,B.length-n));return out.map(i=>B[i])}
+/* fiche « Programme » : chapitres de chaque matière, faits et à venir */
+function progSheet(sub){const C=chapInit(),R=(C.res[sub]||{});
+ openSheet(sheetHead(`Programme de ${SUBJ[sub]}`,`Chapitre en cours : ${C.i+1}/${NCHAP}${chapRev()?' · semaine de révision':''}`)+`<div class="card list">${(PROGRAMME[sub]||[]).map((c,i)=>`<div class="row" style="justify-content:space-between;gap:8px;${i===C.i?'font-weight:800':i>C.i?'opacity:.55':''}"><span>${i===C.i?'📘':i<C.i?'✅':'·'} ${i+1}. ${esc(c.t)}<br><small class="muted">${esc(c.d)}</small></span>${i<C.i&&R[i]!=null?`<b>${R[i]} %</b>`:i===C.i?`<b>${G.know[sub]} %</b>`:''}</div>`).join('')}</div><div class="choices"><button class="choice" type="button" data-progback>← Retour</button></div>`)}
+function progListSheet(){const C=chapInit();openSheet(sheetHead('Programme de l\'année',`Chapitre ${C.i+1}/${NCHAP} · ${NCHAP} chapitres par matière`)+`<div class="choices">${Object.keys(SUBJ).map(k=>`<button class="choice" type="button" data-prog="${k}">${SUBJ[k]}<small>${esc(chapName(k,C.i))}</small></button>`).join('')}</div>`)}
 
 /* ---------- respect, meilleur·e ami·e, couple ---------- */
 function respChange(id,d){if(!isNpc(id)||!d)return '';const r=G.rel[id];r.resp=clamp((r.resp==null?30:r.resp)+d,0,100);return `${WHO[id].name} : respect ${d>0?'+':''}${d}`}
@@ -5655,7 +5677,7 @@ function drawMessages(){
 }
 /* « Mes notes » (menu ⚙) : moyenne, chances de réussite, évaluations, bulletins et bac, au même endroit */
 function notesSheet(){const a=avg();openSheet(sheetHead('📊 Mes notes',`Moyenne générale : ${fmtG(a)}/20 · trimestre ${curTri()} : ${fmtG(triAvg(curTri()))}/20`)+`<div class="notes-sheet">
- <div class="sec-title">Chances de réussite à l'examen</div><div class="card"><p class="muted" style="margin-top:0">${chapLine()}</p>${knowBars()}<p class="muted">Révise pendant ton temps libre (maison, CDI, week-end) et prends des notes en cours pour les faire monter. Une matière que tu ne travailles pas baisse un peu chaque jour.</p></div>
+ <div class="sec-title">Chances de réussite à l'examen</div><div class="card"><p class="muted" style="margin-top:0">${chapLine()}</p>${knowBars()}<div class="choices"><button class="choice" type="button" data-proglist>📚 Programme de l'année<small>Les ${NCHAP} chapitres de chaque matière</small></button></div><p class="muted">Révise pendant ton temps libre (maison, CDI, week-end) et prends des notes en cours pour les faire monter. Une matière que tu ne travailles pas baisse un peu chaque jour.</p></div>
  <div class="sec-title">Évaluations du vendredi</div><div class="card list">${G.evals.length?G.evals.slice(-6).reverse().map(e=>`<button class="prof linkrow" type="button" data-evsd="${e.sd}"><span>Jour ${e.sd} · trimestre ${e.tri}</span><b>${fmtG(e.glob)}/20 ›</b></button>`).join(''):'<p class="muted">Pas encore d\'évaluation. La première a lieu vendredi à 14h.</p>'}</div>
  <div class="sec-title">Bulletins</div><div class="card list">${[1,2,3].map(t=>{const b=G.bulletins.find(x=>x.tri===t);return b?`<button class="prof linkrow" type="button" data-bul="${t}"><span>Trimestre ${t}</span><b>${fmtG(b.avg)}/20 ${b.ok?'✅':'❌'} ›</b></button>`:`<div class="prof"><span>Trimestre ${t}</span><span class="muted">${t===curTri()?'en cours · '+fmtG(triAvg(t))+'/20':'à venir'}</span></div>`}).join('')}
  <div class="prof"><span>Bac</span>${G.bac.result?`<button class="linkrow" type="button" data-bacres="1"><b>${fmtG(G.bac.result.fin)}/20 ${G.bac.result.ok?'✅':'❌'} ›</b></button>`:`<span class="muted">${BAC_DAYS.map(x=>fmtDay(schoolDayToCal(x))).join(' et ')}</span>`}</div></div>
@@ -6588,7 +6610,7 @@ function mgGen(sub,lv){const r=n=>Math.floor(Math.random()*n),opts=(ok,f)=>{cons
   const p=[.2,.3,.4,.5][r(4)],q=[.5,.6,.7][r(3)];return [`A et B indépendants, P(A) = ${String(p).replace('.',',')}, P(B) = ${String(q).replace('.',',')}. P(A ∩ B) = ?`,...opts(String(+(p*q).toFixed(2)).replace('.',','),()=>String(+(p*q+(r(2)?.1:-.05)*(1+r(2))).toFixed(2)).replace('.',','))]}
  if(sub==='physique'&&lv==='facile'&&Math.random()<.5){const k=r(3),v=1+r(9);if(k===0)return [`${v} km = ? m`,...opts(v*1000,()=>v*[10,100,10000][r(3)])];if(k===1)return [`${v*250} mL = ? L`,...opts(String(v*.25).replace('.',','),()=>String(v*[2.5,.025,25][r(3)]).replace('.',','))];return [`${v} h = ? min`,...opts(v*60,()=>v*[100,30,600][r(3)])]}
  return null}
-function mgPick(sub,lv,n){G.mgSeen=G.mgSeen||{};const key=sub+'-'+lv,bank=((MGQ[sub]||{})[lv])||[],seen=G.mgSeen[key]||[],out=[];
+function mgPick(sub,lv,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>[...q]);G.mgSeen=G.mgSeen||{};const key=sub+'-'+lv,bank=((MGQ[sub]||{})[lv])||[],seen=G.mgSeen[key]||[],out=[];
  const fresh=bank.map((q,i)=>i).filter(i=>!seen.includes(i));let pool=shuf(fresh.length>=n?fresh:bank.map((q,i)=>i));
  for(let i=0;i<n;i++){const g=(sub==='maths'||(sub==='physique'&&i%2===0))?mgGen(sub,lv):null;if(g){out.push(g);continue}const j=pool.shift();if(j==null)break;out.push(bank[j]);seen.push(j)}
  G.mgSeen[key]=seen.slice(-Math.max(1,bank.length-n));return out}
@@ -6603,10 +6625,10 @@ let mgLevelGo=null;
 const mgHas=s=>s==='maths'||!!MGQ[s];
 const mgPtsLine=(sub,pt)=>pt==null?'':`<p class="story-text"><b>${pt>0?'+'+pt:pt} point${Math.abs(pt)>1?'s':''}</b> en ${SUBJ[sub]} · total ${(G.mgPts[sub]>0?'+':'')+G.mgPts[sub]} (≈ ${(mgBonus(sub)>0?'+':'')+String(mgBonus(sub)).replace('.',',')} sur la prochaine note)</p>`;
 
-function quizFor(sub,n){if(sub==='maths')return Array.from({length:n},mathQ);
+function quizFor(sub,n){const cq=chapPick(sub,n);if(cq&&cq.length)return cq.map(q=>[...q]);if(sub==='maths')return Array.from({length:n},mathQ);
  if(PAIRS[sub]){const L=shuf(PAIRS[sub]).slice(0,n);return L.map(([w,t])=>[`Traduis « ${w} »`,t,...shuf(PAIRS[sub].filter(p=>p[1]!==t)).slice(0,3).map(p=>p[1])])}
  return shuf(QUIZ[sub]||QUIZ.francais).slice(0,n)}
-const MINI_KIND=sub=>PAIRS[sub]?'memoire':sub==='eps'?'reflexes':'quiz';
+const MINI_KIND=sub=>typeof PROGRAMME!=='undefined'&&PROGRAMME[sub]?'quiz':PAIRS[sub]?'memoire':sub==='eps'?'reflexes':'quiz';
 const MINI_NAME={quiz:'Quiz',memoire:'Memory',reflexes:'Réflexes'};
 /* mg = partie en cours : {kind, sub|subs, t (secondes), left, timer, done(score 0..1)} */
 let mg=null;
@@ -7136,6 +7158,7 @@ EVENTS.push(...EVENTS2);
 
 /* ---------- écouteurs ---------- */
 $('sheetBody').addEventListener('click',e=>{
+ {const pb=e.target.closest('[data-prog],[data-progback],[data-proglist]');if(pb){if(pb.dataset.prog)progSheet(pb.dataset.prog);else progListSheet();return}}
  const t=e.target;
  if(t.id==='gRestartOk'){restartGame();return}
  {let b;if(b=t.closest('[data-evsd]')){const e=G.evals.find(x=>x.sd===+b.dataset.evsd);if(e)openSheet(evalSheet(e),true);return}if(b=t.closest('[data-bul]')){const x=G.bulletins.find(y=>y.tri===+b.dataset.bul);if(x)openSheet(bulletinSheet(x),true);return}if(b=t.closest('[data-bacres]')){openSheet(bacSheet(G.bac.result),true);return}}
@@ -7228,6 +7251,7 @@ $('gStories').addEventListener('click',e=>{
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-matef]');if(!f)return;mateF=f.dataset.matef;document.querySelectorAll('[data-matef]').forEach(b=>b.setAttribute('aria-pressed',b===f));mateFilter()});
 $('gNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='act'){openAct();return}view=b.dataset.v;drawNav();drawView();window.scrollTo(0,0)});
 $('gView').addEventListener('click',e=>{
+ if(e.target.closest('[data-proglist]')){progListSheet();return}
  const t=e.target;let b;
  if(t.id==='gEdit'){showAtelier();return}
  if(igClick(t))return;
