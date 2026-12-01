@@ -294,7 +294,7 @@ for n, (a, m) in store.items():
     big = cv2.resize(rgba, None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC)
     PAD = 40
     big = np.pad(np.clip(big, 0, 255), ((0, 0), (PAD, PAD), (0, 0)))
-    if n in LONG: big = cv2.resize(big, (big.shape[1], int(ART['mom']['h'] * 1.035)), interpolation=cv2.INTER_CUBIC)   # pantalons longs : l'ourlet tombe sur les chaussures   # pantalons longs : de la taille aux chaussures
+    if n in LONG: big = cv2.resize(big, (big.shape[1], int(ART['mom']['h'] * SPEC.get('lenk', {}).get(n, 1.035))), interpolation=cv2.INTER_CUBIC)   # pantalons longs : l'ourlet tombe sur les chaussures   # pantalons longs : de la taille aux chaussures
     big = fit_body(n, big)
     cols = np.where((big[..., 3] > 0).any(0))[0]; c0_ = max(0, cols.min() - 1); big = big[:, c0_:cols.max() + 2]
     shift = PAD - c0_
@@ -400,10 +400,14 @@ for n, (a, m) in store.items():
             for y in range(t6 + 5, t6 - 1, -1):
                 if np.median(Lr[y][A6[y]]) > refL + 25: big[y, :, :3] = big[y + 1, :, :3]
             # ceinture : les coins qui dépassent en haut sont ramenés à la largeur juste en dessous
-            A5 = big[..., 3] > 128; ys5 = np.nonzero(A5.any(1))[0]; t5 = ys5.min()
-            q8 = np.nonzero(A5[t5 + 9])[0]; l8, r8 = q8.min(), q8.max()
-            for y in range(t5, t5 + 9):
-                big[y, :max(0, l8 - 1), 3] = 0; big[y, r8 + 2:, 3] = 0
+            # la taille ne s'élargit jamais vers le haut : de la hanche à la ceinture, chaque ligne est au plus aussi large que celle du dessous
+            A5 = big[..., 3] > 128; ys5 = np.nonzero(A5.any(1))[0]; t5 = ys5.min(); yh5 = t5 + int(big.shape[0] * .14)
+            q = np.nonzero(A5[yh5])[0]; lp, rp = q.min(), q.max()
+            for y in range(yh5 - 1, t5 - 1, -1):
+                q = np.nonzero(A5[y])[0]
+                if not len(q): continue
+                l_, r_ = max(q.min(), lp), min(q.max(), rp)
+                big[y, :max(0, l_), 3] = 0; big[y, r_ + 1:, 3] = 0; lp, rp = l_, r_
     big = np.clip(big, 0, 255).astype(np.uint8)
     from PIL import Image
     Image.fromarray(big, 'RGBA').save(os.path.join(R, f'assets/bas/jean-{n}.png'), optimize=True)
