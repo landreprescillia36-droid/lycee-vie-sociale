@@ -4249,6 +4249,11 @@ const chapLine=()=>{const C=chapInit();if(chapRev())return `📝 ${sdDone(G.day)
 function chapQ(sub,scope){const L=(scope||chapScope()).flatMap(i=>(chapData(sub,i)||{}).q||[]);return L.length?L:null}
 function chapPick(sub,n){const B=chapQ(sub);if(!B)return null;G.mgSeen=G.mgSeen||{};const key='ch-'+sub+'-'+chapScope().join('.'),seen=G.mgSeen[key]||[];
  let pool=shuf(B.map((q,i)=>i).filter(i=>!seen.includes(i)));if(pool.length<n)pool=shuf(B.map((q,i)=>i));const out=pool.slice(0,n);G.mgSeen[key]=[...seen,...out].slice(-Math.max(1,B.length-n));return out.map(i=>B[i])}
+/* gain de réussite : pendant une semaine de révision, il va au chapitre le plus faible du trimestre (ou de l'année avant le bac) */
+function addKnow(k,g){if(!chapRev()||g<=0){G.know[k]=clamp(G.know[k]+g,0,100);return {v:G.know[k],i:null}}
+ const C=chapInit(),R=(C.res[k]=C.res[k]||{}),val=i=>i===C.i?G.know[k]:(R[i]==null?0:R[i]);let w=null;chapScope().forEach(i=>{if(w==null||val(i)<val(w))w=i});
+ if(w===C.i||w==null){G.know[k]=clamp(G.know[k]+g,0,100);R[C.i]=Math.max(R[C.i]||0,G.know[k]);return {v:G.know[k],i:C.i}}R[w]=clamp(val(w)+g,0,100);return {v:R[w],i:w}}
+const knowTxt=(k,r)=>r.i==null?`(${r.v} %)`:`· chapitre le plus faible : ${chapName(k,r.i)} (${r.v} %)`;
 /* fiche « Programme » : chapitres de chaque matière, faits et à venir */
 function progSheet(sub){const C=chapInit(),R=(C.res[sub]||{});
  openSheet(sheetHead(`Programme de ${SUBJ[sub]}`,`Chapitre en cours : ${C.i+1}/${NCHAP}${chapRev()?' · semaine de révision':''}`)+`<div class="card list">${(PROGRAMME[sub]||[]).map((c,i)=>`<div class="row" style="justify-content:space-between;gap:8px;${i===C.i?'font-weight:800':i>C.i?'opacity:.55':''}"><span>${i===C.i?'📘':i<C.i?'✅':'·'} ${i+1}. ${esc(c.t)}<br><small class="muted">${esc(c.d)}</small></span>${i<C.i&&R[i]!=null?`<b>${R[i]} %</b>`:i===C.i?`<b>${G.know[sub]} %</b>`:''}</div>`).join('')}</div><div class="choices"><button class="choice" type="button" data-progback>← Retour</button></div>`)}
@@ -4838,7 +4843,7 @@ const FETES=[
  {id:'cyclone',date:'2026-09-15',n:'Alerte cyclone orange',ic:'🌀',scene:'chambre',post:"[Officiel] 🌀 Alerte orange cyclone : cours suspendus à midi. Rentrez chez vous, faites des réserves d'eau et restez à l'abri. Prenez soin de vous 🙏",info:"Météo-France place la Guadeloupe en alerte orange. Les cours s'arrêtent à midi et tout le monde rentre se mettre à l'abri.",acts:[
   {l:'Aider ta famille à préparer la maison',sm:'Famille',e:6,fx:()=>{G.family.forEach(f=>famChange(f.id,6));return "Volets fermés, bidons d'eau remplis, bougies prêtes : ta famille est fière de toi · complicité familiale +6"}},
   {l:"Envoyer un message rassurant à quelqu'un",sm:'Amitié',pick:'any',e:0,fx:to=>{pushMsg(to,'me',"Ça va chez toi ? Fais attention à toi pendant le cyclone 🙏");pushMsg(to,'them',pickR(["Merci, c'est gentil 🙏 On est à l'abri","Ça va, on a tout préparé. Merci d'avoir pensé à moi","Merci… ça me touche que tu m'écrives"]));return joinFx([`${WHO[to].name} est touché·e par ton message`.replace('touché·e',S(to,'touché·e')),relChange(to,6)])}},
-  {l:'Réviser à la lueur des bougies',sm:'Une matière +6 %',pick:'list',list:Object.values(SUBJ),e:4,fx:i=>{const k=Object.keys(SUBJ)[i];G.know[k]=clamp(G.know[k]+6,0,100);return `Coupure de courant, mais tu révises ${SUBJ[k]} à la bougie · +6 %`}},
+  {l:'Réviser à la lueur des bougies',sm:'Une matière +6 %',pick:'list',list:Object.values(SUBJ),e:4,fx:i=>{const k=Object.keys(SUBJ)[i];addKnow(k,6);return `Coupure de courant, mais tu révises ${SUBJ[k]} à la bougie · +6 %`}},
   {l:'Suivre les infos et dormir tôt',sm:'+15 énergie',e:0,fx:()=>{G.energy=clamp(G.energy+15,0,100);return "Le cyclone passe au large. Ouf ! · +15 énergie"}}],free:1},
  {id:'plage1',date:'2026-09-26',n:'Journée à la plage de la Datcha',ic:'🏖️',scene:'plage',post:"[Anonyme] Demain toute la terminale à la Datcha 🏖️ Qui ramène la glacière ? 😎",info:"Samedi de soleil : la moitié de la classe se retrouve à la plage de la Datcha, au Gosier.",acts:[
   {l:"Y aller avec quelqu'un",sm:'Grosse amitié',pick:'any',e:6,fx:(to,f)=>joinFx([`Baignade, bokits et fous rires avec ${WHO[to].name} 🌊`,relChange(to,7),fPhoto(f,[to],'Journée à la Datcha 🏖️☀️',4)])},
@@ -5845,7 +5850,7 @@ function classAct(k){
  if(k==='exo'){classGame(ph);return}
  G.acts--;G.energy=clamp(G.energy-A.e,0,100);
  let msg='';const caught=Math.random()<A.risk*s;
- if(k==='notes'){const g=gainK(ph.sub,7);G.know[ph.sub]=clamp(G.know[ph.sub]+g,0,100);G.cb+=1;G.st.notes++;cPart(ph.sub);if(Math.random()<.3)cAppr(ph.sub,1);msg=`Tu suis attentivement le cours. Chances de réussite en ${SUBJ[ph.sub]} +${g} %`}
+ if(k==='notes'){const g=gainK(ph.sub,7);addKnow(ph.sub,g);G.cb+=1;G.st.notes++;cPart(ph.sub);if(Math.random()<.3)cAppr(ph.sub,1);msg=`Tu suis attentivement le cours. Chances de réussite en ${SUBJ[ph.sub]} +${g} %`}
  else if(k==='phone'){if(caught){cAppr(ph.sub,-2);msg='😬 '+P(`${ph.prof[0]} t'a vu·e sur ton téléphone. `)+applyDisc('téléphone en cours',Math.max(2,discLevel(s>=2?2:1)))}else{G.energy=clamp(G.energy+5,0,100);G.know[ph.sub]=clamp(G.know[ph.sub]-1,0,100);msg='Tu scrolles discrètement sous la table. +5 énergie.'}}
  else if(k==='main'){const ok=Math.random()<.35+G.know[ph.sub]/150;if(ok){G.know[ph.sub]=clamp(G.know[ph.sub]+gainK(ph.sub,3),0,100);G.cb+=.5;msg=gtxt(`Bonne réponse ! ${ph.prof[0]} est content·e.`,profSex(ph.prof[0]))}else msg='Mauvaise réponse… quelques rires dans la classe.'}
  else if(k==='voisin'){if(caught){cAppr(ph.sub,-1);msg=punish(ph)}else{const ch=relChange(nb,3);msg=`${WHO[nb].name} chuchote : « ${pickR(VOICE[nb].start)} » · ${ch}`}}
@@ -5904,7 +5909,7 @@ function clsInit(){G.cls=G.cls||{};const c=G.cls;c.appr=c.appr||{};c.part=c.part
 const cRecent=()=>clsInit().infr.filter(x=>G.day-x.day<=10).length;
 function cAppr(sub,d){const c=clsInit();c.appr[sub]=clamp((c.appr[sub]||0)+d,-20,20)}
 function cBeh(d){const c=clsInit();c.beh=clamp(c.beh+d,0,100)}
-function cKnow(sub,g){const v=g>0?gainK(sub,g):g;G.know[sub]=clamp(G.know[sub]+v,0,100);return v}
+function cKnow(sub,g){const v=g>0?gainK(sub,g):g;addKnow(sub,v);return v}
 /* surpris·e par le prof : selon la sévérité (1 à 3) et les écarts des 10 derniers jours */
 const cCaught=(ph,base)=>Math.random()<base*(.5+.35*ph.prof[1])*(1+.2*cRecent());
 /* sanction graduée : remarque → mot dans le carnet → heure de colle */
@@ -6664,12 +6669,12 @@ function miniResult(title,line,extra){openSheet(sheetHead(title,line)+(extra||''
 /* révisions : le mini-jeu remplace le +8 fixe (de +3 à +12 selon le score) */
 function reviseGame(s){const cost=G.place==='cdi'&&phase().type!=='soir'?4:6;if(G.energy<cost){toast("Pas assez d'énergie pour réviser");return}
  const go=lv=>{G.energy=clamp(G.energy-cost,0,100);G.studied[s]=1;saveG();drawHUD();
- playMini({sub:s,lv,n:lv?4:undefined,t:lv?40:undefined,title:'Révisions de '+SUBJ[s]},sc=>{const g=gainK(s,3+Math.round(9*sc));G.know[s]=clamp(G.know[s]+g,0,100);G.st.games=(G.st.games||0)+1;const pt=lv?mgPoints(s,lv,sc):null;note(`Révisions de ${SUBJ[s]} (mini-jeu : ${Math.round(sc*100)} %)`);
-  miniResult(scoreLbl(sc),`Score ${Math.round(sc*100)} % · ${SUBJ[s]} +${g} % de chances de réussite (${G.know[s]} %)`,mgPtsLine(s,pt));saveG();drawHUD();drawView()})};
+ playMini({sub:s,lv,n:lv?4:undefined,t:lv?40:undefined,title:'Révisions de '+SUBJ[s]},sc=>{const g=gainK(s,3+Math.round(9*sc));const kr=addKnow(s,g);G.st.games=(G.st.games||0)+1;const pt=lv?mgPoints(s,lv,sc):null;note(`Révisions de ${SUBJ[s]} (mini-jeu : ${Math.round(sc*100)} %)`);
+  miniResult(scoreLbl(sc),`Score ${Math.round(sc*100)} % · ${SUBJ[s]} +${g} % de chances de réussite ${knowTxt(s,kr)}`,mgPtsLine(s,pt));saveG();drawHUD();drawView()})};
  mgHas(s)?mgLevelSheet(s,'Révisions de '+SUBJ[s],go):go()}
 /* exercice en cours : 3 questions, de −8 à +8 selon la réussite (puis niveau et facilités) */
 function classGame(ph){const go=lv=>{G.acts--;G.energy=clamp(G.energy-ACTS.exo.e,0,100);G.cb+=.5;saveG();
- playMini({sub:ph.sub,lv,n:lv?3:3,t:lv?30:MINI_KIND(ph.sub)==='quiz'?25:undefined,title:`Exercice de ${SUBJ[ph.sub]}`},sc=>{const g=clamp(gainK(ph.sub,Math.round(16*sc-8)),-8,8);G.know[ph.sub]=clamp(G.know[ph.sub]+g,0,100);if(sc>=.65)G.cb+=.5;const pt=lv?mgPoints(ph.sub,lv,sc):null;
+ playMini({sub:ph.sub,lv,n:lv?3:3,t:lv?30:MINI_KIND(ph.sub)==='quiz'?25:undefined,title:`Exercice de ${SUBJ[ph.sub]}`},sc=>{const g=clamp(gainK(ph.sub,Math.round(16*sc-8)),-8,8);addKnow(ph.sub,g);if(sc>=.65)G.cb+=.5;const pt=lv?mgPoints(ph.sub,lv,sc):null;
   const msg=sc>=.65?gtxt(`${ph.prof[0]} est content·e de ton exercice !`,profSex(ph.prof[0])):sc>=.5?'Exercice moyen, tu progresses un peu.':'Exercice raté… tu perds un peu confiance dans cette matière.';note(msg);
   miniResult(scoreLbl(sc),`Score ${Math.round(sc*100)} % · ${SUBJ[ph.sub]} ${g>=0?'+':''}${g} %`,mgPtsLine(ph.sub,pt)+`<p class="muted">${msg}</p>`);checkObjectives();saveG();drawHUD();drawView()})};
  mgHas(ph.sub)?mgLevelSheet(ph.sub,`Exercice de ${SUBJ[ph.sub]}`,go):go()}
@@ -6683,7 +6688,7 @@ function bacGame(k){if(G.bac.bonus[k]!=null){toast('Épreuve déjà passée');re
  playMini({sub:k,n:6,t:MINI_KIND(k)==='quiz'?45:undefined,title:'Bac · '+SUBJ[k]},sc=>{G.bac.bonus[k]=r2((sc-.5)*4);
   miniResult(scoreLbl(sc),`Épreuve de ${SUBJ[k]} terminée · score ${Math.round(sc*100)} %`,`<p class="muted">Ton résultat compte dans la note de l'épreuve (de −2 à +2 points).</p>`);saveG();drawView()})}
 function revise(s){const cost=G.place==='cdi'&&phase().type!=='soir'?4:6;if(G.energy<cost){toast("Pas assez d'énergie pour réviser");return}
- G.energy=clamp(G.energy-cost,0,100);G.know[s]=clamp(G.know[s]+gainK(s,4),0,100);G.studied[s]=1;closeSheet();toast(`📚 ${SUBJ[s]} : ${G.know[s]} % de chances de réussite`);note(`Révisions de ${SUBJ[s]}`);saveG();drawHUD();drawView()}
+ G.energy=clamp(G.energy-cost,0,100);const kr=addKnow(s,gainK(s,4));G.studied[s]=1;closeSheet();toast(`📚 ${SUBJ[s]} ${knowTxt(s,kr)}`);note(`Révisions de ${SUBJ[s]}`);saveG();drawHUD();drawView()}
 const PLAN_VENUE={plage:'plage',sainteanne:'plage',centre:'promenade',glacier:'glacier',carbet:'promenade',marche:'promenade',resto:'resto',cinema:'cinema'};
 function startOuting(p){if(p.fam){startFamOuting(p);return}
  if(p.date){openSheet(dateSheet(p));return}
