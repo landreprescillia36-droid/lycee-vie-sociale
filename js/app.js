@@ -3449,7 +3449,7 @@ async function sendChat(text){
  if(isNpc(id))G.met[id]=(G.met[id]||0)+1;
  busyId=null;
  const da=clamp(Math.round(+out.amitie||0),-6,6),dl=clamp(Math.round(+out.amour||0),-6,6);
- pushMsg(id,'them',out.reponse.trim().slice(0,400),li&&li.mq?{mq:li.mq}:undefined);
+ pushMsg(id,'them',out.reponse.trim().slice(0,400),li&&li.mq?{mq:li.mq}:undefined);if(li&&li.after)li.after();
  if(isNpc(id)){const ch=relChange(id,da,dl);if(ch)toast(ch)}else famChange(id,da);
  const pr=out.proposition;
  if(!(pr&&typeof pr==='object'))sortieFromChat(id,text);
@@ -3682,23 +3682,23 @@ function partnerTick(){
  const say=(txt,ex)=>{pushMsg(id,'them',genderize(txt,id),ex);G.lastPing[id]=d*1440+G.min};
  pcEvents();if(!G.partner||ltMuted(id))return;const pc=pcInit();if(pc&&(pc.cold>=d||pc.ev===d||pc.h<30&&Math.random()<.6))return;/* fâché·e ou en froid : pas de mots doux */
  /* le matin : « bien dormi ? » ; le soir : « bonne nuit » */
- if(h>=7&&h<=9&&!done('m')&&Math.random()<(h===9?1:.5)){set('m');say(pickR(PT_MATIN(pn)));return}
- if(h===22&&!done('n')){set('n');say(pickR(PT_SOIR(pn)));return}
+ if(h>=7&&h<=9&&!done('m')&&!ptMuted(id,'m')&&Math.random()<(h===9?1:.5)){set('m');say(pickR(PT_MATIN(pn)));return}
+ if(h===22&&!done('n')&&!ptMuted(id,'n')){set('n');say(pickR(PT_SOIR(pn)));return}
  if(ph.type==='cours')return;
  /* rendez-vous du week-end : vendredi soir ou samedi / dimanche matin, une fois par week-end */
  const wk=d-wd;/* le lundi de la semaine : vendredi et week-end comptent ensemble */
- if((wd===4&&h>=17&&h<=20||we&&h>=9&&h<=12)&&G.ptRdv!==wk&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.45){G.ptRdv=wk;
+ if((wd===4&&h>=17&&h<=20||we&&h>=9&&h<=12)&&G.ptRdv!==wk&&!ptMuted(id,'rdv')&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.45){G.ptRdv=wk;
   const sp=pickR(Object.keys(DATE_SPOTS)),lieu=PLACE_OUT[sp];
   if(wd===4){say(pickR([`Tu veux faire quoi ce week-end ${pn} ? J'ai envie qu'on passe du temps ensemble 🥰`,`J'aimerais qu'on aille ${lieu} ce week-end… quand tu seras libre ? ❤️`,`Ce week-end je suis tout·e à toi 😏 On va ${lieu} ?`,`J'ai une idée pour ce week-end : toi et moi, ${lieu} 🥰 T'es {p:libre} quand ?`,`Ça fait longtemps qu'on s'est pas fait un vrai rendez-vous… ${lieu} ce week-end ? ❤️`,`Réserve-moi un moment ce week-end ${pn} 😏 je t'emmène ${lieu}`,`Ce week-end, je veux te voir. ${lieu.replace(/^./,c=>c.toUpperCase())}, ça te dit ? 🥹`]),{mq:{k:'prdv',o:['Samedi 🥰','Dimanche ❤️','Pas ce week-end'],d:{sp,days:[d+1,d+2]}}});return}
   say(pickR([`J'ai envie de te voir, tu me manques… on va ${lieu} aujourd'hui ? 🥺`,`J'aimerais qu'on aille ${lieu} aujourd'hui, si t'es libre ❤️`,`${pn.replace(/^./,c=>c.toUpperCase())}, ça te dirait ${lieu} aujourd'hui ? Juste toi et moi 🥰`,`Il fait trop beau, viens on va ${lieu} ? ☀️❤️`,`Aujourd'hui je t'emmène ${lieu}, t'es {p:partant·e} ? 😏`,`Je m'ennuie sans toi… ${lieu} cet après-midi ? 🥹`,`T'as prévu quoi aujourd'hui ? Moi j'aimerais bien t'emmener ${lieu} 🥰`]),{mq:{k:'prdv',o:['Oui, avec plaisir 🥰','Une autre fois'],d:{sp,days:[d]}}});return}
  if(busy)return;
  /* un appel, le soir (tous les 2 jours au plus) */
- if(h>=19&&h<=21&&d-(G.ptCall??-9)>=2&&Math.random()<.3){G.ptCall=d;say(pickR([`Je peux t'appeler ${pn} ? J'ai envie d'entendre ta voix 🥺`,`T'es dispo ? Je t'appelle 📞❤️`,`Je peux t'appeler deux minutes ? Tu me manques`,`On s'appelle ce soir ${pn} ? 📞`,`J'ai trop de trucs à te raconter, je peux t'appeler ? 😄`,`T'as cinq minutes pour moi ? Je t'appelle 🥰`,`Je m'ennuie sans toi… je t'appelle ? 📞`]),{mq:{k:'pcall',o:['Oui, appelle-moi 🥰','Pas maintenant']}});return}
+ if(h>=19&&h<=21&&d-(G.ptCall??-9)>=2&&!ptMuted(id,'call')&&Math.random()<.3){G.ptCall=d;say(pickR([`Je peux t'appeler ${pn} ? J'ai envie d'entendre ta voix 🥺`,`T'es dispo ? Je t'appelle 📞❤️`,`Je peux t'appeler deux minutes ? Tu me manques`,`On s'appelle ce soir ${pn} ? 📞`,`J'ai trop de trucs à te raconter, je peux t'appeler ? 😄`,`T'as cinq minutes pour moi ? Je t'appelle 🥰`,`Je m'ennuie sans toi… je t'appelle ? 📞`]),{mq:{k:'pcall',o:['Oui, appelle-moi 🥰','Pas maintenant']}});return}
  /* un cadeau, de temps en temps */
- if(h>=12&&h<=20&&d-(G.ptGift??-99)>=6&&Math.random()<.12){G.ptGift=d;const [g,e]=pickR(PT_GIFTS);say(pickR([`Je t'ai pris un petit truc… ${g} ${e} Je te le donne demain 🥰`,`J'ai vu ${g} et j'ai pensé à toi ${e} C'est pour toi ❤️`,`Surprise ${e} ${g}, parce que je t'aime`,`Ferme les yeux… ${e} ${g} ! Pour toi ${pn} 🥰`,`J'ai un cadeau pour toi : ${g} ${e} Pas de raison, juste parce que c'est toi`,`Devine ce que je t'ai acheté ? ${g} ${e} J'espère que ça va te plaire 🥹`,`${e} ${g}… parce que tu le mérites ❤️`]));G.ptGot=G.ptGot||[];G.ptGot.push({id,g,e,day:d});relChange(id,0,1);needUp('fun',8);note(`🎁 ${WHO[id].name} t'a offert ${g}`);toast(`🎁 ${WHO[id].name} t'a offert ${g} ${e}`);return}
- if(ltHoney(id)&&h>=12&&h<=21&&!done('lb')&&Math.random()<.2){set('lb');say(pickR(LT_HONEY(pn)));return}
+ if(h>=12&&h<=20&&d-(G.ptGift??-99)>=6&&!ptMuted(id,'gift')&&Math.random()<.12){G.ptGift=d;const [g,e]=pickR(PT_GIFTS);say(pickR([`Je t'ai pris un petit truc… ${g} ${e} Je te le donne demain 🥰`,`J'ai vu ${g} et j'ai pensé à toi ${e} C'est pour toi ❤️`,`Surprise ${e} ${g}, parce que je t'aime`,`Ferme les yeux… ${e} ${g} ! Pour toi ${pn} 🥰`,`J'ai un cadeau pour toi : ${g} ${e} Pas de raison, juste parce que c'est toi`,`Devine ce que je t'ai acheté ? ${g} ${e} J'espère que ça va te plaire 🥹`,`${e} ${g}… parce que tu le mérites ❤️`]));G.ptGot=G.ptGot||[];G.ptGot.push({id,g,e,day:d});relChange(id,0,1);needUp('fun',8);note(`🎁 ${WHO[id].name} t'a offert ${g}`);toast(`🎁 ${WHO[id].name} t'a offert ${g} ${e}`);return}
+ if(ltHoney(id)&&h>=12&&h<=21&&!done('lb')&&!ptMuted(id,'mq')&&Math.random()<.2){set('lb');say(pickR(LT_HONEY(pn)));return}
  /* « tu me manques » */
- if(h>=12&&h<=21&&!done('mq')&&d-(G.ptCall??-9)>0&&Math.random()<.06){set('mq');say(pickR(PT_MANQUE(pn)))}
+ if(h>=12&&h<=21&&!done('mq')&&!ptMuted(id,'mq')&&d-(G.ptCall??-9)>0&&Math.random()<.06){set('mq');say(pickR(PT_MANQUE(pn)))}
 }
 MQ_FX.pcall=(id,j)=>{if(j){return pickR(["D'accord, plus tard alors ❤️","Ok, je t'écris ce soir 😘","Pas de souci, appelle-moi quand tu peux 🥰","Ok… mais tu me dois un appel 😏"])}
  setTimeout(()=>{toast(`📞 ${WHO[id].name} t'appelle…`);closeSheet();setTimeout(()=>{note(`📞 ${WHO[id].name} t'a appelé·e`);openTalk(id,{call:1})},900)},1400);return pickR(["Je t'appelle 📞","Ça sonne 😄","J'arrive 📞❤️","Décroche vite 😘"])};
@@ -3850,7 +3850,22 @@ MQ_FX.cpl=(id,j,d)=>{const {a,b,f}=d,B=CNAME(b),P=prn(b),s=socInit();delete (s.c
  return cplH(a,b)<45||f==='b'&&d.is!=='temps'?pickR(["…je crois que t'as raison. Ça peut plus durer comme ça 💔","J'y pensais aussi… merci d'être honnête 😔"]):pickR([`Rompre ? Non… j'aime ${B}, c'est juste une mauvaise passe 😕`,"T'y vas fort là 😶 je vais réfléchir"])};
 function cplBreak(a,b){G.couples=G.couples.filter(c=>!(c.includes(a)&&c.includes(b)));breakCouple(a,b)}
 /* questions sur ses amours (crush, couple) : réponse écrite + choix de conseil, même avec l'IA */
+/* « appelle-moi », « arrête de m'envoyer les messages du matin »… : compris directement, sans passer par l'IA */
+const PT_MUTE=[['m',/(matin|bonjour|réveil|reveil|bien dormi)/,'les messages du matin'],['n',/(soir|bonne nuit|la nuit)/,'les messages du soir'],['mq',/(tu me manques|me manque|mots doux|mot doux)/,'les « tu me manques »'],['call',/(appel|appeler)/,'les appels'],['gift',/(cadeau)/,'les cadeaux'],['rdv',/(rendez-vous|rendez vous|rdv|sortie)/,'les propositions de sortie']];
+const ptMuted=(id,k)=>!!(G.ptMute&&G.ptMute[id]&&G.ptMute[id][k]);
+function talkIntent(id,t){if(!isNpc(id))return null;
+ const stop=/(arr[eê]te|arreter|stop|plus besoin|n'envoie plus|m'envoie plus|envoie plus|je veux plus|je ne veux plus|j'en ai marre|évite|evite|pas la peine)/.test(t),back=/(tu peux (re|recommencer|de nouveau|encore)|recommence|remets|reprends|reprend |c'était bien|cetait bien)/.test(t);
+ if(stop||back){const ks=PT_MUTE.filter(x=>x[1].test(t)&&!(x[0]==='call'&&!/(m'appeler|appels|m'appelle|appelle plus)/.test(t)));if(ks.length){G.ptMute=G.ptMute||{};const M=(G.ptMute[id]=G.ptMute[id]||{}),off=stop&&!back;ks.forEach(([k])=>{if(off)M[k]=1;else delete M[k]});const L=ks.map(x=>x[2]).join(' et ');
+  return {txt:genderize(off?pickR([`D'accord, j'arrête ${L} 🙂`,`Ok, c'est noté : j'arrête ${L}.`,`Ah… ok, compris. J'arrête ${L}.`]):pickR([`Ok, je reprends ${L} 🥰`,`Avec plaisir ! Je reprends ${L} 😄`]),id)}}}
+ if(!stop&&/(appelle[- ]?moi|appelles?[- ]moi|appel moi|tu peux m'appeler|peux-tu m'appeler|tu m'appelles?\b|tu veux m'appeler|on s'appelle|call me|phone[- ]?moi|facetime|appel vidéo|un appel\b)/.test(t)){
+  const h=G.min/60,ph=phase(),r=G.rel[id],par=G.partner===id;
+  if(h>=23||h<7)return {txt:genderize(pickR(["Il est trop tard là 😴 demain ?","Je dors presque… demain promis 😴"]),id)};
+  if(ph.type==='cours'&&!vsHome())return {txt:genderize(pickR(["Je suis en cours là 🤫 je t'appelle à la pause","Pas maintenant, le prof me regarde 😅 plus tard !"]),id)};
+  if(!par&&r.ami<20)return {txt:genderize(pickR(["Euh… on se connaît pas encore trop 😅 on s'écrit plutôt ?","Je préfère qu'on s'écrive pour l'instant 🙂"]),id)};
+  return {txt:genderize(pickR(par?[`J'arrive ${petName(id)} 📞❤️`,"Je t'appelle tout de suite 📞","Décroche vite 😘"]:["Ok, je t'appelle 📞","Je t'appelle là 📞","Vas-y, ça sonne 😄"]),id),after:()=>setTimeout(()=>{toast(`📞 ${WHO[id].name} t'appelle…`);closeSheet();setTimeout(()=>{note(`📞 ${WHO[id].name} t'a appelé·e`);openTalk(id,{call:1})},900)},1400)}}
+ return null}
 function loveIntent(id,text){const t=text.toLowerCase().replace(/[’`]/g,"'");
+ {const ti=talkIntent(id,t);if(ti)return ti}
  /* « t'as un crush ? », « quelqu'un te plaît ? » */
  if(isNpc(id)&&!/(de moi|pour moi|sur moi)/.test(t)&&/(t'as|tu as|as-tu|t as) (un|une|déjà un|deja un) crush|quelqu'un en vue|quelqu'un en vu|(t'es|tu es|es-tu) (intéress|interess)[a-zé·]* par quelqu'un|quelqu'un (te|qui te) pla[iî]t|tu kiffes? quelqu'un|t'aimes quelqu'un|tu aimes quelqu'un|t'es amoureu|tu es amoureu|c'est qui ton crush|qui est ton crush|ton crush c'est qui|t'as quelqu'un|tu as quelqu'un|quelqu'un dans ta vie/.test(t)){const r=crushAnswer(id);return typeof r==='string'?{txt:sty(id,genderize(r,id))}:{txt:genderize(r.txt,id),mq:r.mq}}
  /* « ça se passe comment avec … ? », « ça va avec ton copain ? » */
