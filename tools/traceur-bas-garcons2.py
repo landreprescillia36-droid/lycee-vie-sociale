@@ -264,7 +264,7 @@ def fit_body(n, img):
         yav = 376 + y * sv; src = xs.copy()
         w1 = 1 if yav <= 450 else max(0, 1 - (yav - 450) / 70)
         if w1 > 0: k = 1 + (K1[y] - 1) * w1; src = C0[y] + (xs - C0[y]) * k
-        w2 = 0 if (yav < 560 or n != 'joggajust') else min(1, (yav - 560) / 100)   # seul le jogging ajusté (chevillères) suit la jambe ; les autres gardent leur forme, les pieds restent sous l'ourlet
+        w2 = 0 if (yav < 560 or (n != 'joggajust' and n not in SPEC.get('follow', []))) else min(1, (yav - 560) / 100)   # seul le jogging ajusté (chevillères) suit la jambe ; les autres gardent leur forme, les pieds restent sous l'ourlet
         if w2 > 0: src = np.where(xs < cx, src - DL[y] * w2, src - DR[y] * w2)
         for c in range(4): out[y, :, c] = np.interp(src, xs, img[y, :, c], left=0, right=0)
     out = straighten(n, out, sv, sh)
@@ -389,6 +389,7 @@ for n, (a, m) in store.items():
             A4 = big[..., 3] > 128; cols4 = [x for x in range(A4.shape[1]) if A4[:, x].any()]
             bots = np.array([np.nonzero(A4[:, x])[0].max() for x in cols4]); bots = bots[bots > A4.shape[0] * .8]; hem = int(np.percentile(bots, 30))
             for x in cols4:
+                big[hem + 1:, x, 3] = 0
                 src = big[max(0, hem - 22), x, :3].copy()
                 if big[max(0, hem - 22), x, 3] < 128: continue
                 for y in range(hem - 17, hem + 1): big[y, x, :3] = src * (.93 if y >= hem - 1 else 1)
