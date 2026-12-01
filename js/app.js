@@ -1138,6 +1138,10 @@ function templeFill(s,p){if(coupeM(s))return '';if(s.sexe!=='m'||!HAIR_NEW.inclu
  return `<defs><clipPath id="${cp}">${[-1,1].map(k=>`<path d="${side(k)}"/>`).join('')}</clipPath><pattern id="${id}h" width="3.2" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><path d="M.8,0 L.8,2.6" stroke="${c2}" stroke-width=".8" stroke-linecap="round"/><path d="M2.4,1.4 L2.4,4" stroke="${c3}" stroke-width=".55" stroke-linecap="round" opacity=".7"/></pattern><linearGradient id="${id}m" gradientUnits="userSpaceOnUse" x1="0" y1="${T.top}" x2="0" y2="${T.top+18}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}k" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect x="0" y="0" width="400" height="400" fill="url(#${id}m)"/></mask></defs>
   <g mask="url(#${id}k)"><g clip-path="url(#${cp})"><rect x="0" y="${T.top-10}" width="400" height="${T.bot-T.top+20}" fill="${c}"/>${copy(20,4)}<rect x="0" y="${T.top+30}" width="400" height="${T.bot-T.top}" fill="${c}" opacity=".92"/></g></g>`/* dégradé court : cheveux ras et serrés sous les boucles */+
   [-1,1].map(k=>LN(edge(k),line,1,.35)).join('')}/* bord intérieur discret, pas de trait marqué */
+/* coiffures plaquées de la planche « Cheveux crépus » : le haut du crâne agrandi (plus haut et plus rond), comme sur les modèles de Prescillia ;
+   [échelle horizontale, échelle verticale, y du point fixe (ligne des cheveux sur le front)] */
+const HAIR_CRANE={bdeuxpompons:[1.1,1.03,120],bchignoncrepu:[1.1,1.03,120],bpomponbas:[1.1,1.03,120],bchignonpetit:[1.1,1.03,120],bchignonbasc:[1.1,1.03,120]};
+function craneFit(s){const c=HAIR_CRANE[s.hair];if(!c)return null;const [sx,sy,ay]=c;return {t:`translate(200,${ay}) scale(${sx},${sy}) translate(-200,${-ay})`}}
 function hairFit(s){if(s.sexe!=='m'||!HAIR_G.includes(s.hair))return null;const d=faceOf(s).d;
  /* crâne du modèle de la planche (case « buzz cut ») : demi-largeur 113 à y = 150, haut du crâne à y = 20 ; ramené au crâne de la forme choisie,
     les yeux restent en place (y = 205) */
@@ -1211,7 +1215,7 @@ function hairArt(s,part,p){if(coupeM(s))return part==='front'?coupeSVG(s,p):'';c
   let tab=null;if(!same){const dk=shade(hc,-.75),lt=HAIR_G.includes(s.hair)?shade(hc,.16):shade(hc,.45)/* garçons : reflets moins clairs (sinon on dirait des trous qui laissent voir la peau) */,N=16;tab=[[],[],[]];
    for(let i=0;i<N;i++){const v=i/(N-1),c=v<=lm?mix(dk,hc,clamp((v-l0)/(lm-l0),0,1)):mix(hc,lt,clamp((v-lm)/(l1-lm),0,1));rgb(c).forEach((q,j)=>tab[j].push((q/255).toFixed(3)))}
    flt=`<defs><filter id="${fid}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${HAIR_G.includes(s.hair)?'.15 .35':'.45 1.3'}"/><feColorMatrix type="matrix" values=".299 .587 .114 0 0 .299 .587 .114 0 0 .299 .587 .114 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="${tab[0].join(' ')}"/><feFuncG type="table" tableValues="${tab[1].join(' ')}"/><feFuncB type="table" tableValues="${tab[2].join(' ')}"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in"/></filter></defs>`}
-  const fit=hairFit(s),G0=fit?`<g transform="${fit.t}">`:'',G1=fit?'</g>':'';
+  const fit=hairFit(s)||craneFit(s),G0=fit?`<g transform="${fit.t}">`:'',G1=fit?'</g>':'';
   /* couleur : l'image est reteinte une fois dans un canvas (hairTint) puis réutilisée, sans filtre SVG (certains téléphones
      n'affichaient plus les cheveux filtrés) ; en attendant, le filtre sert de secours */
   const imgOf=f=>{const T=same?null:hairTint(f,hc,tab);return peauImg(f,s.skin,x,y,w,h)+`<image href="${T||`assets/coiffures/${f}.webp`}" data-hk="${same?'':f+'|'+hc}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"${same||T?'':` filter="url(#${fid})"`}/>`};
