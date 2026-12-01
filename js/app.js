@@ -450,9 +450,10 @@ const JEAN_PROF={"slim":{"o":[0.949,1.119,1.322,1.458,1.559,1.627,1.661,1.627,1.
 /* bord des jambes du corps (pour que le jean ne soit jamais plus étroit que la jambe) */
 const LEG_O=[[432,59],[480,60],[563,59],[616,54],[661,48],[705,50.6],[750,49.5],[795,44],[840,36],[866,36]],LEG_I=[[478,0],[563,2],[616,5.8],[661,8.5],[705,8.5],[750,10],[795,12],[840,11.5],[866,11.5]];
 const lerpT=(T,y)=>{if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const [a,u]=T[i-1],[b,v]=T[i];return u+(v-u)*(y-a)/(b-a)}return T[T.length-1][1]};
+const JMH=393;/* hauteur de référence des jeans (jean mom d'origine) : fixe, même si un jean est redécalqué */
 function jeanSVG(G,s,p,t){
  /* jean décalqué sur ta planche (js/jeans-art.js) : la ceinture à la taille, le bas au-dessus des chaussures ; largeur adaptée à la corpulence */
- if(typeof JEAN_ART!=='undefined'&&JEAN_ART[t]){const A=JEAN_ART[t],Y0=376,sv=(856-Y0)/JEAN_ART.mom.h,sh=(sideX(G,440)+2)/A.hip,w=A.w*sh,h=A.h*sv;
+ if(typeof JEAN_ART!=='undefined'&&JEAN_ART[t]){const A=JEAN_ART[t],Y0=376,sv=(856-Y0)/JMH,sh=(sideX(G,440)+2)/A.hip,w=A.w*sh,h=A.h*sv;
   return `<image href="assets/bas/jean-${t}.webp" x="${fx(200-A.cx*sh)}" y="${Y0}" width="${fx(w)}" height="${fx(h)}" preserveAspectRatio="none"/>`}
 const b=s.bottomColor,PR=JEAN_PROF[t],Y0=376,wx=sideX(G,Y0)+1.5,WR=46.3,HEM=t==='bermuda'?Math.round(Y0+(856-Y0)*PR.L):856,q=p+'je',f=fx,dk=shade(b,-.35),lt=shade(b,.25),ts='#d6a35c',n=PR.o.length-1;
  const at=(A,u)=>{const z=Math.min(n,Math.max(0,u*n)),i=Math.min(n-1,Math.floor(z)),w=z-i;return A[i]+(A[i+1]-A[i])*w};
@@ -777,7 +778,7 @@ function body(s,p,sk,skD,skDD,skL){
  <pattern id="${p}qlt" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 H20 M0,0 V20" stroke="#000" stroke-opacity=".2" stroke-width="1.4"/></pattern></defs>`;
  let o=`<ellipse cx="200" cy="878" rx="80" ry="9" fill="#000" opacity=".13"/>`;
   {/* jean long décalqué : les jambes ne sont dessinées que sous l'ourlet (elles ne dépassent jamais sur les côtés) */
-   const JA=typeof JEAN_ART!=='undefined'&&s.bottom!=='bermuda'&&s.bottom!=='jupejean'&&!(s.dress&&s.dress!=='aucune')&&JEAN_ART[s.bottom],hy=JA?SHORTS_G.includes(s.bottom)?440:(JEAN_PROF[s.bottom]||s.bottom==='joggajust'?376+JA.h*(856-376)/JEAN_ART.mom.h-6:900):0;/* pantalons longs décalqués : les jambes restent cachées (elles ne dépassent pas entre les deux jambes du pantalon) */
+   const JA=typeof JEAN_ART!=='undefined'&&s.bottom!=='bermuda'&&s.bottom!=='jupejean'&&!(s.dress&&s.dress!=='aucune')&&JEAN_ART[s.bottom],hy=JA?SHORTS_G.includes(s.bottom)?440:(JEAN_PROF[s.bottom]||s.bottom==='joggajust'?376+JA.h*(856-376)/JMH-6:900):0;/* pantalons longs décalqués : les jambes restent cachées (elles ne dépassent pas entre les deux jambes du pantalon) */
    o+=(JA?`<defs><clipPath id="${p}lgc"><rect x="0" y="${fx(hy)}" width="400" height="700"/></clipPath></defs><g clip-path="url(#${p}lgc)">`:'')+[-1,1].map(k=>`<path d="${legD(G,k)}" fill="${LM}"/>`).join('')+(JA?'</g>':'')}
  o+=`<path d="${torsoD(G,478,0,'flat')}" fill="${sk}"/><ellipse cx="200" cy="398" rx="2.2" ry="3.5" fill="${skDD}" opacity=".45"/>`;
  if(G.f)o+=LN('M170,360 Q186,372 200,378 Q214,372 230,360',skD,1.5,.25);
@@ -787,7 +788,7 @@ function body(s,p,sk,skD,skDD,skL){
  if(T.neck==='off'||T.neck==='asym'||T.neck==='deepv')o+=LN('M168,226 Q182,231 194,227 M206,227 Q218,231 232,226',skDD,1.6,.35);
  const boot=s.shoes==='bottes';
  /* pantalon long décalqué : la chaussure ne dépasse pas au-dessus de l'ourlet (entre les deux jambes du pantalon) */
- const JL=typeof JEAN_ART!=='undefined'&&JEAN_ART[s.bottom]&&!JEAN_PROF[s.bottom]&&!['jupejean','joggajust',...SHORTS_G].includes(s.bottom)&&!(s.dress&&s.dress!=='aucune')?376+JEAN_ART[s.bottom].h*(856-376)/JEAN_ART.mom.h-10:0;
+ const JL=typeof JEAN_ART!=='undefined'&&JEAN_ART[s.bottom]&&JEAN_ART[s.bottom].h>=400&&!['jupejean','joggajust','bermuda',...SHORTS_G].includes(s.bottom)&&!(s.dress&&s.dress!=='aucune')?376+JEAN_ART[s.bottom].h*(856-376)/JMH-10:0;
  const shoeW=x=>JL?`<defs><clipPath id="${p}shc"><rect x="0" y="${fx(JL)}" width="400" height="200"/></clipPath></defs><g clip-path="url(#${p}shc)">${x}</g>`:x;
  if(!boot)o+=shoeW(shoesSVG(s,sk,G,skD,skL,p));
  if(!(s.dress&&s.dress!=='aucune'&&DR[s.dress]))o+=bottomsSVG(G,s,p);

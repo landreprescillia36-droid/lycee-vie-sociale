@@ -25,7 +25,7 @@ for n, x0, x1, ya, yb in P:
     a = im[ya:yb, x0:x1]; h, w = a.shape[:2]; hs = HSV[ya:yb, x0:x1]
     B, G, Rr = [a[..., i].astype(float) for i in range(3)]
     L = (B + G + Rr) / 3; sat = hs[..., 1] / 255; hue = hs[..., 0]
-    bg = (L > 222) & (sat < .12) & (B - Rr > 5)   # fond bleuté (les bandes blanches des survêtements, neutres, restent)
+    bg = ((L > 222) & (sat < .12) & (B - Rr > 5)) if not SPEC.get('bgwarm') else ((L > 214) & (sat < .16) & (Rr > B))   # fond bleuté (garçons) ou beige (filles) ; les bandes blanches neutres restent
     skin = (sat > .38) & (hue < 22) & (L < 185) & (Rr > G + 18)
     white = (L > 232)
     gm = np.full((h, w), cv2.GC_PR_FGD, np.uint8)
@@ -384,6 +384,26 @@ for n, (a, m) in store.items():
         if bad.any():
             rgb3 = np.clip(big[..., :3], 0, 255).astype(np.uint8); rgb3 = cv2.inpaint(rgb3, bad.astype(np.uint8), 4, cv2.INPAINT_TELEA)
             big[..., :3] = np.where(bad[..., None], rgb3, big[..., :3])
+        if SPEC.get('cleanhem'):
+            # ourlet net : ligne d'ourlet droite, les 9 px du bas reprennent le tissu juste au-dessus (plus de restes de chaussures)
+            A4 = big[..., 3] > 128; cols4 = [x for x in range(A4.shape[1]) if A4[:, x].any()]
+            bots = np.array([np.nonzero(A4[:, x])[0].max() for x in cols4]); bots = bots[bots > A4.shape[0] * .8]; hem = int(np.percentile(bots, 30))
+            for x in cols4:
+                src = big[max(0, hem - 22), x, :3].copy()
+                if big[max(0, hem - 22), x, 3] < 128: continue
+                for y in range(hem - 17, hem + 1): big[y, x, :3] = src * (.93 if y >= hem - 1 else 1)
+                big[hem + 1:, x, 3] = 0; big[hem, x, 3] = min(big[hem, x, 3], 255)
+            # haut de la ceinture : lignes trop claires (reste du haut blanc de la planche) repeintes avec la ceinture juste en dessous
+            A6 = big[..., 3] > 128; ys6 = np.nonzero(A6.any(1))[0]; t6 = ys6.min(); Lr = big[..., :3].mean(-1)
+            refL = np.median(Lr[t6 + 6:t6 + 14][A6[t6 + 6:t6 + 14]])
+            big[:t6, :, 3] = 0
+            for y in range(t6 + 5, t6 - 1, -1):
+                if np.median(Lr[y][A6[y]]) > refL + 25: big[y, :, :3] = big[y + 1, :, :3]
+            # ceinture : les coins qui dépassent en haut sont ramenés à la largeur juste en dessous
+            A5 = big[..., 3] > 128; ys5 = np.nonzero(A5.any(1))[0]; t5 = ys5.min()
+            q8 = np.nonzero(A5[t5 + 9])[0]; l8, r8 = q8.min(), q8.max()
+            for y in range(t5, t5 + 9):
+                big[y, :max(0, l8 - 1), 3] = 0; big[y, r8 + 2:, 3] = 0
     big = np.clip(big, 0, 255).astype(np.uint8)
     from PIL import Image
     Image.fromarray(big, 'RGBA').save(os.path.join(R, f'assets/bas/jean-{n}.png'), optimize=True)
@@ -399,4 +419,4 @@ out_ = SPEC['out']; old = {}
 if os.path.exists(out_):
     mm_ = re.search(r'Object.assign\(JEAN_ART,(\{.*\})\);', open(out_).read(), re.S); old = json.loads(mm_.group(1)) if mm_ else {}
 old.update(art)
-open(out_, 'w').write('/* bas des garçons décalqués par tools/traceur-bas-garcons2.py — ne pas modifier à la main */\nObject.assign(JEAN_ART,' + json.dumps(old, separators=(',', ':')) + ');\n')
+open(out_, 'w').write('/* bas décalqués par tools/traceur-bas-garcons2.py (specs dans tools/specs) — ne pas modifier à la main */\nObject.assign(JEAN_ART,' + json.dumps(old, separators=(',', ':')) + ');\n')
