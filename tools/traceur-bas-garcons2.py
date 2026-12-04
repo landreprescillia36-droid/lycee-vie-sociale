@@ -39,6 +39,10 @@ for n, x0, x1, ya, yb in P:
     cv2.grabCut(a, gm, None, bgd, fgd, 6, cv2.GC_INIT_WITH_MASK)
     m = (gm == cv2.GC_FGD) | (gm == cv2.GC_PR_FGD)
     m &= ~skin
+    if n in SPEC.get('stripe', {}):   # bandes blanches sur les côtés (presque couleur du fond) : on élargit vers l'extérieur
+        S = SPEC['stripe'][n]; m = ndimage.binary_dilation(m, structure=np.ones((1, 2 * S + 1))) & ~skin
+    if n in SPEC.get('liseré', {}):   # liseré blanc tout autour (shorts) : on élargit dans tous les sens
+        S = SPEC['liseré'][n]; m = ndimage.binary_dilation(m, structure=np.ones((2 * S + 1, 2 * S + 1))) & ~skin
     m = ndimage.binary_opening(m, iterations=1)
     lab, k = ndimage.label(m); sz = ndimage.sum(m, lab, range(1, k + 1)); m = lab == (np.argmax(sz) + 1)
     m = ndimage.binary_fill_holes(m)
