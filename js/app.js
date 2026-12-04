@@ -2292,7 +2292,18 @@ function phase(){
 function placesFor(t){return t==='matin'?['cafet','cour','cdi','foyer']:t==='recre'?['cour','cafet','cdi','foyer']:t==='dej'?['cantine','cour','cdi','foyer']:t==='weekend'?['maison','plage','centre']:t==='soir'?['maison']:[]}
 
 /* ---------- personnes ---------- */
-const avOf=(id,sc)=>id==='me'?meWorn(sc):isFam(id)?famById(id).av:WHO[id].av;
+/* ---------- tenues des camarades (créées par Prescillia) : 1, 2, 5 tous les jours, 3 sport, 4 plage ; une tenue peut changer la coiffure ---------- */
+const NPC_TENUES={
+ ines:[{hair:'queuelisse',dress:'aucune',top:'mlrose',topColor:'#c49a6c',bottom:'jcarreaux',bottomColor:'#1f2127',shoes:'running',shoesColor:'#f4f1ea'},
+       {hair:'serretete',dress:'volants',dressColor:'#26314f',shoes:'running',shoesColor:'#f4f1ea'}]};
+/* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
+function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
+ if((sc==='plage'||(!sc&&P))&&ok(3))return 3;
+ let sport=sc==='basket';if(!sc&&G){try{const p=phase();sport=p&&p.sub==='eps'}catch(e){}const C=G.clubS&&CLUBS[G.clubS.k];if(C&&C.sub==='eps'&&(sportId==='me'||C.m.includes(sportId)))sport=true}
+ if(sport&&ok(2))return 2;const D=[0,1,4].filter(ok);return D.length?D[((G&&G.day)||0)%D.length]:-1}
+function npcWorn(id,sc){const av=WHO[id].av,T=NPC_TENUES[id];if(!T||typeof G==='undefined'||!G)return av;
+ const i=tenueIdx(sc,i=>!!T[i],id);return i<0?av:{...av,...T[i]}}
+const avOf=(id,sc)=>id==='me'?meWorn(sc):isFam(id)?famById(id).av:npcWorn(id,sc);
 /* petites pastilles (fil, stories, photos) : chaque apparence n'est dessinée qu'une fois dans une planche cachée (#avSprite),
    puis réutilisée avec <use> : beaucoup moins d'images et de filtres à afficher, le téléphone ne « perd » plus les cheveux */
 const AVS={},AVS_N={n:0};
