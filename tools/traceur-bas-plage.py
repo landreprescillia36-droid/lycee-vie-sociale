@@ -4,19 +4,23 @@ import json, os, re, numpy as np
 from PIL import Image
 from scipy import ndimage
 R = os.path.join(os.path.dirname(__file__), '..')
-im = np.array(Image.open(os.path.join(R, 'docs/references/vetements/planche-plage-filles.png')).convert('RGB')).astype(float)
+IM = [np.array(Image.open(os.path.join(R, 'docs/references/vetements/' + f)).convert('RGB')).astype(float) for f in ('planche-plage-filles.png', 'planche-shorts-jean-filles.png')]
 BG = np.array([232, 239, 250.])
 # id, x0, x1, haut (taille), bas (ourlet), long ?
 ITEMS = [('pplin', 972, 1214, 886, 1172, 1), ('ppblanc', 0, 243, 886, 1172, 1), ('ppbeige', 486, 729, 886, 1172, 1), ('ppfleurs', 729, 972, 886, 1172, 1),
-         ('shjean', 0, 243, 244, 312, 0)]
+         ('shjean', 0, 243, 244, 312, 0),
+         # planche « Shorts en jean » (2e image, personnage 2,06 fois plus grand) : id, x0, x1, haut, bas, long, planche, bord de main à réparer
+         ('shlong', 40, 400, 428, 622, 0, 1, 26), ('shdechire', 450, 810, 428, 608, 0, 1, 8), ('shfranc', 860, 1220, 428, 622, 0, 1, 26)]
 K = 393 * .985 / (1172 - 886)          # échelle : pantalon long = hauteur des jeans
 out = {}
-for n, x0, x1, ya, yb, lg in ITEMS:
-    a = im[ya:yb, x0:x1]; H, W = a.shape[:2]; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+for it in ITEMS:
+    n, x0, x1, ya, yb, lg = it[:6]; pi = it[6] if len(it) > 6 else 0; fixw = it[7] if len(it) > 7 else 30
+    a = IM[pi][ya:yb, x0:x1].copy(); H, W = a.shape[:2]; r, g, b = a[..., 0], a[..., 1], a[..., 2]
     L = a.mean(-1); sat = a.max(-1) - a.min(-1)
     bg = (np.linalg.norm(a - BG, axis=-1) < 16) | (((b > r + 4) & (L > 200) & (sat < 30)) if lg else False)
     skin = (L > 125) & (r > 110) & (r - b > 60) & ((r - g > 42) | ((r - g > 30) & (g - b > 47)))
     skin |= (L < 70) & (np.arange(H)[:, None] < 25)            # cheveux qui descendent jusqu'à la taille
+    if pi == 1: skin |= (L < 62) & (sat < 30)                   # cheveux noirs derrière le short
     m = ~bg & ~skin
     if lg:   # chaussures (blanches, neutres) et leur ombre dans le bas
         yy = np.arange(H)[:, None]
@@ -41,13 +45,13 @@ for n, x0, x1, ya, yb, lg in ITEMS:
         if ys_.max() >= bot - 3 and ys_.size > 30: full &= gl != g_
     if lg: full &= ~(shoe if n != 'ppblanc' else ((yy > H - 34) & (L > 243) & (sat < 10)))
     # peau (mains) à l'intérieur du tissu : remplacée par le tissu voisin, ligne par ligne
-    fix = full & skin & ((np.arange(W)[None, :] < Lx[:, None] + 30) | (np.arange(W)[None, :] > Rx[:, None] - 30))
+    fix = full & skin & ((np.arange(W)[None, :] < Lx[:, None] + fixw) | (np.arange(W)[None, :] > Rx[:, None] - fixw))
     good = full & ~fix
     for y in np.where(fix.any(1))[0]:
         xs = np.where(good[y])[0]
         if len(xs):
             for xh in np.where(fix[y])[0]: a[y, xh] = a[y, xs[np.argmin(np.abs(xs - xh))]]
-    m = full & ~(skin & (np.arange(H)[:, None] < 14))
+    m = full & ~(skin & ((np.arange(H)[:, None] < (14 if pi == 0 else 28)) | ((np.arange(H)[:, None] > H * .82) & (pi == 1))))
     m &= ~((np.arange(H)[:, None] < 14) & (L < 80)[:, :])      # mèches de cheveux sur la ceinture
     if not lg:   # short : trous de la ceinture bouchés, liseré de peau retiré sur le pourtour
         import cv2
@@ -60,7 +64,7 @@ for n, x0, x1, ya, yb, lg in ITEMS:
     rgba = np.dstack([a, m * 255.]).clip(0, 255).astype(np.uint8)
     ys, xs = np.where(m); bx0, bx1 = xs.min(), xs.max() + 1
     rgba = rgba[:, bx0:bx1]; Wc = rgba.shape[1]
-    k_ = K if lg else 393 * .985 / 310
+    k_ = K if lg else 393 * .985 / 310 * (319 / 658 if pi == 1 else 1)
     img = Image.fromarray(rgba).resize((max(1, round(Wc * k_)), max(1, round(H * k_ * (1.02 if lg else 1)))), Image.LANCZOS)   # pantalons : un peu plus longs, le bas retombe sur les baskets
     if lg:   # finitions du bas (comme les bas de sport) : évasé, jambes séparées, ourlet arrondi sur la chaussure
         import importlib.util; sp = importlib.util.spec_from_file_location('sp', os.path.join(R, 'tools/sport-propre-lib.py')); lib = importlib.util.module_from_spec(sp); sp.loader.exec_module(lib)
