@@ -1,6 +1,6 @@
 """Fonction hem() de tools/sport-propre.py, réutilisée par tools/traceur-bas-plage.py."""
 import numpy as np, cv2
-def hem(a, c, band=True):
+def hem(a, c, band=True, arc=.055):
     # finitions du bas : bande sombre (ombre des chaussures) remplacée par le tissu, jambes légèrement évasées,
     # écart entre les jambes, ourlet arrondi qui retombe sur la chaussure, petit pli d'ombre au bord
     H, W = a.shape[:2]; y0 = int(H * .86)
@@ -17,7 +17,7 @@ def hem(a, c, band=True):
         cols = np.where(al.any(0) & ((xx[0] - cx) * side > 0))[0]
         if not len(cols): continue
         l, r = cols.min(), cols.max(); lc = (l + r) / 2; hw = (r - l) / 2
-        xs = np.arange(l, r + 1); yb = H - 1 - H * .055 * (1 - ((xs - lc) / hw) ** 2) - H * .025 * np.abs((xs - lc) / hw) ** 10
+        xs = np.arange(l, r + 1); yb = H - 1 - H * arc * (1 - ((xs - lc) / hw) ** 2) - H * .025 * np.abs((xs - lc) / hw) ** 10
         for x, yv in zip(xs, yb):
             a[int(yv) + 1:, x, 3] = 0
             for d in range(0, 4):          # pli d'ombre le long de l'ourlet
