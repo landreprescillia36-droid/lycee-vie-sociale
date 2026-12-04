@@ -64,7 +64,7 @@ for n, x0, x1, ya, yb, lg in ITEMS:
     img = Image.fromarray(rgba).resize((max(1, round(Wc * k_)), max(1, round(H * k_ * (1.02 if lg else 1)))), Image.LANCZOS)   # pantalons : un peu plus longs, le bas retombe sur les baskets
     if lg:   # finitions du bas (comme les bas de sport) : évasé, jambes séparées, ourlet arrondi sur la chaussure
         import importlib.util; sp = importlib.util.spec_from_file_location('sp', os.path.join(R, 'tools/sport-propre-lib.py')); lib = importlib.util.module_from_spec(sp); sp.loader.exec_module(lib)
-        img = Image.fromarray(np.clip(lib.hem(np.array(img).astype(float), None, band=False, arc=.025), 0, 255).astype(np.uint8))
+        img = Image.fromarray(np.clip(lib.hem(np.array(img).astype(float), None, band=False, arc=.025, flare=-.10), 0, 255).astype(np.uint8))
     if n == 'ppblanc':   # pantalon blanc sur chaussures blanches : le bas des jambes prend la forme de celui en lin
         A = np.array(img); B = np.array(Image.open(os.path.join(R, 'assets/bas/jean-pplin.png')))
         hb = min(A.shape[0], B.shape[0]); y0 = int(hb * .8); W1 = A.shape[1]; W2 = B.shape[1]; d = (W2 - W1) // 2
