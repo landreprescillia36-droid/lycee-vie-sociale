@@ -1785,9 +1785,31 @@ const ICON={
 
 const DEFAULT={name:'Léa',nom:'Dupont',taille:'moyenne',corpulence:'moyenne',rides:'aucune',barbe:'aucune',barbeGris:0,face:'ovale',skin:SKIN[3],nose:'rond',mouth:'remontante',cheeks:'rose',freckles:'legeres',
  eyes:'amande',cils:'naturels',iris:IRIS[0],brows:'epais',hair:'blongs',hairColor:HAIR[0],top:'epaules',topColor:'#ece2cc',bottom:'large',bottomColor:'#9aa0a6',shoes:'basses',shoesColor:SHOEC[0],dress:'aucune',dressColor:'#ece2cc',jacket:'aucune',jacketColor:'#5b5a3c',hat:'aucun',hatColor:'#1f2127',bag:'aucun',bagColor:'#7a5236',necklace:'aucun',edges:'aucun',sexe:'f',orient:'hetero',
- glasses:'aucune',earrings:'aucune',browColor:'',bgPattern:'uni',bgColor:BGC[1],
+ glasses:'aucune',earrings:'aucune',browColor:'',bgPattern:'uni',bgColor:BGC[1],tenues:[],tenueI:0,
  perso:'sociable',raison:'demenagement',ancien:'Lycée Baimbridge',niveau:'moyen',forts:[],passions:[],
  adj:{eyesY:0,eyesX:0,eyesS:1,browsY:0,browsX:0,mouthY:0,mouthS:1,noseY:0,noseS:1}};
+/* ---------- 5 tenues du joueur : 1, 2 et 5 tous les jours, 3 sport, 4 plage ---------- */
+const T_KEYS=['top','topColor','bottom','bottomColor','shoes','shoesColor','dress','dressColor','jacket','jacketColor','hat','hatColor','bag','bagColor'];
+const TENUES=[{n:'Tous les jours',e:'👕'},{n:'Tous les jours',e:'👕'},{n:'Sport',e:'🏃'},{n:'Plage',e:'🏖️'},{n:'Tous les jours',e:'👕'}];
+function tPick(s){const o={};T_KEYS.forEach(k=>{if(s&&s[k]!==undefined)o[k]=s[k]});return o}
+function tDef(s,i){const m=s.sexe==='m',b={...tPick(s),sx:s.sexe};
+ if(i===2)return {...b,dress:'aucune',jacket:'aucune',hat:'aucun',bag:'aucun',...(m?{top:'tshirt',topColor:'#f4f1ea',bottom:'gshortnoir',bottomColor:'#1f1f21'}:{top:'debardeur',topColor:'#f4f1ea',bottom:'cycliste',bottomColor:'#1f2127'}),shoes:'running',shoesColor:'#f4f1ea'};
+ if(i===3)return {...b,jacket:'aucune',hat:'aucun',bag:'aucun',...(m?{dress:'aucune',top:'tshirt',topColor:'#ece2cc',bottom:'gshortjean',bottomColor:'#9cc0e0'}:{dress:'bretelles',dressColor:'#3d6fd8'}),shoes:'sandales',shoesColor:'#7a5236'};
+ return b}
+function tInit(s){if(!Array.isArray(s.tenues))s.tenues=[];if(!(s.tenueI>=0&&s.tenueI<5))s.tenueI=0;
+ for(let i=0;i<5;i++){const t=s.tenues[i];if(!t||typeof t!=='object'||(!t.ed&&t.sx!==s.sexe))s.tenues[i]=i===s.tenueI?{...tPick(s),sx:s.sexe}:tDef(s,i)}
+ return s}
+/* la tenue en cours d'édition suit l'avatar ; « ed » = modifiée par le joueur */
+function tSync(s){tInit(s);const i=s.tenueI,o=s.tenues[i],n=tPick(s),ch=T_KEYS.some(k=>o[k]!==n[k]);s.tenues[i]={...n,sx:s.sexe,ed:o.ed||(ch?1:0)};return s}
+function tGo(s,i){tSync(s);s.tenueI=i;Object.assign(s,tPick(s.tenues[i]));return s}
+function tenuesHTML(s){tInit(s);return `<div class="tenues" role="group" aria-label="Mes 5 tenues">${TENUES.map((T,i)=>`<button type="button" class="tenue" data-tn="${i}" aria-label="Tenue ${i+1} : ${T.n}" aria-pressed="${i===s.tenueI}"><b>${T.e} ${i+1}</b><small>${T.n}</small></button>`).join('')}</div>`}
+/* tenue portée dans le jeu : plage → 4, sport (EPS, club sportif) → 3, sinon une des 3 tenues de tous les jours selon le jour */
+function meWorn(sc){const s=me();if(editFam||typeof G==='undefined'||!G||!Array.isArray(s.tenues)||s.tenues.length<5)return s;
+ let i=[0,1,4][(G.day||0)%3];
+ const plage=sc==='plage'||(!sc&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage');
+ let sport=sc==='basket';if(!sc&&!plage){try{const p=phase();sport=p&&p.sub==='eps'&&!(G.vs&&G.vs.home&&G.vs.home[G.day])}catch(e){}if(G.clubS&&CLUBS[G.clubS.k]&&CLUBS[G.clubS.k].sub==='eps')sport=true}
+ if(plage)i=3;else if(sport)i=2;
+ const o={...s,...tPick(s.tenues[i])};delete o.tenues;delete o.tenueI;return o}
 const KEY='atelier-avatar-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* accessoires retirés du jeu (seules les créoles restent) : enlevés de tous les personnages */
@@ -1795,7 +1817,7 @@ const BO_G=['gpuce','gpcreole','gmcreole'],BO_G_OLD={gboucle:'gpuce',gcreole:'gp
 const BO_F=['puce','pcercles','gcercles','perles','etoile',...BO_G],COL_F=['pendrond','penddiam','prenom','multi','choker',...COL_G];
 function noAcc(s){if(BO_G_OLD[s.earrings])s={...s,earrings:BO_G_OLD[s.earrings]};const bo=s.earrings==='anneaux'?(s.sexe==='f'?'pcercles':'anneaux'):BO_F.includes(s.earrings)?s.earrings:'aucune',co=COL_F.includes(s.necklace)?s.necklace:'aucun';
  if(s.hat==='aucun'&&s.bag==='aucun'&&s.necklace===co&&s.glasses==='aucune'&&s.earrings===bo)return s;return {...s,hat:'aucun',bag:'aucun',necklace:co,glasses:'aucune',earrings:bo}}
-function normalize(x){const s=clone(DEFAULT);if(x&&typeof x==='object'){for(const k in s){if(k!=='adj'&&typeof x[k]===typeof s[k])s[k]=x[k]}if(x.adj)for(const k in s.adj){if(typeof x.adj[k]==='number')s.adj[k]=x.adj[k]}}s.hair=hairOk(s.hair);s.face=faceKey(s.face);if(typeof EYE_ART!=='undefined'&&!EYE_ART[s.eyes])s.eyes=EYE_OLD[s.eyes]||'amande';if(typeof EYE_LASHES!=='undefined'&&!EYE_LASHES.includes(s.cils))s.cils='naturels';if(!BROWS[s.brows])s.brows='naturels';if(typeof MOUTH_ART!=='undefined'&&!MOUTH_ART[s.mouth])s.mouth=MOUTH_OLD[s.mouth]||'naturelle';if(x&&typeof x.nom!=='string'&&/\s/.test((s.name||'').trim())){const w=s.name.trim().split(/\s+/);s.name=w.shift();s.nom=w.join(' ').replace(/^./,c=>c.toUpperCase())}else if(x&&typeof x.nom!=='string')s.nom=['Léa','Enzo',''].includes((s.name||'').trim())?DEFAULT.nom:'';if(!(s.name||'').trim()){s.name=s.sexe==='m'?'Enzo':'Léa';if(!(s.nom||'').trim())s.nom=DEFAULT.nom}return basNeuf(boucheSexe(s))}
+function normalize(x){const s=clone(DEFAULT);if(x&&typeof x==='object'){for(const k in s){if(k!=='adj'&&typeof x[k]===typeof s[k])s[k]=x[k]}if(x.adj)for(const k in s.adj){if(typeof x.adj[k]==='number')s.adj[k]=x.adj[k]}}s.hair=hairOk(s.hair);s.face=faceKey(s.face);if(typeof EYE_ART!=='undefined'&&!EYE_ART[s.eyes])s.eyes=EYE_OLD[s.eyes]||'amande';if(typeof EYE_LASHES!=='undefined'&&!EYE_LASHES.includes(s.cils))s.cils='naturels';if(!BROWS[s.brows])s.brows='naturels';if(typeof MOUTH_ART!=='undefined'&&!MOUTH_ART[s.mouth])s.mouth=MOUTH_OLD[s.mouth]||'naturelle';if(x&&typeof x.nom!=='string'&&/\s/.test((s.name||'').trim())){const w=s.name.trim().split(/\s+/);s.name=w.shift();s.nom=w.join(' ').replace(/^./,c=>c.toUpperCase())}else if(x&&typeof x.nom!=='string')s.nom=['Léa','Enzo',''].includes((s.name||'').trim())?DEFAULT.nom:'';if(!(s.name||'').trim()){s.name=s.sexe==='m'?'Enzo':'Léa';if(!(s.nom||'').trim())s.nom=DEFAULT.nom}return tInit(basNeuf(boucheSexe(s)))}
 /* bouches : les garçons ont les bouches de leur planche, les filles celles de la leur */
 const MOUTH_GF={fine:'gfine',moyenne:'gmoyenne',pleine:'gpleine',remontante:'gsourirel',fermee:'gfermee',naturelle:'gmoyenne',superfine:'gfine',rectangle:'glarge',entrouverte:'gsourire'};
 function boucheSexe(s){if(s&&s.top==='gsport')s.top='gbandes';/* t-shirt de sport retiré : remplacé par le t-shirt à bandes (joueur, camarades, famille) */yeuxSexe(s);if(typeof MOUTH_ART==='undefined')return s;if(s.mouth==='ggrand')s.mouth='gsourire';const boy=/^g[a-z]/.test(s.mouth)&&MOUTH_ART[s.mouth]&&MOUTH_ART[s.mouth].length>4;if(s.sexe==='m'&&!boy)s.mouth=MOUTH_GF[s.mouth]||'gmoyenne';else if(s.sexe!=='m'&&boy)s.mouth='naturelle';return s}
@@ -1882,7 +1904,7 @@ $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');
 /* onglet « Parcours » (personnalité, raison, passions, niveau…) après les onglets d'apparence ; pas pour la famille */
 const isPar=()=>tab===TABS.length;
 function drawTabs(){if(editFam&&isPar())tab=0;tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" type="button" data-i="${i}" aria-selected="${i===tab}">${t.label}</button>`).join('')+(editFam?'':`<button class="tab" role="tab" type="button" data-i="${TABS.length}" aria-selected="${isPar()}">Parcours</button>`)}
-function drawSubs(){if(isPar()){subsEl.innerHTML='';return}const hid=s=>(s.noF&&state.sexe==='f')||(s.noM&&state.sexe==='m')||(s.wear&&!wearHas(s.wear));if(TABS[tab].subs[sub]&&hid(TABS[tab].subs[sub]))sub=0;const wearTab=TABS[tab].subs.some(s=>s.wear);subsEl.innerHTML=(wearTab?`<span class="catlbl">${CATLBL[state.sexe]||CATLBL.nb}</span>`:'')+TABS[tab].subs.map((s,i)=>`<button class="sub" type="button" data-i="${i}" aria-pressed="${i===sub}" ${hid(s)?'hidden':''}>${s.label}</button>`).join('')+`<button class="sdice" type="button" data-dice aria-label="Tirer au sort : ${esc((TABS[tab].subs[sub]||{}).label||'')}" title="Tirer au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button>`+(colRows().length?`<button class="colwheel sm" type="button" data-colwheel aria-label="Couleurs"></button>`:'');if(!$('colPop').hidden)colPopDraw()}
+function drawSubs(){if(isPar()){subsEl.innerHTML='';return}const hid=s=>(s.noF&&state.sexe==='f')||(s.noM&&state.sexe==='m')||(s.wear&&!wearHas(s.wear));if(TABS[tab].subs[sub]&&hid(TABS[tab].subs[sub]))sub=0;const wearTab=TABS[tab].subs.some(s=>s.wear);subsEl.innerHTML=(wearTab&&!editFam?tenuesHTML(state):'')+(wearTab?`<span class="catlbl">${CATLBL[state.sexe]||CATLBL.nb}</span>`:'')+TABS[tab].subs.map((s,i)=>`<button class="sub" type="button" data-i="${i}" aria-pressed="${i===sub}" ${hid(s)?'hidden':''}>${s.label}</button>`).join('')+`<button class="sdice" type="button" data-dice aria-label="Tirer au sort : ${esc((TABS[tab].subs[sub]||{}).label||'')}" title="Tirer au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button>`+(colRows().length?`<button class="colwheel sm" type="button" data-colwheel aria-label="Couleurs"></button>`:'');if(!$('colPop').hidden)colPopDraw()}
 const BODYL={petite:['Petite','Petit'],moyenne:['Moyenne','Moyen'],grande:['Grande','Grand'],mince:['Mince','Mince'],ronde:['Ronde','Rond'],forte:['Forte','Fort']};
 const bodyLbl=o=>(BODYL[o]||[o,o])[state.sexe==='m'?1:0];
 let catPick={},curList=[];
@@ -1920,10 +1942,10 @@ function drawGrid(){
  if(A){$('adjLbl').textContent=A.label;
   tools.innerHTML=A.k.map(([k,d,ic,lb])=>`<button class="tool" type="button" data-k="${k}" data-d="${d}" aria-label="${lb}" title="${lb}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</svg></button>`).join('');}
 }
-function refresh(){drawPortrait();drawGrid()}
+function refresh(){if(state&&!editFam)tSync(state);drawPortrait();drawGrid()}
 
 tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.i;sub=0;pview=!isPar()&&['Tenue','Corps'].includes(TABS[tab].label)?'full':'portrait';drawTabs();drawSubs();refresh()});
-subsEl.addEventListener('click',e=>{if(e.target.closest('[data-dice]')){diceSub();return}if(e.target.closest('[data-colwheel]')){const P=$('colPop');if(P.hidden){colPopDraw();P.hidden=false;P.scrollIntoView({block:'nearest',behavior:'smooth'})}else P.hidden=true;return}const b=e.target.closest('.sub');if(!b)return;sub=+b.dataset.i;drawSubs();drawGrid()});
+subsEl.addEventListener('click',e=>{const tn=e.target.closest('[data-tn]');if(tn){tGo(state,+tn.dataset.tn);drawSubs();refresh();return}if(e.target.closest('[data-dice]')){diceSub();return}if(e.target.closest('[data-colwheel]')){const P=$('colPop');if(P.hidden){colPopDraw();P.hidden=false;P.scrollIntoView({block:'nearest',behavior:'smooth'})}else P.hidden=true;return}const b=e.target.closest('.sub');if(!b)return;sub=+b.dataset.i;drawSubs();drawGrid()});
 grid.addEventListener('click',e=>{const ci=e.target.closest('[data-ci]');if(ci){const S=TABS[tab].subs[sub],en=curList[+ci.dataset.ci];if(!en)return;const n=state.name;state=en.set?{...state,jacket:'aucune',dress:'aucune',...en.set}:entryState(en);state.name=n;catPick[S.hairCat?'hair':S.wear]=en;refresh();return}
  const b=e.target.closest('[data-v]');if(!b)return;state[TABS[tab].subs[sub].id]=b.dataset.v;refresh()});
 tools.addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;const k=b.dataset.k,[lo,hi]=LIM[k];
@@ -2270,7 +2292,7 @@ function phase(){
 function placesFor(t){return t==='matin'?['cafet','cour','cdi','foyer']:t==='recre'?['cour','cafet','cdi','foyer']:t==='dej'?['cantine','cour','cdi','foyer']:t==='weekend'?['maison','plage','centre']:t==='soir'?['maison']:[]}
 
 /* ---------- personnes ---------- */
-const avOf=id=>id==='me'?me():isFam(id)?famById(id).av:WHO[id].av;
+const avOf=(id,sc)=>id==='me'?meWorn(sc):isFam(id)?famById(id).av:WHO[id].av;
 /* petites pastilles (fil, stories, photos) : chaque apparence n'est dessinée qu'une fois dans une planche cachée (#avSprite),
    puis réutilisée avec <use> : beaucoup moins d'images et de filtres à afficher, le téléphone ne « perd » plus les cheveux */
 const AVS={},AVS_N={n:0};
@@ -2544,7 +2566,7 @@ function photoSVG(ph){
   Z.forEach((z,j)=>{const m=j===Z.length-1?n-k:Math.round(n*(z[1]-z[0])/tot);for(let u=0;u<m;u++)slots.push(z[0]+(z[1]-z[0])*(u+.5)/m);k+=m});
   if(n===1&&Z.length>1){const zz=Z.reduce((a,b)=>b[1]-b[0]>a[1]-a[0]?b:a);slots=[(zz[0]+zz[1])/2]}}
  L.sort((a,b)=>(b.q.back||0)-(a.q.back||0)).forEach(({id,i,q})=>{const cx=slots?slots[i]:300+(i-(n-1)/2)*w*g0*gap,ww=w*q.sc,hh=h*q.sc,y=base-hh+q.dy;
-  const el=avUse(avOf(id),pied?PFB:PHB,false).replace('<svg ',`<svg x="${fx(cx-ww/2)}" y="${fx(y)}" width="${fx(ww)}" height="${fx(hh)}" `);
+  const el=avUse(avOf(id,ph.scene),pied?PFB:PHB,false).replace('<svg ',`<svg x="${fx(cx-ww/2)}" y="${fx(y)}" width="${fx(ww)}" height="${fx(hh)}" `);
   o+=q.rot?`<g transform="rotate(${q.rot} ${fx(cx)} ${fx(base+q.dy)})">${el}</g>`:el});
  if(ph.love&&(ph.pose==='coeur'||!ph.pose)){const hc=['#ff5f8f','#ff86a8','#e8436f'];[[230,70,11],[372,58,9],[300,40,13],[410,110,7],[190,120,7]].forEach(([x,y,s],k)=>o+=heartP(x,y,s,hc[k%3],.85))}
  else if(ph.love)o+=heartP(300,pied?70:60,8,'#ff5f8f',.8);
