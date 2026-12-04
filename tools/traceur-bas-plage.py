@@ -10,7 +10,7 @@ BG = np.array([232, 239, 250.])
 ITEMS = [('pplin', 972, 1214, 886, 1172, 1), ('ppblanc', 0, 243, 886, 1172, 1), ('ppbeige', 486, 729, 886, 1172, 1), ('ppfleurs', 729, 972, 886, 1172, 1),
          ('shjean', 0, 243, 244, 312, 0),
          # planche « Shorts en jean » (2e image, personnage 2,06 fois plus grand) : id, x0, x1, haut, bas, long, planche, bord de main à réparer
-         ('shlong', 40, 400, 428, 622, 0, 1, 26), ('shdechire', 450, 810, 428, 608, 0, 1, 8), ('shfranc', 860, 1220, 428, 622, 0, 1, 26)]
+         ('shlong', 40, 400, 428, 622, 0, 1, 26), ('shdechire', 450, 810, 428, 608, 0, 1, 8), ('shfranc', 860, 1220, 433, 622, 0, 1, 26)]
 K = 393 * .985 / (1172 - 886)          # échelle : pantalon long = hauteur des jeans
 out = {}
 for it in ITEMS:
@@ -86,3 +86,41 @@ for it in ITEMS:
 P = os.path.join(R, 'js/pantalons-art.js'); t = open(P).read()
 old = json.loads(re.search(r'Object\.assign\(JEAN_ART,(\{.*\})\);', t, re.S).group(1)); old.update(out)
 open(P, 'w').write('/* bas décalqués par tools/traceur-bas-garcons2.py (specs dans tools/specs) et tools/traceur-bas-plage.py — ne pas modifier à la main */\nObject.assign(JEAN_ART,' + json.dumps(old, separators=(',', ':')) + ');\n')
+# --- shorts : la ceinture épouse la taille du corps. Profil de référence = le jean mom (ajusté au corps) :
+#     chaque ligne du haut du short est élargie autour du centre jusqu'à la largeur relative du mom à cette hauteur.
+import cv2
+JA = json.loads(re.search(r'Object\.assign\(JEAN_ART,(\{.*\})\);', open(P).read(), re.S).group(1))
+M = JA['mom']; mm = np.array(Image.open(os.path.join(R, 'assets/bas/jean-mom.png')))[..., 3] > 128
+def hw(mask, y):
+    xs = np.where(mask[y])[0]; return (xs.max() - xs.min() + 1) / 2 if len(xs) else 0
+for n in [it[0] for it in ITEMS if not it[5]]:
+    F = os.path.join(R, 'assets/bas/jean-%s.png' % n); a = np.array(Image.open(F)).astype(np.float32); H, W = a.shape[:2]; A_ = JA[n]
+    al = a[..., 3] > 128; hipy = int(H * .45)
+    # coin du haut entamé (cheveux derrière le short) : complété en miroir de l'autre côté
+    c0 = A_['cx']
+    for y in range(int(H * .3)):
+        xs = np.where(al[y])[0]
+        if not len(xs): continue
+        dl, dr = c0 - xs.min(), xs.max() - c0
+        for side, d1, d2 in ((-1, dl, dr), (1, dr, dl)):
+            if d1 < d2 * .93:
+                for x in range(W):
+                    if (x - c0) * side > d1 - 2 and (x - c0) * side <= d2:
+                        xm = int(round(2 * c0 - x))
+                        if 0 <= xm < W: a[y, x] = a[y, xm]
+    al = a[..., 3] > 128
+    out_ = a.copy(); pad = 12; out_ = np.pad(out_, ((0, 0), (pad, pad), (0, 0))); Wn = W + 2 * pad; cx = A_['cx'] + pad
+    for y in range(min(H, hipy)):
+        cur = hw(al, y); tgt = hw(mm, min(y, mm.shape[0] - 1)) / M['hip'] * A_['hip'] + 2.5
+        if cur <= 0 or tgt <= cur: continue
+        k = tgt / cur; xs = np.arange(Wn, dtype=np.float32); src = (cx + (xs - cx) / k) - pad
+        row = np.stack([np.interp(src, np.arange(W), a[y, :, c], left=0, right=0) for c in range(4)], -1)
+        out_[y] = row
+    for y in range(int(H * .3)):   # points de peau restés sur la ceinture : teinte du jean de la ligne
+        row = out_[y]; op = row[:, 3] > 128; warm = op & (row[:, 0] - row[:, 2] > 40)
+        ok = op & ~warm
+        if warm.any() and ok.any(): row[warm, :3] = np.median(row[ok, :3], 0)
+    Image.fromarray(out_.clip(0, 255).astype(np.uint8)).save(F)
+    JA[n] = {**A_, 'w': Wn, 'cx': round(cx, 1)}
+    print(n, 'taille ajustée')
+open(P, 'w').write('/* bas décalqués par tools/traceur-bas-garcons2.py (specs dans tools/specs) et tools/traceur-bas-plage.py — ne pas modifier à la main */\nObject.assign(JEAN_ART,' + json.dumps(JA, separators=(',', ':')) + ');\n')
