@@ -1,5 +1,5 @@
 /* numéro de version visible dans l'appli (à augmenter avec VERSION dans sw.js) */
-const APP_VERSION='193';
+const APP_VERSION='194';
 /* gemmes mises de côté pour l'instant (demande de Prescillia) : le compteur G.gems continue en silence,
    mais rien ne les montre, ne les coûte ni ne les annonce. Remettre à true pour les réactiver. */
 const GEMS_ON=false;
@@ -1745,7 +1745,7 @@ WEAR.bottom.items.unshift(...[['shlong','#5b7fb5','Short en jean long classique'
 /* bas de sport des filles : ta planche « Bas de sport » (docs/references/vetements/planche-sport-filles.png) */
 WEAR.bottom.items.unshift(...[['spnoir','#1f2127','Bas de sport noir'],['spgris','#b9babc','Bas de sport gris'],['spmarine','#26314f','Bas de sport bleu marine'],['msnoir','#1f2127','Mini short noir'],['msgris','#b9babc','Mini short gris'],['msmarine','#26314f','Mini short bleu marine']].map(([v,c,n])=>({s:'bottom',v,c,n,r:'SP',g:'f',nw:1})));
 WEAR.bottom.items.unshift({s:'bottom',v:'jplis',c:'#1f1f22',n:'Jupe plissée',r:'BF',g:'f',nw:1},{s:'bottom',v:'jcarreaux',c:'#55555c',n:'Jupe à carreaux',r:'BF',g:'f',nw:1},{s:'bottom',v:'jfendue',c:'#1f1f22',n:'Jupe courte fendue',r:'BF',g:'f',nw:1},{s:'bottom',v:'jmoulante',c:'#e3d3c0',n:'Jupe moulante',r:'BF',g:'f',nw:1},{s:'bottom',v:'jpatineuse',c:'#23294a',n:'Jupe patineuse',r:'BF',g:'f',nw:1},{s:'bottom',v:'jupejean',c:'#46669a',n:'Jupe en jean',r:'BF',g:'f',nw:1},{s:'bottom',v:'habpattes',c:'#1f1f22',n:'Pantalon habillé (pattes larges)',r:'BF',g:'f',nw:1},{s:'bottom',v:'habdroit',c:'#cdb48f',n:'Pantalon habillé (droit)',r:'BF',g:'f',nw:1},{s:'bottom',v:'cargo',c:'#5b5e3f',n:'Pantalon cargo',r:'BF',g:'f',nw:1},{s:'bottom',v:'jogglarge',c:'#b9babc',n:'Pantalon jogging (large)',r:'BF',g:'f',nw:1},{s:'bottom',v:'joggajust',c:'#1f1f22',n:'Pantalon jogging (ajusté)',r:'BF',g:'f',nw:1},{s:'bottom',v:'lin',c:'#ece6da',n:'Pantalon en lin',r:'BF',g:'f',nw:1},{s:'bottom',v:'slim',c:'#3e5a88',n:'Jean slim',r:'BF',g:'f',nw:1},{s:'bottom',v:'mom',c:'#7e9cc4',n:'Jean mom',r:'BF',g:'f',nw:1},{s:'bottom',v:'jdroit',c:'#3f5f94',n:'Jean droit',r:'BF',g:'f',nw:1},{s:'bottom',v:'jlarge',c:'#8eaed3',n:'Jean large',r:'BF',g:'f',nw:1},{s:'bottom',v:'bootcut',c:'#2c3f6b',n:'Jean bootcut',r:'BF',g:'f',nw:1},{s:'bottom',v:'bermuda',c:'#4f6f9f',n:'Bermuda en jean',r:'BF',g:'f',nw:1});
-WEAR.bottom.items.forEach(it=>{if(it.r==='BF'||it.r==='BV')return;it.g='old'});/* bas des garçons : seulement ceux des planches de Prescillia */
+WEAR.bottom.items.forEach(it=>{if(['BF','BV','SP','PL','SJ'].includes(it.r))return;it.g='old'});/* bas des garçons : seulement ceux des planches de Prescillia */
 const wearVis=it=>it.g!=='wip'&&it.g!=='old'&&(!it.g||state.sexe==='nb'||it.g===state.sexe);/* g:'wip' = pas encore validé par Prescillia */
 /* articles retirés du catalogue à la demande de Prescillia (ceux qui les portent déjà les gardent) */
 {const OUT={dress:['longue','portefeuille']};Object.entries(OUT).forEach(([k,L])=>{WEAR[k].items=WEAR[k].items.filter(it=>!L.includes(it.v))});
