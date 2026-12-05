@@ -2302,6 +2302,12 @@ const NPC_TENUES={
        {hair:'serretete',dress:'volants',dressColor:'#26314f',shoes:'running',shoesColor:'#f4f1ea'},
        {hair:'queuelisse',dress:'aucune',top:'debardeur',topColor:'#f4f1ea',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#1f2127'},
        {hair:'raiemilieu',dress:'aucune',top:'tbasic',topColor:'#c49a6c',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#f4f1ea',necklace:'prenom',name:'Inès'},
+       {}],
+ /* Maëlle : 1, 2, plage ; 5 = tenue de départ ; sport à venir */
+ maelle:[{dress:'aucune',top:'mlnoir',topColor:'#1f2127',bottom:'habdroit',bottomColor:'#cdb48f',shoes:'running',shoesColor:'#ece6d6'},
+       {dress:'aucune',top:'mlrose',topColor:'#26314f',bottom:'jfendue',bottomColor:'#1f1f22',shoes:'running',shoesColor:'#1f2127'},
+       null,
+       {dress:'aucune',top:'bustier',topColor:'#1f2127',bottom:'ppfleurs',bottomColor:'#f1e6d6',shoes:'running',shoesColor:'#1f2127'},
        {}]};
 /* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
 function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
