@@ -1,5 +1,5 @@
-"""Haut des coiffures bouclées (longueurs) repris de la coiffure d'Eva (Carré bouclé, bcarre) : dôme du crâne, raie et
-ligne des cheveux sur le front et les tempes identiques ; dessous et sur les côtés, les boucles de la planche restent.
+"""Haut des coiffures bouclées (longueurs) : FORME reprise de la coiffure d'Eva (Carré bouclé, bcarre) — dôme du crâne
+et ligne des cheveux sur le front et les tempes ; la TEXTURE reste partout celle des boucles de la planche.
 Usage : python3 tools/haut-comme-eva.py <coiffure>..."""
 import sys, os, re, json, numpy as np, cv2
 from PIL import Image
@@ -22,15 +22,25 @@ for hid in sys.argv[1:]:
         mx = ((UU - sx) / sw * Wb - .5).astype(np.float32); my = ((VV - sy) / sh * Hb - .5).astype(np.float32)
         B = np.dstack([cv2.remap(b[..., c], mx, my, cv2.INTER_LINEAR, borderValue=0) for c in range(4)])
         w = np.clip((V1 - VV) / (V1 - V0), 0, 1)[..., None]           # 1 en haut, 0 en bas
-        au = np.abs(UU - 200)[..., None]
-        # au centre (crâne et front) : Eva remplace ; vers l'extérieur : Eva posée par-dessus les boucles de la planche
-        core = np.clip((112 - au) / 14, 0, 1) * w
-        # dans le fondu, sur les côtés, Eva n'est posée que sur des cheveux (pas de voile gris dans le vide)
-        keep = ((VV < V0) | (a[..., 3] > 40) | (au[..., 0] < 112)).astype(np.float32)[..., None]
-        B[..., 3:] *= keep
-        ab = B[..., 3:] / 255
-        over_rgb = B[..., :3] * ab + a[..., :3] * (1 - ab); over_a = B[..., 3:] + a[..., 3:] * (1 - ab)
-        top_rgb = core * B[..., :3] + (1 - core) * over_rgb; top_a = core * B[..., 3:] + (1 - core) * over_a
-        a[..., :3] = w * top_rgb + (1 - w) * a[..., :3]; a[..., 3:] = w * top_a + (1 - w) * a[..., 3:]
+        # FORME seulement : la silhouette (transparence) vient d'Eva ; la TEXTURE reste celle des boucles de la planche.
+        # Là où Eva a des cheveux et la planche non, la texture des boucles voisines est prolongée (inpaint).
+        hole = (a[..., 3] < 128) & (B[..., 3] > 0) & (w[..., 0] > 0)
+        if hole.any():   # texture des boucles « en miroir » : le pixel de cheveux le plus proche, reflété vers l'intérieur
+            from scipy import ndimage
+            hair = a[..., 3] >= 200
+            _, (iy_, ix_) = ndimage.distance_transform_edt(~hair, return_indices=True)
+            ys, xs = np.where(hole); qy, qx = iy_[ys, xs], ix_[ys, xs]
+            my_ = np.clip(2 * qy - ys, 0, H - 1); mx_ = np.clip(2 * qx - xs, 0, W - 1)
+            ok = hair[my_, mx_]; my_ = np.where(ok, my_, qy); mx_ = np.where(ok, mx_, qx)
+            a[ys, xs, :3] = a[my_, mx_, :3]
+        # contour net : on mélange les DISTANCES au bord des deux formes (morphing), pas les transparences
+        from scipy import ndimage
+        def sdf(m): return ndimage.distance_transform_edt(m) - ndimage.distance_transform_edt(~m)
+        sa, sb = sdf(a[..., 3] > 128), sdf(B[..., 3] > 128)
+        d = w[..., 0] * sb + (1 - w[..., 0]) * sa
+        edge = np.clip(d + .5, 0, 1) * 255
+        inner = (a[..., 3] > 128) & (B[..., 3] > 128)
+        al = np.where(w[..., 0] <= 0, a[..., 3], np.where(w[..., 0] >= 1, B[..., 3], np.where(inner, np.maximum(a[..., 3], B[..., 3]), edge)))
+        a[..., 3] = al
         Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(P)
     print(hid, 'haut repris de', SRC)
