@@ -2313,6 +2313,11 @@ const NPC_TENUES={
        {dress:'fleurie',dressColor:'#5b5a3c',shoes:'running',shoesColor:'#ece6d6'},
        {dress:'aucune',top:'camicote',topColor:'#f4f1ea',bottom:'spmarine',bottomColor:'#26314f',shoes:'running',shoesColor:'#ece6d6'},
        {dress:'aucune',top:'tajuste',topColor:'#1f2127',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#ece6d6'},
+       {}],
+ kenza:[{dress:'aucune',top:'tajuste',topColor:'#ece2cc',bottom:'cargo',bottomColor:'#5b5e3f',shoes:'running',shoesColor:'#ece6d6'},
+       {dress:'aucune',top:'bustier',topColor:'#5b5a3c',bottom:'slim',bottomColor:'#3e5a88',shoes:'running',shoesColor:'#ece6d6'},
+       {dress:'aucune',top:'tanksport',topColor:'#f4f1ea',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#ece6d6'},
+       {dress:'aucune',top:'bustier',topColor:'#c49a6c',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#ece6d6'},
        {}]};
 /* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
 function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
