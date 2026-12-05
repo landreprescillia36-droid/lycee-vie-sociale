@@ -2056,7 +2056,7 @@ sacha:{taille:'moyenne',corpulence:'moyenne',rides:'aucune',barbe:'brbmoustmento
  anais:{sexe:'f',face:'ovale',skin:'#9a6140',eyes:'amande',iris:'#4b4124',brows:'epais',nose:'rond',mouth:'remontante',cheeks:'aucune',freckles:'legeres',hair:'bafro',hairColor:'#1c1412',edges:'aucun',top:'tanksport',topColor:'#ece2cc',bottom:'large',bottomColor:'#9aa0a6',dress:'aucune',jacket:'aucune',hat:'aucun',bag:'aucun',necklace:'aucun',earrings:'aucune',glasses:'aucune',shoes:'basses',shoesColor:'#f4f1ea',bgPattern:'uni',bgColor:'#fde8d4',adj:{eyesY:0,eyesX:0,eyesS:1,browsY:0,browsX:0,mouthY:0,mouthS:1,noseY:0,noseS:1}},
  potins:{bottom:'droit',shoes:'basses'}};
 NPC_LOOK.potins={hair:'carreondule'};
-[...NPCS,POTINS].forEach(n=>{n.av=boucheSexe(basNeuf(Object.assign(normalize(n.av),{dress:'aucune'},NPC_LOOK[n.id]||{})))});
+[...NPCS,POTINS].forEach(n=>{n.av=boucheSexe(basNeuf(Object.assign(normalize(n.av),{dress:'aucune'},NPC_LOOK[n.id]||{})));if(n!==POTINS)Object.assign(n.av,{bgPattern:'uni',bgColor:'#ffffff'})});   /* fond blanc pour tous les camarades */
 let avUid=0;
 const uid=()=>'g'+(avUid++)+'_';
 const GKEY='atelier-partie-v3', RECHARGE=10*60*1000, BONUS_MAX=5;
