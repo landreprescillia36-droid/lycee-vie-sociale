@@ -14,3 +14,4 @@ run bblongb 887.9 568.8 1000.1 566.3 631 422 1250 832
 run bbtlong 261.5 988.2 371.9 985.9 4 840 623 1250
 run bbtlong2 888.9 988.7 999.4 987.2 631 840 1250 1250
 python3 tools/bouclees-dos.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
+python3 tools/haut-comme-eva.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
