@@ -2333,7 +2333,12 @@ const NPC_TENUES={
        {hair:'bcornrows',necklace:'prenom',name:'Noémie',dress:'aucune',top:'tajuste',topColor:'#5b5a3c',bottom:'shlong',bottomColor:'#3e5a88',shoes:'basses',shoesColor:'#f4f1ea'},
        {necklace:'prenom',name:'Noémie',hair:'bdeuxpompons2',dress:'aucune',top:'tanksport',topColor:'#1f2127',bottom:'spmarine',bottomColor:'#26314f',shoes:'running',shoesColor:'#1f2127'},
        {necklace:'prenom',name:'Noémie',hair:'bdeuxpompons2',dress:'aucune',top:'bustier',topColor:'#1f2127',bottom:'shlong',bottomColor:'#3e5a88',shoes:'running',shoesColor:'#1f2127'},
-       {necklace:'prenom',name:'Noémie',hair:'bdeuxpompons2',dress:'aucune',top:'bustier',topColor:'#1f2127',bottom:'ppfleurs',bottomColor:'#f1e6d6',shoes:'retro',shoesColor:'#f4f1ea'}]};
+       {necklace:'prenom',name:'Noémie',hair:'bdeuxpompons2',dress:'aucune',top:'bustier',topColor:'#1f2127',bottom:'ppfleurs',bottomColor:'#f1e6d6',shoes:'retro',shoesColor:'#f4f1ea'}],
+ jessica:[{dress:'aucune',top:'chemcrop',topColor:'#c49a6c',bottom:'jcarreaux',bottomColor:'#1f2127',shoes:'running',shoesColor:'#f4f1ea'},
+       {dress:'aucune',top:'cardicrop',topColor:'#2fa3a0',bottom:'jlarge',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#f4f1ea'},
+       {dress:'aucune',top:'tajuste',topColor:'#5b5a3c',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#f4f1ea'},
+       {dress:'aucune',top:'camicote',topColor:'#7a5236',bottom:'jfendue',bottomColor:'#1f1f22',shoes:'running',shoesColor:'#f4f1ea'},
+       {}]};
 /* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
 function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
  if((sc==='plage'||(!sc&&P))&&ok(3))return 3;
