@@ -2318,6 +2318,11 @@ const NPC_TENUES={
        {dress:'aucune',top:'bustier',topColor:'#5b5a3c',bottom:'slim',bottomColor:'#3e5a88',shoes:'running',shoesColor:'#ece6d6'},
        {dress:'aucune',top:'tanksport',topColor:'#f4f1ea',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#ece6d6'},
        {dress:'aucune',top:'bustier',topColor:'#c49a6c',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#ece6d6'},
+       {}],
+ meisha:[{dress:'aucune',top:'mlnoir',topColor:'#5b5a3c',bottom:'jlarge',bottomColor:'#8eaed3',shoes:'sabots',shoesColor:'#7a5236'},
+       {dress:'aucune',top:'crop',topColor:'#1f2127',bottom:'jlarge',bottomColor:'#8eaed3',shoes:'retro',shoesColor:'#f4f1ea'},
+       {dress:'aucune',top:'tanksport',topColor:'#1f2127',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#1f2127'},
+       {dress:'aucune',top:'tajuste',topColor:'#7a5236',bottom:'shlong',bottomColor:'#5b7fb5',shoes:'basses',shoesColor:'#f4f1ea'},
        {}]};
 /* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
 function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
