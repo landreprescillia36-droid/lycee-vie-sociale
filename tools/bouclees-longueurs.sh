@@ -1,10 +1,11 @@
+# écart des yeux du jeu mesuré sur le rendu : ~122 unités (les cheveux gardent leur taille par rapport aux yeux)
 # 6 longueurs de cheveux bouclés : planche docs/references/coiffures/bouclees-longueurs/planche.png (Prescillia)
 # planche-propre = étiquettes retirées ; planche-noire = cheveux rouges passés en brun-noir (le jeu recolore selon la luminosité)
 set -e
 cd "$(dirname "$0")/.."
 P=docs/references/coiffures/bouclees-longueurs/planche-noire.png
 run(){ id=$1; xg=$2; yg=$3; xd=$4; yd=$5; shift 5
- E=$(python3 -c "cx=($xg+$xd)/2;cy=($yg+$yd)/2;k=104/112;print(cx-($xd-$xg)/2*k,cy-($yd-$yg)/2*k,cx+($xd-$xg)/2*k,cy+($yd-$yg)/2*k)")
+ E=$(python3 -c "cx=($xg+$xd)/2;cy=($yg+$yd)/2;k=104/121.7;print(cx-($xd-$xg)/2*k,cy-($yd-$yg)/2*k,cx+($xd-$xg)/2*k,cy+($yd-$yg)/2*k)")
  python3 tools/coiffure-depuis-planche.py $id $P $E "$@" | tail -1; cp assets/coiffures/$id.png assets/coiffures/$id-dos.png; }
 run bbtcourt 260.0 159.1 371.8 157.3 4 4 623 414
 run bbcourtb 887.6 158.8 997.4 156.6 631 4 1250 414
