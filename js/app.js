@@ -2301,7 +2301,8 @@ const NPC_TENUES={
  ines:[{hair:'queuelisse',dress:'aucune',top:'mlrose',topColor:'#c49a6c',bottom:'jcarreaux',bottomColor:'#1f2127',shoes:'running',shoesColor:'#f4f1ea'},
        {hair:'serretete',dress:'volants',dressColor:'#26314f',shoes:'running',shoesColor:'#f4f1ea'},
        {hair:'queuelisse',dress:'aucune',top:'debardeur',topColor:'#f4f1ea',bottom:'spnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#1f2127'},
-       {hair:'raiemilieu',dress:'aucune',top:'tbasic',topColor:'#c49a6c',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#f4f1ea',necklace:'prenom',name:'Inès'}]};
+       {hair:'raiemilieu',dress:'aucune',top:'tbasic',topColor:'#c49a6c',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#f4f1ea',necklace:'prenom',name:'Inès'},
+       {}]};
 /* numéro de tenue selon le moment : plage → 4, sport → 3, sinon une des tenues de tous les jours (change chaque jour) */
 function tenueIdx(sc,ok,sportId){const P=G&&G.outS&&(VENUES[G.outS.v]||{}).sc==='plage';
  if((sc==='plage'||(!sc&&P))&&ok(3))return 3;
