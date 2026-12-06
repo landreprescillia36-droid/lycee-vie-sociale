@@ -16,3 +16,4 @@ run bbtlong2 888.9 988.7 999.4 987.2 631 840 1250 1250
 python3 tools/bouclees-dos.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
 python3 tools/haut-comme-eva.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
 python3 tools/bouclees-pointes.py bbtlong2
+python3 tools/bouclees-sans-creux.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
