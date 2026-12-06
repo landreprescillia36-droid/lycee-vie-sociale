@@ -1646,9 +1646,9 @@ const WEAR={
  set:{l:'Ensembles',vb:FVB,items:[
   {n:'Crop noir et baggy gris',r:'T',x:"Pièces de ta capture ; baskets au plus proche, sans bandes ni logo de marque.",set:{top:'crop',topColor:'#1f2127',bottom:'large',bottomColor:'#9aa0a6',shoes:'retro',shoesColor:'#f4f1ea'}},
   {n:'Haut marron et baggy gris',r:'T',x:"Pièces de ta capture ; sabots marron au plus proche.",set:{top:'ajuste',topColor:'#7a5236',bottom:'large',bottomColor:'#9aa0a6',shoes:'sabots',shoesColor:'#7a5236'}},
-  {n:'Ensemble rose épaules dénudées',r:'T',x:"Haut, pantalon évasé et chaussons fourrés de ta capture.",set:{top:'epaules',topColor:'#f2c6d3',bottom:'yoga',bottomColor:'#f2c6d3',shoes:'fourrees',shoesColor:'#c49a6c'}},
+  {n:'Ensemble rose épaules dénudées',r:'T',x:"Haut, pantalon évasé et chaussons fourrés de ta capture.",set:{top:'epaules',topColor:'#f2c6d3',bottom:'yoga',bottomColor:'#f2c6d3',shoes:'running',shoesColor:'#ece6d6'}},
   {n:'Blouse marine et jean gris',r:'T',x:"Pièces de ta capture ; les bottines marron sont rendues en sabots.",set:{top:'blouse',topColor:'#26314f',bottom:'large',bottomColor:'#9aa0a6',shoes:'sabots',shoesColor:'#7a5236'}},
-  {n:'Blouson kaki, short et bottes',r:'T',x:"Blouson matelassé, short noir et bottes hautes de ta capture ; haut noir ajouté dessous.",set:{top:'crop',topColor:'#1f2127',jacket:'matelassee',jacketColor:'#5b5a3c',bottom:'short',bottomColor:'#1f2127',shoes:'bottes',shoesColor:'#1f2127'}},
+  {n:'Blouson kaki, short et bottes',r:'T',x:"Blouson matelassé, short noir et bottes hautes de ta capture ; haut noir ajouté dessous.",set:{top:'crop',topColor:'#1f2127',jacket:'matelassee',jacketColor:'#5b5a3c',bottom:'short',bottomColor:'#1f2127',shoes:'running',shoesColor:'#ece6d6'}},
   {n:'Crop asymétrique et jean',r:'T',x:"Chaussures non visibles sur ta capture : choisies au plus proche.",set:{top:'asym',topColor:'#1f2127',bottom:'droit',bottomColor:'#86a6cc',shoes:'basses',shoesColor:'#f4f1ea'}},
   {n:'Gilet long crème',r:'T',x:"Gilet et pantalon crème de ta capture ; t-shirt blanc dessous et chaussures choisis au plus proche.",set:{top:'tshirt',topColor:'#f4f1ea',jacket:'cardigan',jacketColor:'#ece2cc',bottom:'cordon',bottomColor:'#ece2cc',shoes:'basses',shoesColor:'#f4f1ea'}}]},
  jacket:{l:'Vestes',vb:'86 150 228 360',items:[
@@ -1663,9 +1663,9 @@ const WEAR={
   {s:'shoes',v:'running',c:'#1f2127',n:'Running noire',r:'S',x:"Teinte et forme générale respectées ; "+SHOE_NOTE},
   {s:'shoes',v:'retro',c:'#6b2a2e',n:'Baskets rétro daim bordeaux',r:'S',x:"Daim bordeaux et semelle respectés ; les bandes de la marque sont remplacées par un empiècement uni."},
   {s:'shoes',v:'retro',c:'#e9dfc8',n:'Baskets rétro crème, semelle gomme',r:'S',x:"Crème et semelle gomme respectés ; les bandes de la marque sont remplacées par un empiècement uni."},
-  {s:'shoes',v:'sabots',c:'#c49a6c',n:'Sabots en daim camel',r:'T'},{s:'shoes',v:'fourrees',c:'#c49a6c',n:'Chaussons fourrés',r:'T'},
-  {s:'shoes',v:'bottes',c:'#1f2127',n:'Bottes hautes noires',r:'T'},
-  {s:'shoes',v:'montantes',c:'#1f2127',n:'Baskets montantes noires',r:null},{s:'shoes',v:'sandales',c:'#7a5236',n:'Sandales à brides',r:null}]},
+  {s:'shoes',v:'sabots',c:'#c49a6c',n:'Sabots en daim camel',r:'T'},{s:'shoes',v:'fourrees',c:'#c49a6c',n:'Chaussons fourrés',r:'T',g:'old'},
+  {s:'shoes',v:'bottes',c:'#1f2127',n:'Bottes hautes noires',r:'T',g:'old'},
+  {s:'shoes',v:'montantes',c:'#1f2127',n:'Baskets montantes noires',r:null,g:'m'},{s:'shoes',v:'sandales',c:'#7a5236',n:'Sandales à brides',r:null,g:'m'}]},
  acc:{l:'Accessoires',vb:hv('40 0 320 300'),items:[
   {s:'earrings',v:'aucune',n:"Sans boucles d'oreilles",vb:hv('55 175 110 100')},{s:'earrings',v:'anneaux',n:'Créoles dorées',r:null,g:'m',vb:hv('55 175 110 100')},
   ...[['puce','Puce diamant'],['pcercles','Petits cercles'],['gcercles','Grands cercles'],['perles','Perles'],['etoile','Pendantes étoile']].map(([v,n])=>({s:'earrings',v,n,r:'ACC',g:'f',nw:1,vb:hv('55 175 110 120')})),
@@ -1710,15 +1710,15 @@ WEAR.bottom.items.push({s:'bottom',v:'cordon',c:'#1f2127',n:'Pantalon large noir
 WEAR.set.items.unshift({n:'T-shirt basique, jean mom et petits cercles',r:null,g:'f',nw:1,x:'',set:{top:'tbasic',topColor:'#f4f1ea',bottom:'mom',bottomColor:'#7e9cc4',shoes:'basses',shoesColor:'#f4f1ea',earrings:'pcercles',necklace:'aucun'}},
  {n:'Chemise courte et jupe plissée',r:null,g:'f',nw:1,x:'',set:{top:'chemcrop',topColor:'#a8bce6',bottom:'jplis',bottomColor:'#1f1f22',shoes:'ballerines',shoesColor:'#1f2127',earrings:'puce',necklace:'pendrond'}},
  {n:'Débardeur côtelé et jean large',r:null,g:'f',nw:1,x:'',set:{top:'camicote',topColor:'#f4f1ea',bottom:'jlarge',bottomColor:'#8eaed3',shoes:'running',shoesColor:'#f4f1ea',earrings:'gcercles',necklace:'multi'}},
- {n:'Manches longues noir et jupe moulante',r:null,g:'f',nw:1,x:'',set:{top:'mlnoir',topColor:'#1f2127',bottom:'jmoulante',bottomColor:'#e3d3c0',shoes:'bottes',shoesColor:'#1f2127',earrings:'perles',necklace:'choker'}},
+ {n:'Manches longues noir et jupe moulante',r:null,g:'f',nw:1,x:'',set:{top:'mlnoir',topColor:'#1f2127',bottom:'jmoulante',bottomColor:'#e3d3c0',shoes:'running',shoesColor:'#ece6d6',earrings:'perles',necklace:'choker'}},
  {n:'Cardigan court et jupe patineuse',r:null,g:'f',nw:1,x:'',set:{top:'cardicrop',topColor:'#ece2cc',bottom:'jpatineuse',bottomColor:'#23294a',shoes:'ballerines',shoesColor:'#f2c6d3',earrings:'perles',necklace:'aucun'}},
  {n:'Polo et jupe à carreaux',r:null,g:'f',nw:1,x:'',set:{top:'polo',topColor:'#f4f1ea',bottom:'jcarreaux',bottomColor:'#55555c',shoes:'basses',shoesColor:'#f4f1ea',earrings:'puce',necklace:'penddiam'}},
  {n:'Sweat vert et jean droit',r:null,g:'f',nw:1,x:'',set:{top:'capuche2',topColor:'#24382a',bottom:'jdroit',bottomColor:'#3f5f94',shoes:'running',shoesColor:'#b8b6b0',earrings:'pcercles',necklace:'aucun'}},
- {n:'T-shirt crop rose et bermuda en jean',r:null,g:'f',nw:1,x:'',set:{top:'tcrop',topColor:'#f2c6d3',bottom:'bermuda',bottomColor:'#4f6f9f',shoes:'sandales',shoesColor:'#7a5236',earrings:'etoile',necklace:'prenom'}},
+ {n:'T-shirt crop rose et bermuda en jean',r:null,g:'f',nw:1,x:'',set:{top:'tcrop',topColor:'#f2c6d3',bottom:'bermuda',bottomColor:'#4f6f9f',shoes:'running',shoesColor:'#ece6d6',earrings:'etoile',necklace:'prenom'}},
  {n:'Blouse et jean bootcut',r:null,g:'f',nw:1,x:'',set:{top:'blousecrop',topColor:'#9aa8e0',bottom:'bootcut',bottomColor:'#2c3f6b',shoes:'retro',shoesColor:'#e9dfc8',earrings:'gcercles',necklace:'penddiam'}},
- {n:'Bustier, jean slim et veste en jean',r:null,g:'f',nw:1,x:'',set:{top:'bustier',topColor:'#1f2127',bottom:'slim',bottomColor:'#3e5a88',jacket:'jean',jacketColor:'#5b7fb5',shoes:'montantes',shoesColor:'#1f2127',earrings:'gcercles',necklace:'choker'}},
+ {n:'Bustier, jean slim et veste en jean',r:null,g:'f',nw:1,x:'',set:{top:'bustier',topColor:'#1f2127',bottom:'slim',bottomColor:'#3e5a88',jacket:'jean',jacketColor:'#5b7fb5',shoes:'running',shoesColor:'#ece6d6',earrings:'gcercles',necklace:'choker'}},
  {n:'Débardeur sport et jupe courte fendue',r:null,g:'f',nw:1,x:'',set:{top:'tanksport',topColor:'#f4f1ea',bottom:'jfendue',bottomColor:'#1f1f22',shoes:'running',shoesColor:'#f4f1ea',earrings:'puce',necklace:'pendrond'}},
- {n:'Robe longue fleurie et sandales',r:null,g:'f',nw:1,x:'',set:{dress:'longue',dressColor:'#d93b5e',shoes:'sandales',shoesColor:'#7a5236',earrings:'gcercles',necklace:'aucun'}},
+ {n:'Robe longue fleurie et sandales',r:null,g:'f',nw:1,x:'',set:{dress:'longue',dressColor:'#d93b5e',shoes:'running',shoesColor:'#ece6d6',earrings:'gcercles',necklace:'aucun'}},
  {n:'T-shirt blanc et jean droit',r:null,g:'m',nw:1,x:'',set:{top:'gtee',topColor:'#f4f1ea',bottom:'droit',bottomColor:'#86a6cc',shoes:'basses',shoesColor:'#f4f1ea',earrings:'aucune'}},
  {n:'Polo marine et pantalon crème',r:null,g:'m',nw:1,x:'',set:{top:'gpolo',topColor:'#26314f',bottom:'cordon',bottomColor:'#ece2cc',shoes:'retro',shoesColor:'#e9dfc8',earrings:'aucune'}},
  {n:'Sweat gris et jogging',r:null,g:'m',nw:1,x:'',set:{top:'ghood',topColor:'#a9adb3',bottom:'jogging',bottomColor:'#c4c7cb',shoes:'running',shoesColor:'#b8b6b0',earrings:'aucune'}},
@@ -1804,7 +1804,7 @@ const TENUES=[{n:'Tous les jours',e:'👕'},{n:'Tous les jours',e:'👕'},{n:'Sp
 function tPick(s){const o={};T_KEYS.forEach(k=>{if(s&&s[k]!==undefined)o[k]=s[k]});return o}
 function tDef(s,i){const m=s.sexe==='m',b={...tPick(s),sx:s.sexe};
  if(i===2)return {...b,dress:'aucune',jacket:'aucune',hat:'aucun',bag:'aucun',...(m?{top:'tshirt',topColor:'#f4f1ea',bottom:'gshortnoir',bottomColor:'#1f1f21'}:{top:'debardeur',topColor:'#f4f1ea',bottom:'msnoir',bottomColor:'#1f2127'}),shoes:'running',shoesColor:'#f4f1ea'};
- if(i===3)return {...b,jacket:'aucune',hat:'aucun',bag:'aucun',...(m?{dress:'aucune',top:'tshirt',topColor:'#ece2cc',bottom:'gshortjean',bottomColor:'#9cc0e0'}:{dress:'bretelles',dressColor:'#3d6fd8'}),shoes:'sandales',shoesColor:'#7a5236'};
+ if(i===3)return {...b,jacket:'aucune',hat:'aucun',bag:'aucun',...(m?{dress:'aucune',top:'tshirt',topColor:'#ece2cc',bottom:'gshortjean',bottomColor:'#9cc0e0'}:{dress:'bretelles',dressColor:'#3d6fd8'}),...(m?{shoes:'sandales',shoesColor:'#7a5236'}:{shoes:'running',shoesColor:'#ece6d6'})};
  return b}
 function tInit(s){if(!Array.isArray(s.tenues))s.tenues=[];if(!(s.tenueI>=0&&s.tenueI<5))s.tenueI=0;
  for(let i=0;i<5;i++){const t=s.tenues[i];if(!t||typeof t!=='object'||(!t.ed&&t.sx!==s.sexe))s.tenues[i]=i===s.tenueI?{...tPick(s),sx:s.sexe}:tDef(s,i)}
@@ -2348,7 +2348,7 @@ const NPC_TENUES={
  /* choisi par Claude */ anais:[{dress:'aucune',top:'tajuste',topColor:'#f4f1ea',bottom:'cargo',bottomColor:'#5b5e3f',shoes:'running',shoesColor:'#f4f1ea'},
        {dress:'aucune',top:'tcrop',topColor:'#3d6fd8',bottom:'shlong',bottomColor:'#5b7fb5',shoes:'basses',shoesColor:'#f4f1ea'},
        {dress:'aucune',top:'tanksport',topColor:'#d93b5e',bottom:'msnoir',bottomColor:'#1f2127',shoes:'running',shoesColor:'#1f2127'},
-       {dress:'aucune',top:'bustier',topColor:'#f2c230',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'sandales',shoesColor:'#7a5236'},
+       {dress:'aucune',top:'bustier',topColor:'#f2c230',bottom:'shdechire',bottomColor:'#8eaed3',shoes:'basses',shoesColor:'#f4f1ea'},
        {}],
  /* choisi par Claude */ kylian:[{dress:'aucune',top:'tsnewyork',topColor:'#f4f1ea',bottom:'gjdroit',bottomColor:'#8eaed3',shoes:'basses',shoesColor:'#f4f1ea'},
        {dress:'aucune',top:'ghood',topColor:'#3d6fd8',bottom:'gjoggris',bottomColor:'#a9adb3',shoes:'running',shoesColor:'#f4f1ea'},
