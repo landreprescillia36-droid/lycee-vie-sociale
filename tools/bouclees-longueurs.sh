@@ -17,4 +17,3 @@ python3 tools/bouclees-dos.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong
 python3 tools/haut-comme-eva.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
 python3 tools/bouclees-pointes.py bbtlong2
 python3 tools/bouclees-sans-creux.py bbtcourt bbcourtb bbmilong bblongb bbtlong bbtlong2
-python3 tools/bouclees-ecarte.py 26 bbmilong bblongb bbtlong bbtlong2
