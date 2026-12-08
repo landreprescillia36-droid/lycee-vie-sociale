@@ -997,7 +997,7 @@ function topSVG(G,T,s,p,K){
  o+=J.torso;
  if(!['off','asym','tube','halter','tank'].includes(T.neck))o+=arms();
  if(T.neck==='cami'&&!hasJk)o+=yokeSVG(G,p,sk,270,true)+camiStraps;
- const ex=T.puff===3?(y=>{const u=Math.max(0,Math.min(1,(y-246)/(T.sl-246)));return .5+5.5*Math.sqrt(u)*(1-.25*u*u)}):T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
+ const ex=T.puff===3?(y=>{const u=Math.max(0,Math.min(1,(y-246)/(T.sl-246)));return .5+2.5*u}):T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
  const yTop=T.neck==='off'?240:null;
  [-1,1].forEach(k=>{
   if(T.nosl||(T.neck==='asym'&&k===1))return;
