@@ -1009,14 +1009,15 @@ function topSVG(G,T,s,p,K){
    o+=T.raglan?LN(`M${fx(200+k*24)},${fx(shY(G,k,200+k*24)+2)} L${fx(L_[0][0]-k*3)},${fx(L_[0][1]-4)}`,cont,2,.9):[0,4].map(d=>LN(d0,cont,2,.95).replace('<path','<path transform="translate('+(-k*d)+',0)"')).join('')}
   if(T.rib)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}rib)"/>`;
   if(T.puff===2&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.4,.7);
-  if(T.lstripes){const id=`${p}lss${k<0?'L':'R'}`;o+=`<defs><clipPath id="${id}"><path d="${armD(G,k,T.sl,ex,yTop)}"/></clipPath></defs><g clip-path="url(#${id})">`;for(let y=236;y<T.sl+20;y+=17)o+=`<rect x="${k<0?40:200}" y="${y}" width="160" height="5" fill="#1f2127" opacity=".85"/>`;o+='</g>'}
   if(T.quilt)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}qlt)"/>`;
   if(!yTop&&!(s.jacket&&JK[s.jacket]))o+=capPatch(G,p,k,'tp'+k,c,k<0?SL_L:SL_R,TOR,torHalf(G,h,T.ext),ex(240),262);
+  if(T.lstripes){const id=`${p}lss${k<0?'L':'R'}`;o+=`<defs><clipPath id="${id}"><path d="${armD(G,k,T.sl,ex,yTop)}"/></clipPath></defs><g clip-path="url(#${id})">`;for(let y=236;y<T.sl+20;y+=17)o+=`<rect x="${k<0?40:200}" y="${y}" width="160" height="5" fill="#1f2127" opacity=".85"/>`;o+='</g>'}
   if(T.sl<446)o+=cuff(k,T.band2?shade(c,-.06):dk,T.sl-(T.band2?9:5),T.sl,ex(T.sl)+.5).replace('/>',T.band2?'/>':' opacity=".35"/>')+(T.band2?cuff(k,dk,T.sl-9,T.sl-8,ex(T.sl)+.5).replace('/>',' opacity=".4"/>'):'');
   if(T.ruff&&T.sl<446){const A=armPts(G,k),y=T.sl,x0=edge(A.O,y)+k*(ex(y)+2),x1=edge(A.I,y)-k*(ex(y)+2),Y=AY(y);let w=`M${fx(x0)},${fx(Y)}`;for(let i=1;i<=5;i++){const x=x0+(x1-x0)*i/5,mx=x0+(x1-x0)*(i-.5)/5;w+=` Q${fx(mx)},${fx(Y+5)} ${fx(x)},${fx(Y)}`}o+=`<path d="${w} L${fx(x1)},${fx(Y-5)} L${fx(x0)},${fx(Y-5)}Z" fill="${shade(c,.06)}"/>`+LN(w,dk,1.1,.4)}
   else if(T.cuff)o+=cuff(k,shade(c,-.1),432,446,T.puff?2.5:ex(446)+.5);
   if(T.sl>362)o+=LN(`M${fx(edge(armPts(G,k).O,330)+k*ex(330))},${fx(AY(330))} Q${fx(edge(armPts(G,k).O,345)+k*(ex(345)-6))},${fx(AY(346))} ${fx(edge(armPts(G,k).O,362)+k*ex(362))},${fx(AY(362))}`,dk,1.6,.25);
  });
+ if(T.lstripes&&!(s.jacket&&JK[s.jacket])){o+=`<g clip-path="url(#${p}lst)">`;for(let y=236;y<T.h;y+=17)o+=`<rect x="100" y="${y}" width="200" height="5" fill="#1f2127" opacity=".85"/>`;o+='</g>'}
  /* encolure bateau : une seule bande élastique qui passe sur le buste et les manches */
  if(T.neck==='off'){const xl=armPts(G,-1).sx-G.au-ex(240)-1,xr=armPts(G,1).sx+G.au+ex(240)+1;o+=LN(`M${fx(xl)},241 Q200,256 ${fx(xr)},241`,lt,6,1)+LN(`M${fx(xl+2)},244.5 Q200,259.5 ${fx(xr-2)},244.5`,shade(lt,-.12),1.2,.5)}
  if(G.f&&!(s.jacket&&JK[s.jacket])&&!T.bib&&!T.nosl)[-1,1].forEach(k=>{if(T.neck==='asym'&&k===1)return;o+=bustLine(G,k,c,ex,yTop?yTop+6:258)});
