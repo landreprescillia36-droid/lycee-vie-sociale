@@ -1,5 +1,5 @@
 /* numéro de version visible dans l'appli (à augmenter avec VERSION dans sw.js) */
-const APP_VERSION='196';
+const APP_VERSION='197';
 /* gemmes mises de côté pour l'instant (demande de Prescillia) : le compteur G.gems continue en silence,
    mais rien ne les montre, ne les coûte ni ne les annonce. Remettre à true pour les réactiver. */
 const GEMS_ON=false;
@@ -1726,8 +1726,8 @@ WEAR.top.items.unshift({s:'top',v:'debardeur',c:'#f4f1ea',n:'Débardeur à fines
 const TOPS_PUB=['tbasic','tajuste','epaules2','camicote','bustier','chemcrop','mlrose','cardicrop','capuche2','polo','mlnoir','tcrop','halter','tanksport','blousecrop'];
 /* planche « Hauts et robes » de Prescillia (docs/references/vetements/planche-hauts-robes.png) — aperçu : 2 hauts, 2 robes */
 WEAR.top.items.unshift(...[['tbasic','#f4f1ea','T-shirt basique'],['tajuste','#1f2127','T-shirt ajusté'],['epaules2','#a9adb3','Haut épaules dénudées'],['camicote','#f4f1ea','Débardeur côtelé'],['bustier','#1f2127','Bustier'],
- ['chemcrop','#a8bce6','Chemise courte'],['mlrose','#f2c6d3','Haut manches longues rose'],['cardicrop','#ece2cc','Cardigan court'],['capuche2','#24382a','Sweat à capuche vert'],['polo','#f4f1ea','Polo'],
- ['mlnoir','#1f2127','Haut manches longues noir'],['tcrop','#f2c6d3','T-shirt crop'],['halter','#1f2127','Haut dos nu'],['tanksport','#f4f1ea','Débardeur sport'],['blousecrop','#9aa8e0','Blouse']]
+ ['chemcrop','#a8bce6','Chemise courte'],['mlrose','#f2c6d3','Haut manches longues rose'],['cardicrop','#ece2cc','Cardigan court'],['polo','#f4f1ea','Polo'],
+ ['mlnoir','#1f2127','Haut manches longues noir'],['tcrop','#f2c6d3','T-shirt crop'],['halter','#1f2127','Haut dos nu'],['tanksport','#f4f1ea','Débardeur sport']]
  .filter(([v])=>TOPS_PUB.includes(v)).map(([v,c,n])=>({s:'top',v,c,n,r:'V',g:'f',nw:1})));
 WEAR.dress.items.splice(1,0,...[['moulante','#1f2127','Robe moulante'],['fleurie','#86a6e0','Robe fleurie'],['maille','#c8b08a','Robe en maille'],['robecol','#1f2127','Robe col'],
  ['bretfleur','#f4f1ea','Robe à bretelles fleurie'],['boutonnee','#5a6b4a','Robe boutonnée'],['volants','#f2c6d3','Robe à volants'],['maxi','#1f2127','Robe longue fendue']]
@@ -1744,9 +1744,9 @@ WEAR.set.items.unshift({n:'T-shirt basique, jean mom et petits cercles',r:null,g
  {n:'Manches longues noir et jupe moulante',r:null,g:'f',nw:1,x:'',set:{top:'mlnoir',topColor:'#1f2127',bottom:'jmoulante',bottomColor:'#e3d3c0',shoes:'running',shoesColor:'#ece6d6',earrings:'perles',necklace:'choker'}},
  {n:'Cardigan court et jupe patineuse',r:null,g:'f',nw:1,x:'',set:{top:'cardicrop',topColor:'#ece2cc',bottom:'jpatineuse',bottomColor:'#23294a',shoes:'ballerines',shoesColor:'#f2c6d3',earrings:'perles',necklace:'aucun'}},
  {n:'Polo et jupe à carreaux',r:null,g:'f',nw:1,x:'',set:{top:'polo',topColor:'#f4f1ea',bottom:'jcarreaux',bottomColor:'#55555c',shoes:'basses',shoesColor:'#f4f1ea',earrings:'puce',necklace:'penddiam'}},
- {n:'Sweat vert et jean droit',r:null,g:'f',nw:1,x:'',set:{top:'capuche2',topColor:'#24382a',bottom:'jdroit',bottomColor:'#3f5f94',shoes:'running',shoesColor:'#b8b6b0',earrings:'pcercles',necklace:'aucun'}},
+ {n:'Sweat vert et jean droit',r:null,g:'old',nw:1,x:'',set:{top:'capuche2',topColor:'#24382a',bottom:'jdroit',bottomColor:'#3f5f94',shoes:'running',shoesColor:'#b8b6b0',earrings:'pcercles',necklace:'aucun'}},
  {n:'T-shirt crop rose et bermuda en jean',r:null,g:'f',nw:1,x:'',set:{top:'tcrop',topColor:'#f2c6d3',bottom:'bermuda',bottomColor:'#4f6f9f',shoes:'running',shoesColor:'#ece6d6',earrings:'etoile',necklace:'prenom'}},
- {n:'Blouse et jean bootcut',r:null,g:'f',nw:1,x:'',set:{top:'blousecrop',topColor:'#9aa8e0',bottom:'bootcut',bottomColor:'#2c3f6b',shoes:'retro',shoesColor:'#e9dfc8',earrings:'gcercles',necklace:'penddiam'}},
+ {n:'Blouse et jean bootcut',r:null,g:'old',nw:1,x:'',set:{top:'blousecrop',topColor:'#9aa8e0',bottom:'bootcut',bottomColor:'#2c3f6b',shoes:'retro',shoesColor:'#e9dfc8',earrings:'gcercles',necklace:'penddiam'}},
  {n:'Bustier, jean slim et veste en jean',r:null,g:'f',nw:1,x:'',set:{top:'bustier',topColor:'#1f2127',bottom:'slim',bottomColor:'#3e5a88',jacket:'jean',jacketColor:'#5b7fb5',shoes:'running',shoesColor:'#ece6d6',earrings:'gcercles',necklace:'choker'}},
  {n:'Débardeur sport et jupe courte fendue',r:null,g:'f',nw:1,x:'',set:{top:'tanksport',topColor:'#f4f1ea',bottom:'jfendue',bottomColor:'#1f1f22',shoes:'running',shoesColor:'#f4f1ea',earrings:'puce',necklace:'pendrond'}},
  {n:'Robe longue fleurie et sandales',r:null,g:'f',nw:1,x:'',set:{dress:'longue',dressColor:'#d93b5e',shoes:'running',shoesColor:'#ece6d6',earrings:'gcercles',necklace:'aucun'}},
