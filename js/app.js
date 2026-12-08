@@ -780,10 +780,10 @@ const TOP2={/* planche « Hauts pour garçon » (docs/references/vetements/planc
  blousecrop:{h:388,ext:2,sl:306,sx:4,puff:2,neck:'scoopw',tie:1,ruff:1,seams:1},tbasic:{h:392,ext:1,sl:298,sx:4,fit:1,neck:'square',bow:1},camicote:{h:372,ext:0,sl:0,sx:0,neck:'cami',fit:1,nosl:1,rib:1,btn1:1},debardeur:{h:396,ext:0,sl:0,sx:0,neck:'cami',fit:1,nosl:1},tshirt:{h:452,ext:5,sl:302,sx:5},ajuste:{h:404,ext:0,sl:446,sx:1,fit:1},crop:{h:350,ext:0,sl:446,sx:1,rib:1,fit:1},henley:{h:384,ext:1,sl:446,sx:1.5,rib:1,fit:1,hen:1},
  asym:{h:362,ext:0,neck:'asym',sl:446,sx:1,fit:1,rib:1},capuche:{h:458,ext:9,sl:446,sx:7,hood:1,band:1,cuff:1},chemise:{h:458,ext:6,sl:446,sx:5,collar:1,buttons:1,cuff:1},
  /* planche « Hauts adaptés pour le lycée » */
- lytee:{h:392,ext:1,sl:298,sx:3,fit:1,neck:'scoop'},lycarre:{h:390,ext:1,sl:304,sx:3,puff:1,fit:1,neck:'square'},lypolo:{h:394,ext:1,sl:300,sx:4,puff:1,fit:1,neck:'v',pcol:1,placket2:1},
- lychem:{h:398,ext:4,sl:304,sx:5,neck:'deepv',scol:1,btnv2:1,cuff:1,pocket:1},lyoff:{h:384,ext:1,sl:302,sx:3,puff:1,neck:'off',fit:1},lycintre:{h:392,ext:0,sl:300,sx:2,fit:1,neck:'square'},
- lymotif:{h:392,ext:1,sl:298,sx:3,fit:1,neck:'scoop',papillon:1},lycote:{h:390,ext:0,sl:298,sx:2,fit:1,neck:'scoop',rib:1},lyraye:{h:390,ext:1,sl:300,sx:4,puff:1,fit:1,neck:'scoop',lstripes:1},
- lybouton:{h:392,ext:0,sl:298,sx:2,fit:1,neck:'scoop',btnv:1},lychemisier:{h:396,ext:2,sl:302,sx:3,puff:1,neck:'deepv',scol:1,btnv2:1,pocket:1},
+ lytee:{h:392,ext:1,sl:298,sx:3,fit:1,neck:'scoop'},lycarre:{h:384,ext:1,sl:300,sx:2,puff:3,fit:1,neck:'square'},lypolo:{h:394,ext:1,sl:304,sx:5,cuff:1,fit:1,neck:'v',pcol:1,placket2:1},
+ lychem:{h:398,ext:4,sl:304,sx:5,neck:'deepv',scol:1,btnv2:1,cuff:1,pocket:1},lyoff:{h:378,ext:1,sl:298,sx:2,puff:3,neck:'off',fit:1},lycintre:{h:392,ext:0,sl:300,sx:2,fit:1,neck:'square'},
+ lymotif:{h:392,ext:1,sl:298,sx:3,fit:1,neck:'scoop',papillon:1},lycote:{h:390,ext:0,sl:298,sx:2,fit:1,neck:'scoop',rib:1},lyraye:{h:384,ext:1,sl:298,sx:2,puff:3,fit:1,neck:'scoop',lstripes:1},
+ lybouton:{h:392,ext:0,sl:298,sx:2,fit:1,neck:'scoop',btnv:1},lychemisier:{h:396,ext:2,sl:300,sx:2,puff:3,neck:'deepv',scol:1,btnv2:1,pocket:1},
  lymlcarre:{h:392,ext:0,sl:446,sx:1.5,fit:1,neck:'square'},lymlbase:{h:396,ext:0,sl:446,sx:1.5,fit:1,neck:'scoop'},lyv:{h:392,ext:1,sl:298,sx:3,fit:1,neck:'v'},
  colroule:{h:446,ext:2,sl:446,sx:2,turtle:1,rib:1,fit:1},salopette:{h:440,ext:3,sl:300,sx:4,bib:1},gilet:{h:450,ext:5,vest:1},
  epaules:{h:384,ext:1,sl:446,sx:2,neck:'off',band:1,fit:1},blouse:{h:446,ext:6,sl:446,sx:4,neck:'deepv',puff:1,cuff:1},
@@ -997,7 +997,7 @@ function topSVG(G,T,s,p,K){
  o+=J.torso;
  if(!['off','asym','tube','halter','tank'].includes(T.neck))o+=arms();
  if(T.neck==='cami'&&!hasJk)o+=yokeSVG(G,p,sk,270,true)+camiStraps;
- const ex=T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
+ const ex=T.puff===3?(y=>1.5+5.5*Math.sin(Math.PI*.92*Math.max(0,Math.min(1,(y-236)/(T.sl-236))))):T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
  const yTop=T.neck==='off'?240:null;
  [-1,1].forEach(k=>{
   if(T.nosl||(T.neck==='asym'&&k===1))return;
@@ -1009,6 +1009,7 @@ function topSVG(G,T,s,p,K){
    o+=T.raglan?LN(`M${fx(200+k*24)},${fx(shY(G,k,200+k*24)+2)} L${fx(L_[0][0]-k*3)},${fx(L_[0][1]-4)}`,cont,2,.9):[0,4].map(d=>LN(d0,cont,2,.95).replace('<path','<path transform="translate('+(-k*d)+',0)"')).join('')}
   if(T.rib)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}rib)"/>`;
   if(T.puff===2&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.4,.7);
+  if(T.puff===3&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.2,.6);
   if(T.quilt)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}qlt)"/>`;
   if(!yTop&&!(s.jacket&&JK[s.jacket]))o+=capPatch(G,p,k,'tp'+k,c,k<0?SL_L:SL_R,TOR,torHalf(G,h,T.ext),ex(240),262);
   if(T.sl<446)o+=cuff(k,T.band2?shade(c,-.06):dk,T.sl-(T.band2?9:5),T.sl,ex(T.sl)+.5).replace('/>',T.band2?'/>':' opacity=".35"/>')+(T.band2?cuff(k,dk,T.sl-9,T.sl-8,ex(T.sl)+.5).replace('/>',' opacity=".4"/>'):'');
