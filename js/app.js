@@ -997,7 +997,7 @@ function topSVG(G,T,s,p,K){
  o+=J.torso;
  if(!['off','asym','tube','halter','tank'].includes(T.neck))o+=arms();
  if(T.neck==='cami'&&!hasJk)o+=yokeSVG(G,p,sk,270,true)+camiStraps;
- const ex=T.puff===3?(y=>1.5+5.5*Math.sin(Math.PI*.92*Math.max(0,Math.min(1,(y-236)/(T.sl-236))))):T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
+ const ex=T.puff===3?(y=>{const u=Math.max(0,Math.min(1,(y-246)/(T.sl-246)));return .5+5*Math.pow(Math.sin(Math.PI*.9*u),1.6)}):T.puff===2?(y=>4+9*Math.sin(Math.PI*(.22+.78*Math.max(0,Math.min(1,(y-232)/(T.sl-228)))))):T.puff?(y=>3+11*Math.sin(Math.PI*Math.min(1,(y-236)/200))):T.flare?(y=>T.sx+T.flare*Math.max(0,Math.min(1,(y-236)/(T.sl-236)))):(()=>T.sx);
  const yTop=T.neck==='off'?240:null;
  [-1,1].forEach(k=>{
   if(T.nosl||(T.neck==='asym'&&k===1))return;
@@ -1009,7 +1009,6 @@ function topSVG(G,T,s,p,K){
    o+=T.raglan?LN(`M${fx(200+k*24)},${fx(shY(G,k,200+k*24)+2)} L${fx(L_[0][0]-k*3)},${fx(L_[0][1]-4)}`,cont,2,.9):[0,4].map(d=>LN(d0,cont,2,.95).replace('<path','<path transform="translate('+(-k*d)+',0)"')).join('')}
   if(T.rib)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}rib)"/>`;
   if(T.puff===2&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.4,.7);
-  if(T.puff===3&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.2,.6);
   if(T.quilt)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}qlt)"/>`;
   if(!yTop&&!(s.jacket&&JK[s.jacket]))o+=capPatch(G,p,k,'tp'+k,c,k<0?SL_L:SL_R,TOR,torHalf(G,h,T.ext),ex(240),262);
   if(T.sl<446)o+=cuff(k,T.band2?shade(c,-.06):dk,T.sl-(T.band2?9:5),T.sl,ex(T.sl)+.5).replace('/>',T.band2?'/>':' opacity=".35"/>')+(T.band2?cuff(k,dk,T.sl-9,T.sl-8,ex(T.sl)+.5).replace('/>',' opacity=".4"/>'):'');
