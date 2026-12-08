@@ -1009,6 +1009,7 @@ function topSVG(G,T,s,p,K){
    o+=T.raglan?LN(`M${fx(200+k*24)},${fx(shY(G,k,200+k*24)+2)} L${fx(L_[0][0]-k*3)},${fx(L_[0][1]-4)}`,cont,2,.9):[0,4].map(d=>LN(d0,cont,2,.95).replace('<path','<path transform="translate('+(-k*d)+',0)"')).join('')}
   if(T.rib)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}rib)"/>`;
   if(T.puff===2&&!(s.jacket&&JK[s.jacket]))o+=LN(armD(G,k,T.sl,ex,yTop),dk,1.4,.7);
+  if(T.lstripes){const id=`${p}lss${k<0?'L':'R'}`;o+=`<defs><clipPath id="${id}"><path d="${armD(G,k,T.sl,ex,yTop)}"/></clipPath></defs><g clip-path="url(#${id})">`;for(let y=236;y<T.sl+20;y+=17)o+=`<rect x="${k<0?40:200}" y="${y}" width="160" height="5" fill="#1f2127" opacity=".85"/>`;o+='</g>'}
   if(T.quilt)o+=`<path d="${armD(G,k,T.sl,ex,yTop)}" fill="url(#${p}qlt)"/>`;
   if(!yTop&&!(s.jacket&&JK[s.jacket]))o+=capPatch(G,p,k,'tp'+k,c,k<0?SL_L:SL_R,TOR,torHalf(G,h,T.ext),ex(240),262);
   if(T.sl<446)o+=cuff(k,T.band2?shade(c,-.06):dk,T.sl-(T.band2?9:5),T.sl,ex(T.sl)+.5).replace('/>',T.band2?'/>':' opacity=".35"/>')+(T.band2?cuff(k,dk,T.sl-9,T.sl-8,ex(T.sl)+.5).replace('/>',' opacity=".4"/>'):'');
