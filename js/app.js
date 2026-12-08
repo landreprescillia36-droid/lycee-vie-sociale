@@ -630,12 +630,18 @@ function shoesSVG(s,sk,G,skD,skL,p){const art=typeof SHOE_ART!=='undefined'&&!!S
 const DR={moulante:{hem:560,flare:2,neck:'strap',cami:1},maille:{hem:610,flare:4,neck:'crew',rib:1},robecol:{hem:575,flare:40,neck:'crew',sl:300,sx:4,collarw:1,seam:1},
  bretfleur:{hem:585,flare:40,neck:'sweet',cami:1,print:3,seam:1,ties:1},boutonnee:{hem:610,flare:26,neck:'square',cami:1,btns:1,seam:1},volants:{hem:590,flare:46,neck:'square',cami:1,tiers:1},fleurie:{hem:585,flare:40,neck:'sweet',cami:1,print:2,seam:1,ties:1},maxi:{hem:820,flare:-10,hug:1,neck:'strap',cami:1,slit:1},longue:{hem:812,flare:46,neck:'square',strap:6,print:1,seam:1},nuisette:{hem:700,flare:20,neck:'strap',strap:2.5,satin:1},tshirtdress:{hem:600,flare:16,neck:'crew',sl:302,sx:6,ext:6},
  portefeuille:{hem:620,flare:30,neck:'deepv',sl:400,sx:4,wrap:1,ext:2,seam:1},bretelles:{hem:590,flare:44,neck:'square',strap:11,print:1,seam:1},
+ patineuse:{hem:592,flare:50,neck:'square',cami:1,seam:1,skater:1},noeud:{hem:592,flare:50,neck:'sweet',cami:1,seam:1,skater:1,bow:1},evasee:{hem:592,flare:48,neck:'square',strap:5,seam:1,skater:1,bust:1},
+ puff:{hem:590,flare:46,neck:'square',sl:296,sx:9,puff:1,belt:1,skater:1},lien:{hem:600,flare:8,hug:1,neck:'square',cami:1,ruch:1},
+ cielfleurs:{hem:592,flare:48,neck:'sweet',cami:1,print:4,seam:1,skater:1},chemise:{hem:596,flare:40,neck:'deepv',sl:300,sx:6,cuff:1,collar:1,btns:1,belt:1,buckle:1,pockets:1},
+ volants3:{hem:596,flare:52,neck:'square',cami:1,seam:1,skater:1,tiers:2},bleufleurs:{hem:592,flare:50,neck:'sweet',cami:1,print:5,seam:1,skater:1},
+ denim:{hem:596,flare:30,neck:'square',strap:9,btns:1,denim:1,seam:1,panels:1},
  madras:{hem:780,flare:64,neck:'off',sl:300,sx:7,madras:1,seam:1},pull:{hem:560,flare:4,neck:'turtle',sl:446,sx:3,rib:1,ext:3}};
 function gownD(G,D){
  const ext=D.ext||0,h=D.hem,H=G.HH+ext+(D.hug?0:4),hw=G.HH+D.flare;
  const y0=D.neck==='strap'||D.neck==='square'||D.neck==='sweet'?262:D.neck==='off'?244:222;
  const [L,R]=sidePts(G,y0,372,ext),xw=sideX(G,372)+ext;
  const mid=D.hug?`L${pts(L)} C${fx(200-H-2)},420 ${fx(200-H)},470 ${fx(200-H)},520 C${fx(200-H)},600 ${fx(200-hw)},${h-120} ${fx(200-hw)},${h} Q200,${h+8} ${fx(200+hw)},${h} C${fx(200+hw)},${h-120} ${fx(200+H)},600 ${fx(200+H)},520 C${fx(200+H)},470 ${fx(200+H+2)},420 ${fx(200+xw)},372 L${pts(R.slice().reverse())}`
+  :D.skater?`L${pts(L)} C${fx(200-xw-14)},388 ${fx(200-hw+4)},${h-70} ${fx(200-hw)},${h} Q200,${h+12} ${fx(200+hw)},${h} C${fx(200+hw-4)},${h-70} ${fx(200+xw+14)},388 ${fx(200+xw)},372 L${pts(R.slice().reverse())}`
   :`L${pts(L)} C${fx(200-H)},440 ${fx(200-hw+6)},${h-80} ${fx(200-hw)},${h} Q200,${h+12} ${fx(200+hw)},${h} C${fx(200+hw-6)},${h-80} ${fx(200+H)},440 ${fx(200+xw)},372 L${pts(R.slice().reverse())}`;
  const a=L[0][0],b=R[0][0];
  if(D.neck==='square')return `M${fx(a)},${y0} ${mid} L${fx(a)},${y0}Z`;
@@ -672,9 +678,22 @@ function dressSVG(G,s,p,K,J){
  if(D.neck==='sweet')o+=LN(`M186,264 Q193,258 200,274 Q207,258 214,264`,dk,2,.5);
  if(D.collarw)o+=`<path d="M185,215 Q174,234 194,236 L200,226Z" fill="#f4f1ea"/><path d="M215,215 Q226,234 206,236 L200,226Z" fill="#f4f1ea"/>`+LN('M185,215 Q174,234 194,236 L200,226 L206,236 Q226,234 215,215','#c9c4b8',1,.8);
  if(D.btns)for(let y=280;y<h-10;y+=28)o+=`<circle cx="200" cy="${y}" r="3" fill="${shade(c,-.35)}"/>`;
- if(D.tiers)[h-120,h-62].forEach(y=>{const x=hw*(.55+.45*(y-372)/(h-372));let w='';for(let i=0;i<=8;i++){const xx=200-x+i*x/4;w+=(i?' Q'+fx(xx-x/8)+','+(y+5)+' ':'M')+fx(xx)+','+y}o+=LN(w,dk,2,.45)});
+ if(D.tiers)(D.tiers===2?[h-140,h-72]:[h-120,h-62]).forEach(y=>{const x=hw*(.55+.45*(y-372)/(h-372));let w='';for(let i=0;i<=8;i++){const xx=200-x+i*x/4;w+=(i?' Q'+fx(xx-x/8)+','+(y+5)+' ':'M')+fx(xx)+','+y}o+=LN(w,dk,2,.45)});
+ if(D.tiers===2)[h-140,h-72].forEach(y=>{const x=hw*(.55+.45*(y-372)/(h-372))+4;o+=`<path d="M${fx(200-x)},${y} Q200,${y+8} ${fx(200+x)},${y} L${fx(200+x+2)},${y+6} Q200,${y+14} ${fx(200-x-2)},${y+6}Z" fill="${shade(c,.12)}" opacity=".55"/>`})
  if(D.ties)o+=LN('M200,274 L196,284 M200,274 L204,284',shade(c,-.35),1.4,.8);
  if(D.slit){const x0=200+G.HH*.35;o+=`<path d="M${fx(x0-6)},${h} L${fx(x0)},${h-170} L${fx(x0+14)},${h}Z" fill="${shade(sk,-.06)}"/>`+LN(`M${fx(x0)},${h-170} L${fx(x0-6)},${h} M${fx(x0)},${h-170} L${fx(x0+14)},${h}`,dk,1.4,.5)}
+ if(D.print===4||D.print===5){const fc=D.print===4?'#ffffff':'#4a6fc0',sz=D.print===4?9:10;let g='';for(let i=0;i<3;i++)g+=`<ellipse cx="${10+Math.cos(i*2.1)*4}" cy="${10+Math.sin(i*2.1)*4}" rx="${sz*.45}" ry="${sz*.3}" transform="rotate(${i*60} ${10+Math.cos(i*2.1)*4} ${10+Math.sin(i*2.1)*4})"/>`;
+  o+=`<defs><pattern id="${p}flo4" width="34" height="34" patternUnits="userSpaceOnUse"><g fill="${fc}" opacity=".9">${g}<circle cx="10" cy="10" r="2.2" fill="${D.print===4?'#f2d28a':'#2d4f9e'}"/><g transform="translate(17 18) scale(.8)">${g}</g>${D.print===5?'<path d="M15,3 q3,2 0,5 q-3,-2 0,-5" />':''}</g></pattern></defs><path d="${gd}" fill="url(#${p}flo4)"/>`}
+ if(D.denim)o+=`<path d="${gd}" fill="url(#${p}tw2)"/>`;
+ if(D.panels)o+=LN(`M180,392 Q176,${(392+h)/2} ${fx(200-hw*.45)},${h-2} M220,392 Q224,${(392+h)/2} ${fx(200+hw*.45)},${h-2}`,'#e9d9a8',1.2,.7);
+ if(D.bow)o+=`<path d="M200,270 Q190,262 188,270 Q190,278 200,272 Q210,278 212,270 Q210,262 200,270Z" fill="${shade(c,-.15)}"/>`+LN('M199,273 L195,292 M201,273 L205,292',shade(c,-.25),1.6,.9);
+ if(D.belt){const x=sideX(G,372)+(D.ext||0)+1;o+=`<path d="M${fx(200-x)},364 Q200,368 ${fx(200+x)},364 L${fx(200+x)},378 Q200,382 ${fx(200-x)},378Z" fill="${shade(c,-.1)}"/>`+LN(`M${fx(200-x)},364 Q200,368 ${fx(200+x)},364 M${fx(200-x)},378 Q200,382 ${fx(200+x)},378`,dk,1.2,.6);
+  if(D.buckle)o+=`<rect x="194" y="364" width="12" height="15" rx="1.5" fill="none" stroke="${shade(c,-.45)}" stroke-width="2"/>`}
+ if(D.ruch){o+=LN(`M${fx(200+sideX(G,400)-6)},392 Q${fx(200+sideX(G,400)-14)},450 ${fx(200+G.HH-4)},${h-8}`,dk,1.6,.55);for(let y=410;y<h-30;y+=22)o+=LN(`M${fx(200+sideX(G,y)-4)},${y} q-14,6 -22,16`,dk,1.3,.4);
+  o+=LN(`M${fx(200+G.HH-6)},${h-60} L${fx(200+G.HH+2)},${h+18} M${fx(200+G.HH-8)},${h-58} L${fx(200+G.HH-12)},${h+10}`,shade(c,-.12),3,1)}
+ if(D.collar)o+=`<path d="M185,215 Q172,232 190,240 L200,252Z" fill="${shade(c,.06)}"/><path d="M215,215 Q228,232 210,240 L200,252Z" fill="${shade(c,.06)}"/>`+LN('M185,215 Q172,232 190,240 L200,252 L210,240 Q228,232 215,215',dk,1.2,.6);
+ if(D.pockets)[-1,1].forEach(k=>{const x=200+k*26;o+=LN(`M${x-11},286 L${x+11},286 M${x-11},292 L${x+11},292`,dk,1.3,.55)+`<circle cx="${x}" cy="290" r="2" fill="${shade(c,-.35)}"/>`});
+ if(D.bust)o+=LN('M176,300 Q200,316 224,300',dk,1.4,.35);
  o+=J.torso+(bare?'':[-1,1].map(k=>`<path d="${armD(G,k)}" fill="url(#${p}lm${k<0?'L':'R'})"/>`).join(''));
  if(straps)o+=yokeSVG(G,p,sk,D.cami?270:264,true);
  /* bretelles comme le débardeur blanc : fines, verticales, du bord du buste jusqu'au haut de l'épaule */
@@ -1460,7 +1479,7 @@ const L={joufflu:'Joufflu',ovale:'Ovale',rond:'Rond',carre:'Carré',coeur:'En c�
  uni:'Uni',degrade:'Dégradé',pois:'Pois',rayures:'Rayures',rayons:'Rayons'};
 const HAIR_F=['tresse','longs','longsondules','ondulescote','frange','carre','carreondule','carreplongeant','carreretrousse','queue','queuehaute','couettes','chignon','demichignon','macarons','boucles','boucleslongues'];
 const HAIR_M=['court','texture','banane','piques','meche','fondu','plaque','raie','rideau','rase'];
-const REFS={SJ:'ta planche « Shorts en jean »',PL:'ta planche « Tenues de plage »',SP:'ta planche « Bas de sport »',ACC:'ta planche « Boucles d\'oreilles / Colliers »',BF:'ta planche « Bas pour filles »',GL:'ta planche « Coiffures pour garçon »',C3:'ta planche « chignon haut »',L3:'ta planche « cheveux lâchés (longs) »',L2:'ta planche « cheveux lâchés (longs) »',R3:'ta planche « raie sur le côté »',F3:'ta planche « dégradé haut »',W2:'ta planche « cheveux lâchés (ondulés) »',T2:'ta planche « bouclé effilé » (face, profil, dos)',G2:'ta planche « dégradé bouclé » (face, profil, dos)',D:'ton dessin sur l’avatar chauve',I:'ta capture du jeu (coiffure d’Inès)',R:'ta référence « mi-longs raie au milieu »',L:'ta référence « cheveux longs à frange »',B:'ta référence « cheveux bouclés »',G:'ta 1re image (personnage à la tresse)',F:'ta planche de coiffures femmes',M:'ta planche de coiffures hommes',T:'ta capture de tenues',P:'ta capture de pantalons',S:'ta capture de chaussures'};
+const REFS={RB:'ta planche « Robes adaptées pour le lycée »',SJ:'ta planche « Shorts en jean »',PL:'ta planche « Tenues de plage »',SP:'ta planche « Bas de sport »',ACC:'ta planche « Boucles d\'oreilles / Colliers »',BF:'ta planche « Bas pour filles »',GL:'ta planche « Coiffures pour garçon »',C3:'ta planche « chignon haut »',L3:'ta planche « cheveux lâchés (longs) »',L2:'ta planche « cheveux lâchés (longs) »',R3:'ta planche « raie sur le côté »',F3:'ta planche « dégradé haut »',W2:'ta planche « cheveux lâchés (ondulés) »',T2:'ta planche « bouclé effilé » (face, profil, dos)',G2:'ta planche « dégradé bouclé » (face, profil, dos)',D:'ton dessin sur l’avatar chauve',I:'ta capture du jeu (coiffure d’Inès)',R:'ta référence « mi-longs raie au milieu »',L:'ta référence « cheveux longs à frange »',B:'ta référence « cheveux bouclés »',G:'ta 1re image (personnage à la tresse)',F:'ta planche de coiffures femmes',M:'ta planche de coiffures hommes',T:'ta capture de tenues',P:'ta capture de pantalons',S:'ta capture de chaussures'};
 const VECT="Rendu vectoriel stylisé : la texture photographique et l'éclairage réel ne sont pas reproduits.";
 const NOREF="Aucune image de référence fournie : proposition à valider ou à remplacer par ta propre référence.";
 const CAT_H=[['all','Toutes'],['court','Courts'],['mi','Mi-longs'],['long','Longs'],['lisse','Lisses'],['ondule','Ondulés'],['boucle','Bouclés'],['crepu','Crépus'],['tresse','Tresses'],['chignon','Chignons'],['queue','Queues de cheval'],['attache','Attachées']];
@@ -1642,7 +1661,7 @@ const WEAR={
  dress:{l:'Robes',vb:'86 150 228 660',items:[
   {s:'dress',v:'aucune',n:'Sans robe (haut + bas)'},
   {s:'dress',v:'nuisette',c:'#7a5236',n:'Robe nuisette satinée',r:null},{s:'dress',v:'tshirtdress',c:'#a9adb3',n:'Robe t-shirt',r:null},
-  {s:'dress',v:'portefeuille',c:'#d93b5e',n:'Robe portefeuille',r:null},{s:'dress',v:'bretelles',c:'#3d6fd8',n:"Robe d'été fleurie à bretelles",r:null}]},
+  {s:'dress',v:'portefeuille',c:'#d93b5e',n:'Robe portefeuille',r:null},{s:'dress',v:'bretelles',c:'#3d6fd8',n:"Robe d'été fleurie à bretelles",r:null},{s:'dress',v:'patineuse',c:'#1f2127',n:"Robe patineuse noire",r:'RB',g:'f',nw:1},{s:'dress',v:'noeud',c:'#26314f',n:"Robe bleu marine avec nœud",r:'RB',g:'f',nw:1},{s:'dress',v:'evasee',c:'#ece2cc',n:"Robe beige évasée",r:'RB',g:'f',nw:1},{s:'dress',v:'puff',c:'#6e1f26',n:"Robe manches courtes bordeaux",r:'RB',g:'f',nw:1},{s:'dress',v:'lien',c:'#5b5e3f',n:"Robe verte avec lien",r:'RB',g:'f',nw:1},{s:'dress',v:'cielfleurs',c:'#a8c3ec',n:"Robe bleu ciel à fleurs",r:'RB',g:'f',nw:1},{s:'dress',v:'chemise',c:'#5a3a22',n:"Robe chemise marron",r:'RB',g:'f',nw:1},{s:'dress',v:'volants3',c:'#1f2127',n:"Robe à volants noire",r:'RB',g:'f',nw:1},{s:'dress',v:'bleufleurs',c:'#f4f1ea',n:"Robe fleurie bleu et blanc",r:'RB',g:'f',nw:1},{s:'dress',v:'denim',c:'#5b7fb5',n:"Robe en jean boutonnée",r:'RB',g:'f',nw:1}]},
  set:{l:'Ensembles',vb:FVB,items:[
   {n:'Crop noir et baggy gris',r:'T',x:"Pièces de ta capture ; baskets au plus proche, sans bandes ni logo de marque.",set:{top:'crop',topColor:'#1f2127',bottom:'large',bottomColor:'#9aa0a6',shoes:'retro',shoesColor:'#f4f1ea'}},
   {n:'Haut marron et baggy gris',r:'T',x:"Pièces de ta capture ; sabots marron au plus proche.",set:{top:'ajuste',topColor:'#7a5236',bottom:'large',bottomColor:'#9aa0a6',shoes:'sabots',shoesColor:'#7a5236'}},
