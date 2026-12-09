@@ -1944,7 +1944,14 @@ $('idBlock').addEventListener('click',e=>{const b=e.target.closest('[data-sx],[d
 $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;pview=b.dataset.pv;drawPortrait()});
 /* onglet « Parcours » (personnalité, raison, passions, niveau…) après les onglets d'apparence ; pas pour la famille */
 const isPar=()=>tab===TABS.length;
-function drawTabs(){if(editFam&&isPar())tab=0;tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" type="button" data-i="${i}" aria-selected="${i===tab}">${t.label}</button>`).join('')+(editFam?'':`<button class="tab" role="tab" type="button" data-i="${TABS.length}" aria-selected="${isPar()}">Parcours</button>`)}
+/* flèches au bout des onglets de l'atelier : montrent qu'on peut les faire défiler */
+function tabsArrows(){if(typeof document==='undefined'||!tabsEl||!tabsEl.parentNode||!document.createElement)return;
+ let w=tabsEl.parentNode;if(!w.classList||!w.classList.contains('tabs-wrap')){w=document.createElement('div');w.className='tabs-wrap';tabsEl.parentNode.insertBefore(w,tabsEl);w.appendChild(tabsEl);
+  [['l','‹','Onglets précédents',-1],['r','›','Onglets suivants',1]].forEach(([c,s,l,d])=>{const b=document.createElement('button');b.type='button';b.className='tabs-more '+c;b.textContent=s;b.setAttribute('aria-label',l);
+   b.addEventListener('click',()=>tabsEl.scrollBy({left:d*tabsEl.clientWidth*.7,behavior:'smooth'}));w.appendChild(b)});
+  tabsEl.addEventListener('scroll',tabsArrows,{passive:true});if(typeof addEventListener==='function')addEventListener('resize',tabsArrows)}
+ const m=tabsEl.scrollWidth-tabsEl.clientWidth;w.classList.toggle('at-l',tabsEl.scrollLeft<=2);w.classList.toggle('at-r',tabsEl.scrollLeft>=m-2||m<=2)}
+function drawTabs(){if(editFam&&isPar())tab=0;tabsEl.innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" type="button" data-i="${i}" aria-selected="${i===tab}">${t.label}</button>`).join('')+(editFam?'':`<button class="tab" role="tab" type="button" data-i="${TABS.length}" aria-selected="${isPar()}">Parcours</button>`);tabsArrows()}
 function drawSubs(){if(isPar()){subsEl.innerHTML='';return}const hid=s=>(s.noF&&state.sexe==='f')||(s.noM&&state.sexe==='m')||(s.wear&&!wearHas(s.wear));if(TABS[tab].subs[sub]&&hid(TABS[tab].subs[sub]))sub=0;const wearTab=TABS[tab].subs.some(s=>s.wear);subsEl.innerHTML=(wearTab&&!editFam?tenuesHTML(state):'')+(wearTab?`<span class="catlbl">${CATLBL[state.sexe]||CATLBL.nb}</span>`:'')+TABS[tab].subs.map((s,i)=>`<button class="sub" type="button" data-i="${i}" aria-pressed="${i===sub}" ${hid(s)?'hidden':''}>${s.label}</button>`).join('')+`<button class="sdice" type="button" data-dice aria-label="Tirer au sort : ${esc((TABS[tab].subs[sub]||{}).label||'')}" title="Tirer au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button>`+(colRows().length?`<button class="colwheel sm" type="button" data-colwheel aria-label="Couleurs"></button>`:'');if(!$('colPop').hidden)colPopDraw()}
 const BODYL={petite:['Petite','Petit'],moyenne:['Moyenne','Moyen'],grande:['Grande','Grand'],mince:['Mince','Mince'],ronde:['Ronde','Rond'],forte:['Forte','Fort']};
 const bodyLbl=o=>(BODYL[o]||[o,o])[state.sexe==='m'?1:0];
@@ -2285,6 +2292,8 @@ sacha:{start:["Yo, j'ai un nouveau son, tu veux l'écouter ? 🎧","Grosse vibe 
 const CONFESS={ines:"Je peux te dire un truc ? 🥺 Je crois que je craque pour toi… vraiment.",kylian:"frr je vais pas tourner autour du pot… tu me plais. voilà c'est dit 😅",maelle:"Bon. Littéralement je pense à toi tout le temps. Tu me plais 💅❤️",noah:"Je sais pas trop comment le dire… mais je t'aime bien. Plus qu'un ami.",jade:"je préfère être honnête : je crois que je tiens à toi plus que je ne le devrais.",ethan:"Je vais pas tourner autour… je pense souvent à toi. Je suis pas du genre à dire ça à la légère. Tu me plais vraiment.",kellian:"Bon… je suis pas trop du genre à dire ça, mais t'es différent·e des autres. Tu me plais vraiment 😭",kais:"Je suis pas doué pour ça… mais je préfère être avec toi qu'avec n'importe qui d'autre. Voilà. C'est dit.",willan:"Bon, pour une fois je vais pas faire de blague… tu me plais vraiment. Genre vraiment. Je suis sérieux 😭",nael:"J'ai essayé d'analyser ça logiquement… et je n'y arrive pas. Je pense que tu me plais. Beaucoup. Voilà, je l'ai dit 😅",sacha:"Gros… t'es dans toutes mes chansons en ce moment. Tu me plais ❤️",anais:"Bon, je suis nulle pour tourner autour du pot alors je fonce : tu me plais 🙈 voilà, c'est dit !",meisha:"Promets-moi de pas le dire à Kenza tout de suite… mais tu me plais. Vraiment 🙈💕",jessica:"J'ai résolu des centaines d'équations, mais celle-là je n'arrive pas à la résoudre : je crois que tu me plais 🙈📚",noemie:"Bon, je suis pas douée pour ça… mais tu me plais. Voilà. Rigole pas 😤❤️",eva:"Je… je suis désolée, je ne devrais pas ressentir ça alors que je suis avec Soan. Mais tu me plais 🥺💕",kenza:"Tout le monde croit que je joue avec les gens… mais avec toi c'est différent. Tu me plais vraiment 💋"};
 
 /* ---------- emploi du temps ---------- */
+/* « de » ou « d' » devant une matière ou un prénom (d'Anglais, d'Inès) */
+const dE=(x,D='d')=>(/^[aeiouyhéèêàâîïôûœ]/i.test(String(x))?D+'\u2019':D+'e ')+x;
 const SUBJ={maths:'Maths',francais:'Français',histoire:'Histoire-Géo',svt:'SVT',anglais:'Anglais',physique:'Physique-Chimie',philo:'Philosophie',eps:'EPS',espagnol:'Espagnol'};
 const PROFS={maths:['M. Lancelot',3],francais:['Mme Bélise',2],histoire:['M. Ducos',1],svt:['Mme Lubin',2],anglais:['Mrs Thomas',1],physique:['M. Jean-Baptiste',3],philo:['Mme Florent',2],eps:['M. Bourgeois',1],espagnol:['Sra Morales',2]};
 const TT=[['maths','francais','histoire','svt','anglais'],['physique','philo','maths','eps','espagnol'],['francais','anglais','svt','histoire','maths'],['philo','maths','physique','espagnol','francais'],['svt','histoire','anglais','eps','philo']];
@@ -2882,7 +2891,7 @@ let view='day';
 let SAMPLE=null;
 (async()=>{try{SAMPLE=(window.claude&&window.claude.use)?await window.claude.use('sample'):null}catch(e){SAMPLE=null}})();
 function persona(id){
- if(isFam(id)){const f=famById(id);return `Tu es ${f.name}${me().nom?' '+me().nom:''}, ${f.role.toLowerCase()} de ${nameOf('me')} (${P('lycéen·ne')} en Guadeloupe). Caractère : ${f.trait}. Tu écris comme un membre de la famille, avec affection et selon ton caractère. Complicité avec ${nameOf('me')} : ${G.famRel[id]}/100.`}
+ if(isFam(id)){const f=famById(id);return `Tu es ${f.name}${me().nom?' '+me().nom:''}, ${f.role.toLowerCase()} ${dE(nameOf('me'),'d')} (${P('lycéen·ne')} en Guadeloupe). Caractère : ${f.trait}. Tu écris comme un membre de la famille, avec affection et selon ton caractère. Complicité avec ${nameOf('me')} : ${G.famRel[id]}/100.`}
  const f=FICHES[id],n=WHO[id],r=G.rel[id],c=coupleOf(id);
  return `Tu es ${n.name} ${n.nom||''} (${n.handle}), ${f.age} ans, en terminale dans un lycée de Guadeloupe.
 Passé : ${f.passe}
@@ -2908,12 +2917,12 @@ function buildPrompt(id){
 Souvenirs récents liés à ${me} :
 ${mem}
 
-Moment présent : ${fmtDay(G.day,true)}${dayLbl(G.day)?' ('+dayLbl(G.day)+')':''}, ${fmtT(G.min)} (${ph.lbl||PLABEL[ph.type]}${ph.sub?' de '+SUBJ[ph.sub]:''}). C'est l'année de terminale : évaluation commune chaque vendredi après-midi, bac les ${BAC_DAYS.map(x=>fmtDay(schoolDayToCal(x),true)).join(' et ')} (on est au jour de cours ${Math.min(sdDone(G.day),YEAR_DAYS)}/${YEAR_DAYS}).
+Moment présent : ${fmtDay(G.day,true)}${dayLbl(G.day)?' ('+dayLbl(G.day)+')':''}, ${fmtT(G.min)} (${ph.lbl||PLABEL[ph.type]}${ph.sub?' '+dE(SUBJ[ph.sub]):''}). C'est l'année de terminale : évaluation commune chaque vendredi après-midi, bac les ${BAC_DAYS.map(x=>fmtDay(schoolDayToCal(x),true)).join(' et ')} (on est au jour de cours ${Math.min(sdDone(G.day),YEAR_DAYS)}/${YEAR_DAYS}).
 
 ${isFam(id)?'':gtxt(kbNote(id),FICHES[id].g)+'\n\n'}Conversation par messages (la plus récente en bas) :
 ${th}
 
-Écris la prochaine réponse de ${nameOf(id)} comme une vraie personne qui envoie un message : 1 à 3 phrases courtes, uniquement en français (jamais en créole), avec sa façon de parler. Réponds à ce que ${me} vient d'écrire et varie les sujets : ne ramène pas sans cesse la conversation sur la nourriture ni sur une seule passion. Reste cohérent avec la personnalité et les sentiments : tu peux être vexé·e, distant·e, enthousiaste ou taquin·e selon ce que ${me} a écrit. Les histoires de cœur restent douces et adaptées à des lycéens, sans contenu sexuel. Ne dis jamais que tu es une IA ou un personnage.
+Écris la prochaine réponse ${dE(nameOf(id),'d')} comme une vraie personne qui envoie un message : 1 à 3 phrases courtes, uniquement en français (jamais en créole), avec sa façon de parler. Réponds à ce que ${me} vient d'écrire et varie les sujets : ne ramène pas sans cesse la conversation sur la nourriture ni sur une seule passion. Reste cohérent avec la personnalité et les sentiments : tu peux être vexé·e, distant·e, enthousiaste ou taquin·e selon ce que ${me} a écrit. Les histoires de cœur restent douces et adaptées à des lycéens, sans contenu sexuel. Ne dis jamais que tu es une IA ou un personnage.
 Réponds uniquement avec un objet JSON :
 {"reponse":"ton message","amitie":entier de -6 à 6,"amour":entier de -6 à 6,"proposition":null}
 "amitie" et "amour" mesurent l'effet du dernier message de ${me} sur tes sentiments. Si tu proposes une sortie, remplace null par {"lieu":"plage|centre|glacier","quand":"ce soir|demain"}.`;
@@ -3125,7 +3134,7 @@ function friendAdvice(id){const pm=passOf('me'),ids=NPCS.map(n=>n.id).filter(x=>
  const a=L[0],b=L[1],worst=NPCS.map(n=>n.id).filter(x=>x!==id&&x!==a&&x!==b).sort((p,q)=>link(id,p).ami-link(id,q).ami)[0];
  let r=`${pickR(["Va voir","Parle à","Essaie avec"])} ${CNAME(a)} ! ${why(a)}.`;
  if(b&&Math.random()<.7){const w=sharedPass(b,'me').length?why(b):(()=>{const q=(FICHES[b].qualites||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);return `${pr(b)} est ${q[0]||'cool'}${q[1]?' et '+q[1]:''}`})();const [p1,p2]=pickR([['Et',' aussi'],['Sinon,',''],['Tu peux aussi aller voir','']]);r+=` ${p1} ${CNAME(b)}${p2} : ${w.replace(/^./,c=>c.toLowerCase())}.`}
- if(worst&&link(id,worst).ami<30&&Math.random()<.5){const d=(FICHES[worst].defauts||'').split(',')[0].trim().toLowerCase();r+=` Par contre, méfie-toi de ${CNAME(worst)}${d?`, ${pr(worst).toLowerCase()} peut être ${d}`:''} 😬`}
+ if(worst&&link(id,worst).ami<30&&Math.random()<.5){const d=(FICHES[worst].defauts||'').split(',')[0].trim().toLowerCase();r+=` Par contre, méfie-toi ${dE(CNAME(worst),'d')}${d?`, ${pr(worst).toLowerCase()} peut être ${d}`:''} 😬`}
  return r}
 /* phrases « entre potes » qu'un·e partenaire ne dit pas à son copain / sa copine */
 const PALS_RE=/(t'es (\{p:)?un·e vrai·e|t'es un vrai|t'es une vraie|mon gars|frérot|\bfrr\b|t'es marrant·e|t'es drôle toi)/i,COUPLE_OK=["Trop content·e que tu sois là 🥰","T'es {p:adorable} 😍","J'ai trop hâte 🥰","Ça me fait plaisir ❤️"];
@@ -3871,7 +3880,7 @@ function newsPush(t,ic){const s=socInit();if(s.news.some(n=>n.t===t))return;s.ne
 /* un·e camarade demande ton avis sur quelqu'un qu'il ou elle connaît peu */
 function askFriendAdvice(){const ids=NPCS.map(n=>n.id).filter(a=>G.rel[a].ami>=35&&!hasMark(a,'trahison')&&!socInit().adv.some(x=>x.a===a&&!x.done));if(!ids.length)return false;
  const a=pickR(ids),B=NPCS.map(n=>n.id).filter(b=>b!==a&&link(a,b).ami>=15&&link(a,b).ami<=50&&coupleOf(a)!==b);if(!B.length)return false;const b=pickR(B),p=prn(b),pa=sharedPass(a,b);
- const t=pickR([`Coucou ! J'aimerais bien me rapprocher de ${CNAME(b)}, mais je sais pas trop quoi penser ${p.de}. Tu crois que je devrais essayer de devenir ami·e avec ${p.lui} ?`,
+ const t=pickR([`Coucou ! J'aimerais bien me rapprocher ${dE(CNAME(b),'d')}, mais je sais pas trop quoi penser ${p.de}. Tu crois que je devrais essayer de devenir ami·e avec ${p.lui} ?`,
   `Dis… tu connais un peu ${CNAME(b)} ? ${pa.length?`On a l'air d'aimer ${PASS[pa[0]].n.toLowerCase()} tous les deux, `:''}j'hésite à aller vers ${p.lui}. T'en penses quoi ?`]);
  pushMsg(a,'them',t,{mq:{k:'advF',o:[`Oui, ${p.il} a l'air sympa !`,`Tu devrais apprendre à ${p.le} connaître avant.`,`Personnellement, je ne ${p.le} sens pas trop.`,'Fais comme tu le sens !'],d:{a,b,k:'ami'}}});return true}
 /* conseil amoureux : un·e ami·e (ou plus) a des sentiments pour un·e autre camarade */
@@ -4085,7 +4094,7 @@ const BDAY=id=>4+hash(id+'anniv')%285;
 function bdayDay(){NPCS.forEach(n=>{if(BDAY(n.id)!==G.day)return;
  G.storyQ=G.storyQ||[];G.storyQ.push({at:Math.max(G.min,8*60+5),by:n.id,bday:1});
  NPCS.filter(x=>x.id!==n.id&&link(x.id,n.id).ami>=60).forEach(x=>G.storyQ.push({at:Math.max(G.min,9*60)+Math.floor(Math.random()*600),by:x.id,bdayOf:n.id}));G.storyQ.sort((a,b)=>a.at-b.at);
- if(G.rel[n.id].ami>=10||G.met[n.id])note(`🎂 C'est l'anniversaire de ${n.name} aujourd'hui`)})}
+ if(G.rel[n.id].ami>=10||G.met[n.id])note(`🎂 C'est l'anniversaire ${dE(n.name,'d')} aujourd'hui`)})}
 function bdayWish(id,text){if(!isNpc(id)||BDAY(id)!==G.day||!/anniv/i.test(text))return;const s=socInit();if(s.last['bd'+id]===G.day)return;s.last['bd'+id]=G.day;const ch=relChange(id,5,0);if(ch)setTimeout(()=>toast('🎂 '+ch),1200)}
 
 /* ---------- stories éphémères : 24 h de jeu, selon le lieu et le moment ---------- */
@@ -4430,7 +4439,7 @@ function addKnow(k,g){if(!chapRev()||g<=0){G.know[k]=clamp(G.know[k]+g,0,100);re
 const knowTxt=(k,r)=>r.i==null?`(${r.v} %)`:`· chapitre le plus faible : ${chapName(k,r.i)} (${r.v} %)`;
 /* fiche « Programme » : chapitres de chaque matière, faits et à venir */
 function progSheet(sub){const C=chapInit(),R=(C.res[sub]||{});
- openSheet(sheetHead(`Programme de ${SUBJ[sub]}`,`Chapitre en cours : ${C.i+1}/${NCHAP}${chapRev()?' · semaine de révision':''}`)+`<div class="card list">${(PROGRAMME[sub]||[]).map((c,i)=>`<div class="row" style="justify-content:space-between;gap:8px;${i===C.i?'font-weight:800':i>C.i?'opacity:.55':''}"><span>${i===C.i?'📘':i<C.i?'✅':'·'} ${i+1}. ${esc(c.t)}<br><small class="muted">${esc(c.d)}</small></span>${i<C.i&&R[i]!=null?`<b>${R[i]} %</b>`:i===C.i?`<b>${G.know[sub]} %</b>`:''}</div>`).join('')}</div><div class="choices"><button class="choice" type="button" data-progback>← Retour</button></div>`)}
+ openSheet(sheetHead(`Programme ${dE(SUBJ[sub],'d')}`,`Chapitre en cours : ${C.i+1}/${NCHAP}${chapRev()?' · semaine de révision':''}`)+`<div class="card list">${(PROGRAMME[sub]||[]).map((c,i)=>`<div class="row" style="justify-content:space-between;gap:8px;${i===C.i?'font-weight:800':i>C.i?'opacity:.55':''}"><span>${i===C.i?'📘':i<C.i?'✅':'·'} ${i+1}. ${esc(c.t)}<br><small class="muted">${esc(c.d)}</small></span>${i<C.i&&R[i]!=null?`<b>${R[i]} %</b>`:i===C.i?`<b>${G.know[sub]} %</b>`:''}</div>`).join('')}</div><div class="choices"><button class="choice" type="button" data-progback>← Retour</button></div>`)}
 function progListSheet(){const C=chapInit();openSheet(sheetHead('Programme de l\'année',`Chapitre ${C.i+1}/${NCHAP} · ${NCHAP} chapitres par matière`)+`<div class="choices">${Object.keys(SUBJ).map(k=>`<button class="choice" type="button" data-prog="${k}">${SUBJ[k]}<small>${esc(chapName(k,C.i))}</small></button>`).join('')}</div>`)}
 
 /* ---------- respect, meilleur·e ami·e, couple ---------- */
@@ -4719,7 +4728,7 @@ function breakAfter(){(G.breaks||[]).filter(r=>G.day-r.day<=30&&G.day>r.day&&cou
  if(bv)pool.push(['parti',()=>{link(bv,c).ami=clamp(link(bv,c).ami-6,0,100);newsPush(`${CNAME(bv)} a pris le parti de ${V} contre ${C}`,'🛡️')}]);
  pool.push(['rumeur',()=>{const A=WHO[v].handle,B=WHO[c].handle;G.posts.unshift(mkPost({by:'potins',text:pickR([`[Anonyme] : ${A} et ${B}… on raconte que la rupture ne s'est pas faite à l'amiable du tout 😬`,`[Anonyme] : quelqu'un aurait vu ${A} ou ${B} pleurer aux toilettes après les cours…`,`[Anonyme] : ${A} et ${B} se sont croisé·e·s au CDI. Ambiance glaciale 🥶`]),c:14,r:200,l:4000}))}]);
  const grp=Object.values(GROUPS).find(g=>g.m.includes(v)),gy=grp&&grp.m.find(y=>y!==c&&y!==v&&crCan(c,y)&&!coupleOf(y));
- if(gy&&!coupleOf(c))pool.push(['groupe',()=>{crSet(c,gy,crAm(c,gy)+15);newsPush(`${C} se rapproche de ${CNAME(gy)}… du groupe de ${V} 👀`,'👀')}]);
+ if(gy&&!coupleOf(c))pool.push(['groupe',()=>{crSet(c,gy,crAm(c,gy)+15);newsPush(`${C} se rapproche ${dE(CNAME(gy),'d')}… du groupe de ${V} 👀`,'👀')}]);
  if(!['infidele','toxique','respect'].includes(r.k))pool.push(['amis',()=>{link(v,c).ami=clamp(link(v,c).ami+10,0,100);link(c,v).ami=clamp(link(c,v).ami+10,0,100);newsPush(`${V} et ${C} sont resté·e·s ami·e·s malgré la rupture`,'🤝')}]);
  if(r.x&&['emotion','triangle','reseaux','infidele'].includes(r.k))pool.push(['decouv',()=>{newsPush(`${V} a découvert la vérité sur ${C} et ${CNAME(r.x)}…`,'😶');link(v,r.x).ami=clamp(link(v,r.x).ami-8,0,100)}]);
  const P=pool.filter(([k])=>!r.done.includes(k));if(!P.length)return;const [k,f]=pickR(P);r.done.push(k);f()})}
@@ -4740,7 +4749,7 @@ function phAsk(id){phInit();const r=G.rel[id],F=FICHES[id],cr=crInit().of[id]===
  else{G.phAsk[id]=G.day;relChange(id,-1,0);personLine(id,pickR(r.ami<0?["Non, désolé·e.","Euh… non."]:["Euh… on se connaît pas encore assez 😅","Plus tard peut-être 😅","Je le donne pas trop, désolé·e"]))}
  saveG();return G.phLine.t}
 function phGive(id){phInit();G.knows[id]=1;const r=G.rel[id];personLine(id,pickR(r.ami>=20?["Ok, je t'écris ce soir 😊","Super, je t'enregistre !"]:["Ah… ok, merci 😅","D'accord, je le note"]));note(`📱 Tu as donné ton numéro à ${WHO[id].name}`);saveG();return G.phLine.t}
-function phViaFriend(id){const f=phMutual(id);if(!f)return;phAdd(id,`${WHO[f].name} t'a passé le numéro de ${WHO[id].name}`);saveG();openFiche(id)}
+function phViaFriend(id){const f=phMutual(id);if(!f)return;phAdd(id,`${WHO[f].name} t'a passé le numéro ${dE(WHO[id].name,'d')}`);saveG();openFiche(id)}
 function phBlock(id){phInit();if(G.blocked[id]){delete G.blocked[id];toast(`${WHO[id].name} est débloqué·e`)}else{G.blocked[id]=1;toast(`🚫 ${WHO[id].name} est bloqué·e : plus aucun message`)}saveG();openFiche(id)}
 function phDelete(id){phInit();delete G.phone[id];toast(`Contact supprimé (${WHO[id].name} a toujours ton numéro)`);saveG();openFiche(id)}
 /* ce que la personne dit en vrai : petite bulle sur la fiche */
@@ -4882,8 +4891,8 @@ function onPhaseChange(prev,ph){
  if(prev&&prev.type==='eval')runEval();
  if(prev&&prev.type==='bac')runBacPart(prev);
  if(ph.type==='eval'&&!G.asleep)toast('📝 Évaluation commune : toutes les matières, jusqu\'à 17h');
- if(ph.type==='bac'&&!G.asleep)toast(`🎓 Bac : épreuves de ${ph.subs.map(k=>SUBJ[k]).join(', ')}`);
- if(ph.type==='cours'){G.acts=3;G.cb=0;G.st.schoolToday=true;if(!G.asleep)toast(`🔔 Cours de ${SUBJ[ph.sub]} avec ${ph.prof[0]}`)}
+ if(ph.type==='bac'&&!G.asleep)toast(`🎓 Bac : épreuves ${dE(ph.subs.map(k=>SUBJ[k]).join(', '),'d')}`);
+ if(ph.type==='cours'){G.acts=3;G.cb=0;G.st.schoolToday=true;if(!G.asleep)toast(`🔔 Cours ${dE(SUBJ[ph.sub],'d')} avec ${ph.prof[0]}`)}
  if(['recre','dej','matin','weekend','soir'].includes(ph.type)){presence(ph);autoStep(ph);G.place=vsHome()&&ph.type!=='weekend'?'maison':placesFor(ph.type)[0];G.placeKey=ph.key;needPause(ph);setTimeout(()=>{if(G&&G.phaseKey===ph.key)raisAskTick(ph)},4000);if(!G.asleep&&ph.type!=='matin')toast(`🔔 ${ph.lbl||PLABEL[ph.type]} : choisis où aller`)}
  if(ph.type==='nuit'&&ph.start===1320&&!G.asleep)toast('🌙 22h : il est l\'heure de dormir');
  if(view==='day')drawView();
@@ -4937,7 +4946,7 @@ function makeBulletin(t){
  parentReact(b.ok?'bonne':'mauvaise');popSheet(bulletinSheet(b));
 }
 const bacGrade=k=>clamp(Math.round((examGrade(k,2.8,1)+((G.bac.bonus||{})[k]||0))*2)/2,0,20);
-function runBacPart(ph){ph.subs.forEach(k=>{if(G.bac.scores[k]==null)G.bac.scores[k]=bacGrade(k)});note(`Bac : épreuves de ${ph.subs.map(k=>SUBJ[k]).join(', ')} terminées`);saveG()}
+function runBacPart(ph){ph.subs.forEach(k=>{if(G.bac.scores[k]==null)G.bac.scores[k]=bacGrade(k)});note(`Bac : épreuves ${dE(ph.subs.map(k=>SUBJ[k]).join(', '),'d')} terminées`);saveG()}
 function bacSheet(r){return sheetHead('Résultats du bac',P(r.ok?`Admis·e${r.ment?' · mention '+r.ment:''} 🎉`:'Non admis·e 😔'))
  +`<div class="card"><div class="prof"><span>Épreuves finales (60 %)</span><b>${fmtG(r.ep)}/20</b></div><div class="prof"><span>Contrôle continu : moyenne des 3 trimestres (40 %)</span><b>${fmtG(r.cc)}/20</b></div><div class="prof"><span>Note finale</span><b>${fmtG(r.fin)}/20</b></div>${r.ratt?`<p class="muted">${P('Tu es passé·e')} par l'oral de rattrapage : ${r.ok?'réussi, tu obtiens ton bac !':'raté de peu.'}</p>`:''}</div>
  <div class="card list">${gradeRows(G.bac.scores)}</div>`}
@@ -5089,14 +5098,14 @@ const FETES=[
   {l:'Photo de groupe sur le volcan',sm:'Abonnés',e:0,fx:f=>'Souvenir de la Soufrière 🌋 · '+fPhoto(f,best(2),'Sortie à la Soufrière avec la classe 🌋🌧️',5)}]},
  {id:'debat',date:'2027-05-12',n:'Projet philo : le grand débat',ic:'🗣️',scene:'couloir',post:"[Officiel] 🗣️ Grand débat de philo aujourd'hui : « Peut-on être libre sans les autres ? » Qui va convaincre la classe ?",info:"La classe se divise en deux camps pour débattre devant Mme Florent. Les meilleures interventions sont notées.",acts:[
   {l:'Défendre ton point de vue',sm:'Note de philo',e:5,fx:()=>{const v=clamp(Math.round((G.know.philo/100*15+4+Math.random()*2)*2)/2,0,20);G.grades.push({sub:'philo',v,day:G.day,sd:schoolDay(G.day)});G.know.philo=clamp(G.know.philo+4,0,100);return `Ton intervention convainc une partie de la classe : ${fmtG(v)}/20`}},
-  {l:"Soutenir quelqu'un de ton camp",sm:'Amitié',pick:'any',e:2,fx:to=>joinFx([`Tu appuies l'argument de ${WHO[to].name}, la classe applaudit`,relChange(to,6)])},
-  {l:"Contredire quelqu'un devant tout le monde",sm:'Rivalité',pick:'any',e:2,fx:to=>{const r=G.rel[to].ami<20;if(r)mark(to,'rivalite');return joinFx([`Tu démontes l'argument de ${WHO[to].name}… qui n'apprécie pas du tout`,relChange(to,-7)])}}]},
+  {l:"Soutenir quelqu'un de ton camp",sm:'Amitié',pick:'any',e:2,fx:to=>joinFx([`Tu appuies l'argument ${dE(WHO[to].name,'d')}, la classe applaudit`,relChange(to,6)])},
+  {l:"Contredire quelqu'un devant tout le monde",sm:'Rivalité',pick:'any',e:2,fx:to=>{const r=G.rel[to].ami<20;if(r)mark(to,'rivalite');return joinFx([`Tu démontes l'argument ${dE(WHO[to].name,'d')}… qui n'apprécie pas du tout`,relChange(to,-7)])}}]},
  {id:'invitbal',date:'2027-06-14',n:'Invitations pour le bal',ic:'💌',scene:'couloir',post:"[Anonyme] 💌 Les invitations pour le bal ont commencé… qui va demander qui ? 👀 On veut des noms !",info:"Deux semaines avant le bal, tout le lycée cherche sa cavalière ou son cavalier. Les tenues se préparent.",acts:[
   {l:"Inviter quelqu'un au bal",sm:'Amour ou amitié',pick:'any',e:0,fx:to=>{if(likesBack(to,30)){G.balWith=to;return joinFx([`${WHO[to].name} dit oui avec un grand sourire 💃`,relChange(to,3,6),jealous(to)])}if(G.rel[to].ami>=45){G.balWith=to;return joinFx([S(to,`${WHO[to].name} accepte, en ami·e`),relChange(to,4)])}return joinFx([`${WHO[to].name} y va déjà avec quelqu'un d'autre…`,relChange(to,-1)])}},
   {l:'Choisir ta tenue de bal',sm:gemTxt('−5 gemmes · ')+'plus de chances d\'être élu·e',e:0,fx:()=>{if(GEMS_ON&&G.gems<5)return "Pas assez de gemmes pour la tenue de tes rêves";if(GEMS_ON)G.gems-=5;G.balOutfit=1;return "Tu trouves LA tenue parfaite ✨"+gemTxt(' · −5 gemmes')}},
   {l:"Organiser l'after avec tes amis",sm:'Amitié avec tes proches',e:3,fx:()=>joinFx(["After prévu chez toi après le bal 🎉",...best(3).map(i=>relChange(i,3))])}]},
  {id:'bal',date:'2027-06-30',n:'Bal des terminales',ic:'🥂',scene:'soiree',post:"[Officiel] 🥂 Bal des terminales ce soir ! Dernière soirée de l'année, sortez vos plus belles tenues ✨",info:"Dernier jour de l'année : le grand bal des terminales.",acts:[
-  {l:"Arriver au bal avec la personne invitée",sm:'Amour',e:0,fx:()=>{const to=G.balWith;if(!to)return "Tu arrives avec tes amis : finalement c'est encore mieux 😄";return joinFx([`Tu fais ton entrée au bras de ${WHO[to].name} ✨ Tout le monde vous regarde`,relChange(to,3,likesBack(to,30)?5:0)])}},
+  {l:"Arriver au bal avec la personne invitée",sm:'Amour',e:0,fx:()=>{const to=G.balWith;if(!to)return "Tu arrives avec tes amis : finalement c'est encore mieux 😄";return joinFx([`Tu fais ton entrée au bras ${dE(WHO[to].name,'d')} ✨ Tout le monde vous regarde`,relChange(to,3,likesBack(to,30)?5:0)])}},
   {l:"Inviter quelqu'un au bal",sm:'Amitié ou amour',pick:'any',e:0,fx:to=>likesBack(to,30)?joinFx([`${WHO[to].name} accepte d'être ton ou ta cavalière 💃`,relChange(to,2,6),jealous(to)]):G.rel[to].ami>=40?joinFx([S(to,`${WHO[to].name} vient avec toi, en ami·e`),relChange(to,4)]):joinFx([`${WHO[to].name} y va déjà avec quelqu'un`,relChange(to,-1)])},
   {l:"Danser un slow avec quelqu'un",sm:'Amour',pick:'love',e:3,fx:to=>likesBack(to,35)?joinFx([`Un slow avec ${WHO[to].name}… le temps s'arrête 💞`,relChange(to,2,8),jealous(to)]):joinFx([`Un slow un peu gênant avec ${WHO[to].name} 😅`,relChange(to,1)])},
   {l:'Photo de groupe avec tes amis',sm:'Beaucoup d\'abonnés',e:0,fx:f=>'Photo souvenir de la terminale 📸 · '+fPhoto(f,best(3),'🥂 Bal des terminales avec mes amis ✨',8+Math.floor(Math.random()*6))},
@@ -5222,7 +5231,7 @@ function checkPlans(){
   if(!(isNpc(p.by)||(isFam(p.by)&&famById(p.by)))){p.status='missed';return}
   const due=p.day<G.day||(p.day===G.day&&G.min>=p.hour*60);if(!due)return;
   const late=(G.day*1440+G.min)-(p.day*1440+p.hour*60);
-  if(p.status==='pending'){p.status='missed';const ch=bond(p.by,-2);note(`Tu n'as pas répondu à la proposition de ${nameOf(p.by)}${ch?' ('+ch+')':''}`)}
+  if(p.status==='pending'){p.status='missed';const ch=bond(p.by,-2);note(`Tu n'as pas répondu à la proposition ${dE(nameOf(p.by),'d')}${ch?' ('+ch+')':''}`)}
   else if(late>180){p.status='missed';const ch=bond(p.by,p.fam?-6:-5);note(`Tu as manqué la sortie avec ${p.fam?'ta famille':nameOf(p.by)}${ch?' ('+ch+')':''}`);if(p.fam||G.rel[p.by].ami>=60)pushMsg(p.by,'them',p.fam?pickR(["On est partis sans toi… dommage.","On t'a {p:attendu·e} pour la sortie !"]):pickR(["Je t'ai {p:attendu·e}…","Sérieux, t'étais où ?","Merci pour le lapin 🙄"]))}
   else if($('sheet').hidden&&!$('game').hidden&&!G.asleep){p.status='done';startOuting(p)}
  });
@@ -5363,7 +5372,7 @@ function drawStories(){
  const authors=NPCS.map(n=>n.id).filter(id=>G.ig.following[id]&&LS.some(s=>s.by===id));
  authors.sort((a,b)=>(LS.some(s=>s.by===b&&!s.seen)?1:0)-(LS.some(s=>s.by===a&&!s.seen)?1:0));
  $('gStories').innerHTML=`<div class="story me ${mine.length?'':'none'}"><button class="ring" type="button" data-who="me" aria-label="Ma story">${avatarOf('me')}</button><button class="add" type="button" data-add="1" aria-label="Ajouter une story">+</button><span>Ma story</span></div>`+
-  authors.map(id=>`<div class="story ${LS.some(s=>s.by===id&&!s.seen)?'':'seen'}"><button class="ring" type="button" data-who="${id}" aria-label="Story de ${WHO[id].name}">${avatarOf(id)}</button><span>${WHO[id].name}</span></div>`).join('');
+  authors.map(id=>`<div class="story ${LS.some(s=>s.by===id&&!s.seen)?'':'seen'}"><button class="ring" type="button" data-who="${id}" aria-label="Story ${dE(WHO[id].name,'d')}">${avatarOf(id)}</button><span>${WHO[id].name}</span></div>`).join('');
 }
 let sv=null,svTimer=null;
 function openStories(author){const list=liveStories().filter(s=>s.by===author);if(!list.length)return;let i=list.findIndex(s=>!s.seen);sv={author,list,i:i<0?0:i};showStory()}
@@ -5395,7 +5404,7 @@ const I={
 let cm=null;
 function postHTML(p){
  const prev=p.comments.slice(-2);
- return `${p.day!=null?`<div class="pdate">${postWhen(p)}</div>`:''}<article class="post${p.day!=null?' dated':''}" data-id="${p.id}"><button class="av avbtn" type="button" data-a="u" aria-label="Compte Insta de ${esc(nameOf(p.by))}">${avatarOf(p.by)}</button><div class="pbody">
+ return `${p.day!=null?`<div class="pdate">${postWhen(p)}</div>`:''}<article class="post${p.day!=null?' dated':''}" data-id="${p.id}"><button class="av avbtn" type="button" data-a="u" aria-label="Compte Insta ${dE(esc(nameOf(p.by)),'d')}">${avatarOf(p.by)}</button><div class="pbody">
   <div class="phead"><button class="pname" type="button" data-a="u">${esc(nameOf(p.by))}</button>${p.by==='me'?'':VERIF}<span class="h">${handleOf(p.by)}</span></div>
   <p>${fmtText(p.text)}</p>
   ${p.photo?`<div class="photo">${photoSVG(p.photo)}</div>${tagLine(p.photo)}`:''}
@@ -5446,7 +5455,7 @@ function startReply(cid){const p=G.posts.find(x=>x.id===cm.id),R=p&&p.comments.f
 function sendComment(text,tone){
  const p=G.posts.find(x=>x.id===cm.id);if(!p||!text)return;
  const mine=mkC('me',text);p.comments.push(mine);G.st.comments++;G.ig.act=(G.ig.act||0)+1;let msg='Commentaire publié';
- if(isNpc(p.by)&&!p.mine){const T=TONES[tone],ch=relChange(p.by,T.d,T.l);p.mine=true;p.comments.push(mkC(p.by,genderize(pickR(T.reply),p.by),{re:mine.id,to:'me'}));note(`Tu as commenté le post de ${WHO[p.by].name} (${T.label.toLowerCase()}) : ${ch}`);msg=ch||msg;
+ if(isNpc(p.by)&&!p.mine){const T=TONES[tone],ch=relChange(p.by,T.d,T.l);p.mine=true;p.comments.push(mkC(p.by,genderize(pickR(T.reply),p.by),{re:mine.id,to:'me'}));note(`Tu as commenté le post ${dE(WHO[p.by].name,'d')} (${T.label.toLowerCase()}) : ${ch}`);msg=ch||msg;
   /* le ou la critique habituel·le de l'auteur vient parfois te répondre : tu peux lui répondre à ton tour */
   const D=DEBATE[p.by];if(D&&TONES[tone].d>0&&Math.random()<.45)p.comments.push(mkC(D.critic,genderize(pickR(CRIT_ME),D.critic),{re:mine.id,to:'me',vs:'me'}))}
  cm.sugg=cm.sugg.map(s=>({t:s.t,text:pickR(TONES[s.t].lines).replace('{n}',nameOf(p.by))}));
@@ -5461,7 +5470,7 @@ function sendReply(text,stance){
   if(R.vs&&isNpc(R.vs)&&S.v){const c2=relChange(R.vs,S.v,0);if(c2)parts.push(c2)}
   const V=VOICE[R.by];p.comments.push(mkC(R.by,genderize(pickR(stance==='accord'||stance==='drole'?V.happy:stance==='calmer'?V.neutral:V.hurt),R.by),{re:root,to:'me'}));
   if(stance==='desaccord'&&R.vs&&isNpc(R.vs)&&Math.random()<.6)p.comments.push(mkC(R.vs,pickR(THANKS),{re:root,to:'me'}));
-  note(`Tu as répondu à ${WHO[R.by].name} sous le post de ${nameOf(p.by)} (${S.label.toLowerCase()})${parts.length?' : '+parts.map(x=>x.split(' : ').join(' ')).join(', '):''}`)}
+  note(`Tu as répondu à ${WHO[R.by].name} sous le post ${dE(nameOf(p.by),'d')} (${S.label.toLowerCase()})${parts.length?' : '+parts.map(x=>x.split(' : ').join(' ')).join(', '):''}`)}
  cm.re=null;saveG();openComments(p.id);refreshPost(p);checkObjectives();toast(parts.join(' · ')||'Réponse publiée');
 }
 function refreshPost(p){document.querySelectorAll(`.post[data-id="${p.id}"]`).forEach(el=>el.outerHTML=postHTML(p))}
@@ -5611,7 +5620,7 @@ function igFollow(id){
 }
 function igRequest(id,ok){
  const ig=G.ig;ig.reqs=ig.reqs.filter(x=>x!==id);let c;
- if(ok){ig.followers[id]=1;c=relChange(id,2);note(`Tu as accepté la demande de ${WHO[id].name}`)}else{c=relChange(id,-3);note(`Tu as refusé la demande de ${WHO[id].name}`)}
+ if(ok){ig.followers[id]=1;c=relChange(id,2);note(`Tu as accepté la demande ${dE(WHO[id].name,'d')}`)}else{c=relChange(id,-3);note(`Tu as refusé la demande ${dE(WHO[id].name,'d')}`)}
  checkObjectives();saveG();drawNav();toast((ok?'Demande acceptée':'Demande refusée')+(c?' · '+c:''));
 }
 const igStat=(n,l)=>`<div><b>${fmtN(n)}</b><small>${l}</small></div>`;
@@ -5626,7 +5635,7 @@ const igPeople=(ids,extra)=>`<div class="present">${ids.map(id=>`<button class="
 /* Fil : « Comptes à suivre » tant que tu suis moins de 5 comptes */
 function suggestHTML(){const ig=G.ig;if(Object.keys(ig.following).length>=5)return '';
  const L=['potins',...NPCS.map(n=>n.id).sort((a,b)=>(FANS0[b]||0)-(FANS0[a]||0))].filter(id=>!ig.following[id]).slice(0,8);if(!L.length)return '';
- return `<div class="card sugg"><span class="eyebrow">Comptes à suivre</span><div class="sugg-row">${L.map(id=>`<div class="sugg-it"><button class="av avbtn" type="button" data-ig="${id}" aria-label="Voir le profil de ${esc(nameOf(id))}">${avatarOf(id)}</button><b>${esc(nameOf(id))}</b><button class="gbtn" type="button" data-follow="${id}">${ig.sent&&ig.sent[id]!=null?'Demandé':'Suivre'}</button></div>`).join('')}</div></div>`}
+ return `<div class="card sugg"><span class="eyebrow">Comptes à suivre</span><div class="sugg-row">${L.map(id=>`<div class="sugg-it"><button class="av avbtn" type="button" data-ig="${id}" aria-label="Voir le profil ${dE(esc(nameOf(id)),'d')}">${avatarOf(id)}</button><b>${esc(nameOf(id))}</b><button class="gbtn" type="button" data-follow="${id}">${ig.sent&&ig.sent[id]!=null?'Demandé':'Suivre'}</button></div>`).join('')}</div></div>`}
 function drawInsta(){
  const ig=G.ig,c=igCounts('me'),fol=igFollowers(),ing=Object.keys(ig.following),fr=igFriends();
  const disc=[...NPCS.map(n=>n.id),'potins'].filter(id=>!ig.following[id]);
@@ -5671,7 +5680,7 @@ const NAV=[
  ['mates','Camarades','<circle cx="8.5" cy="8" r="3.6" fill="currentColor"/><circle cx="16.5" cy="9" r="3" fill="currentColor"/><path d="M1.5 20c.6-4 3.4-6.3 7-6.3s6.4 2.3 7 6.3z" fill="currentColor"/><path d="M16.5 13.5c3 0 5.3 2 5.8 5.5h-5.2" fill="currentColor"/>'],
  ['profil','Profil','<circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z" fill="currentColor"/>']];
 function drawNav(){
- const unreadM=Object.values(G.unreadMsg).reduce((a,b)=>a+b,0);
+ const unreadM=Object.entries(G.unreadMsg).filter(([k])=>!isFam(k)).reduce((a,[,b])=>a+b,0);   /* la famille ne compte pas dans le badge */
  const btn=([id,lb,ic])=>`<button type="button" data-v="${id}" aria-label="${lb}" ${view===id||(id==='home'&&view==='insta')?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ic}</svg><small>${lb==='Aujourd\'hui'?'Journée':lb}</small>${id==='messages'&&unreadM?`<span class="badge">${unreadM}</span>`:''}${id==='home'&&G.ig.reqs.length?`<span class="badge">${G.ig.reqs.length}</span>`:''}</button>`;
  /* « Agir » au centre de la barre, toujours visible */
  $('gNav').innerHTML=NAV.slice(0,2).map(btn).join('')+`<button type="button" class="nav-act" id="gAct" data-v="act" aria-label="Agir : lancer un événement ou publier"><span class="plus" aria-hidden="true">+</span><small>Agir</small></button>`+NAV.slice(2).map(btn).join('');
@@ -5714,7 +5723,7 @@ function drawDay(){
  if(['cours','eval','bac'].includes(ph.type)&&vsHome()){const v=vsInit();
   h+=`<p class="story-text">${v.expelled?P('Tu as été exclu·e définitivement du lycée.'):v.excl&&G.day<=v.excl?P('Tu es exclu·e du lycée jusqu\'au '+fmtDay(v.excl,true)+'.'):v.sick[G.day]?P('Tu es resté·e à la maison aujourd\'hui (« malade »).'):P('Tu as décidé de ne pas aller au lycée aujourd\'hui : chaque cours compte comme une absence.')} Tu fais ce que tu veux à la maison, les horaires de cours ne comptent pas.</p>`+placeBody(ph,'maison',{})+'</div>';
  }else if(ph.type==='cours'&&vsAbsent(ph)){const v=vsInit();
-  h+=`<p class="story-text">${v.expelled?P('Tu as été exclu·e définitivement du lycée.'):v.excl&&G.day<=v.excl?P('Tu es exclu·e du lycée jusqu\'au '+fmtDay(v.excl,true)+'.'):v.sick[G.day]?'Tu es resté·e à la maison aujourd\'hui (« malade »).':`Tu sèches le cours de ${SUBJ[ph.sub]}. Tu traînes dans la cour en attendant la sonnerie.`}</p></div>`.replace('resté·e',P('resté·e'));
+  h+=`<p class="story-text">${v.expelled?P('Tu as été exclu·e définitivement du lycée.'):v.excl&&G.day<=v.excl?P('Tu es exclu·e du lycée jusqu\'au '+fmtDay(v.excl,true)+'.'):v.sick[G.day]?'Tu es resté·e à la maison aujourd\'hui (« malade »).':`Tu sèches le cours ${dE(SUBJ[ph.sub],'d')}. Tu traînes dans la cour en attendant la sonnerie.`}</p></div>`.replace('resté·e',P('resté·e'));
  }else if(ph.type==='cours'){
   const [prof,s]=ph.prof,nb=neighborOf(ph);
   h+=`<div class="prof"><div><b>${prof}</b><span class="muted"> · ${gtxt(SEV[s],profSex(prof))}</span></div><span class="sev">${'●'.repeat(s)}<i>${'●'.repeat(3-s)}</i></span></div>
@@ -5743,9 +5752,10 @@ function drawDay(){
  /* emploi du temps juste sous « Maintenant » (replié, on l'ouvre d'un geste) ; le reste plus bas */
  let ttOpen=false;try{ttOpen=localStorage.getItem('ui-tt')==='1'}catch(e){}
  h+=`<details class="card tt-card"${ttOpen?' open':''}><summary><span class="eyebrow">Emploi du temps · ${DAYS[weekday()]}</span></summary>${ttHTML()}</details>`;
- h+=vsCard()+SEAT+clubCard()+tutorCard()+schoolCard()+AVENIR;
+ let moreOpen=false;try{moreOpen=localStorage.getItem('ui-more')==='1'}catch(e){}
+ h+=`<details class="more-card"${moreOpen?' open':''}><summary><span>Vie scolaire, place, clubs, cours particuliers, trimestre, à venir</span></summary>${vsCard()+SEAT+clubCard()+tutorCard()+schoolCard()+AVENIR}</details>`;
  v.innerHTML=h;
- const tc=v.querySelector&&v.querySelector('.tt-card');if(tc&&tc.addEventListener)tc.addEventListener('toggle',()=>{try{localStorage.setItem('ui-tt',tc.open?'1':'0')}catch(e){}});
+ const mc=v.querySelector&&v.querySelector('.more-card');if(mc&&mc.addEventListener)mc.addEventListener('toggle',()=>{try{localStorage.setItem('ui-more',mc.open?'1':'0')}catch(e){}});const tc=v.querySelector&&v.querySelector('.tt-card');if(tc&&tc.addEventListener)tc.addEventListener('toggle',()=>{try{localStorage.setItem('ui-tt',tc.open?'1':'0')}catch(e){}});
 }
 function clubCard(){const L=myClubs();if(!L.length)return `<div class="card"><span class="eyebrow">Clubs</span><div class="prof"><span class="muted">Théâtre, foot, journal du lycée… rejoins un club pour rencontrer du monde.</span><button class="gbtn" type="button" data-clubs>Voir</button></div></div>`;
  const evening=G.min>=1020&&G.min<1320;
@@ -5840,9 +5850,9 @@ function drawMates(){
  $('gView').innerHTML=`<div class="sec-title">Camarades</div>
  <div class="mate-tools"><input type="search" id="mateQ" placeholder="Rechercher un·e camarade" aria-label="Rechercher un·e camarade" value="${esc(mateQ)}" autocomplete="off">
  <div class="chips mate-f" role="group" aria-label="Filtres">${MATE_F.map(([k,l])=>`<button class="chip" type="button" data-matef="${k}" aria-pressed="${mateF===k}">${l}</button>`).join('')}</div><span class="muted" id="mateCount"></span></div>
- <div class="list">${L.map(id=>{const r=G.rel[id],met=metOf(id);return `<button class="card mate" type="button" data-mate="${id}" data-tags="${mateTags(id)}" data-n="${esc(normTxt(fullNameOf(id)+' '+WHO[id].name))}"><div class="relrow"><div class="av">${avatarOf(id)}</div><div class="info"><div class="top"><span>${esc(fullNameOf(id))}</span><small>${statusOf(id)}</small></div><div class="gg${met?'':' off'}"><span>Amitié</span><div class="bar"><i style="width:${met?Math.max(0,r.ami):0}%"></i></div><b>${met?r.ami:'–'}</b></div><span class="muted">${esc(ressentiShort(id))}</span></div></div></button>`}).join('')}</div>
- <div class="sec-title">Groupes</div>${groupsHTML()}
- <div class="sec-title">Professeurs</div><div class="card list">${Object.entries(PROFS).map(([k,[n,s]])=>`<div class="prof"><div><b>${n}</b><span class="muted"> · ${SUBJ[k]}${G.cls&&G.cls.appr[k]?` · ${G.cls.appr[k]>=3?'t\'apprécie 😊':G.cls.appr[k]<=-3?gtxt('agacé·e',profSex(n))+' 😒':'neutre'}`:''}</span></div><span class="sev" title="${SEV[s]}">${'●'.repeat(s)}<i>${'●'.repeat(3-s)}</i></span></div>`).join('')}</div>`;
+ <div class="list mates-grid">${L.map(id=>{const r=G.rel[id],met=metOf(id);return `<button class="card mate" type="button" data-mate="${id}" data-tags="${mateTags(id)}" data-n="${esc(normTxt(fullNameOf(id)+' '+WHO[id].name))}"><div class="relrow"><div class="av">${avatarOf(id)}</div><div class="info"><div class="top"><span>${esc(fullNameOf(id))}</span><small>${statusOf(id)}</small></div><div class="gg${met?'':' off'}"><span>Amitié</span><div class="bar"><i style="width:${met?Math.max(0,r.ami):0}%"></i></div><b>${met?r.ami:'–'}</b></div><span class="muted">${esc(ressentiShort(id))}</span></div></div></button>`}).join('')}</div>
+ <details class="more-card"><summary><span>Groupes</span></summary>${groupsHTML()}</details>
+ <details class="more-card"><summary><span>Professeurs</span></summary><div class="card list">${Object.entries(PROFS).map(([k,[n,s]])=>`<div class="prof"><div><b>${n}</b><span class="muted"> · ${SUBJ[k]}${G.cls&&G.cls.appr[k]?` · ${G.cls.appr[k]>=3?'t\'apprécie 😊':G.cls.appr[k]<=-3?gtxt('agacé·e',profSex(n))+' 😒':'neutre'}`:''}</span></div><span class="sev" title="${SEV[s]}">${'●'.repeat(s)}<i>${'●'.repeat(3-s)}</i></span></div>`).join('')}</div></details>`;
  if(typeof document!=='undefined'&&document.querySelectorAll){const q=document.getElementById('mateQ');if(q&&q.addEventListener)q.addEventListener('input',()=>{mateQ=q.value;mateFilter()});mateFilter()}
 }
 /* début de partie : Maëlle (la plus sociable) t'accueille et te donne son numéro → un premier contact au lycée */
@@ -6099,14 +6109,14 @@ function cPal(ph,minAmi){const nb=neighborOf(ph),L=NPCS.filter(n=>G.rel[n.id].am
 function cGossip(from){const others=NPCS.filter(n=>n.id!==from).map(n=>n.id),couple=(G.couples||[]).find(c=>!c.includes(from)),x=pickR(others);
  const L=[[x,`Tu as vu ce qui s'est passé hier avec ${CNAME(x)} ?`,CG(x,`${CNAME(x)} s'est fait·e recaler par un prof devant tout le monde 😭`)],
   [x,`Psst… tu sais pourquoi ${CNAME(x)} fait la tête ?`,CG(x,`${CNAME(x)} s'est embrouillé·e avec quelqu'un sur Insta hier soir 👀`)],
-  [x,`T'as vu la nouvelle tenue de ${CNAME(x)} ? 😂`,`Franchement ça lui va bien… ou pas, à toi de voir 😂`]];
+  [x,`T'as vu la nouvelle tenue ${dE(CNAME(x),'d')} ? 😂`,`Franchement ça lui va bien… ou pas, à toi de voir 😂`]];
  if(couple)L.push([couple[0],`Il paraît que ${CNAME(couple[0])} et ${CNAME(couple[1])}, c'est compliqué en ce moment…`,`Ils se sont disputés à la récré, tout le monde a entendu 😬`]);
  if(G.rival&&G.rival!==from)L.push([G.rival,`${CNAME(G.rival)} parle encore de toi dans ton dos…`,CG(G.rival,`${CNAME(G.rival)} dit que tu te la racontes depuis le début de l'année 🙄`)]);
  return pickR(L)}
 const CEV=[
  /* 1. le prof pose une question sur la matière */
  {id:'question',w:3,run(x){const q=pickR(CQ[x.sub]||CQ.maths),opts=q.slice(1).map((a,i)=>[a,i===0]).sort(()=>Math.random()-.5);
-  return{t:`Cours de ${SUBJ[x.sub]}`,b:`${x.prof} te regarde et te demande : « ${q[0]} »`,ch:[...opts.map(([a,ok])=>['Répondre : '+a,()=>ok?(cKnow(x.sub,3),cAppr(x.sub,2),cPart(x.sub),cBeh(1),`✅ Bonne réponse ! ${x.prof} hoche la tête, ${x.pron} apprécie ta participation.`):(cAppr(x.sub,0),`❌ Ce n'était pas ça : la bonne réponse était « ${q[1]} ». ${x.prof} corrige sans s'énerver.`)]),
+  return{t:`Cours ${dE(SUBJ[x.sub],'d')}`,b:`${x.prof} te regarde et te demande : « ${q[0]} »`,ch:[...opts.map(([a,ok])=>['Répondre : '+a,()=>ok?(cKnow(x.sub,3),cAppr(x.sub,2),cPart(x.sub),cBeh(1),`✅ Bonne réponse ! ${x.prof} hoche la tête, ${x.pron} apprécie ta participation.`):(cAppr(x.sub,0),`❌ Ce n'était pas ça : la bonne réponse était « ${q[1]} ». ${x.prof} corrige sans s'énerver.`)]),
    ['Ne pas répondre',()=>{cAppr(x.sub,-1);return `${x.prof} soupire : « Il faudrait suivre un peu… »`}],
    ['Faire semblant de ne pas avoir entendu',()=>{if(Math.random()<.3+.15*x.sev){cAppr(x.sub,-2);cBeh(-2);return `${x.prof} n'est pas dupe : « Je vois que tu es ailleurs. » Quelques rires dans la classe.`}return `${x.prof} finit par interroger quelqu'un d'autre. Ouf.`}]]}}},
  /* 2. un camarade demande de l'aide sur la leçon */
@@ -6117,7 +6127,7 @@ const CEV=[
    ["L'ignorer",()=>CG(id,`${CNAME(id)} se sent un peu vexé·e.`)+cRel(id,-3)],
    ['Lui faire une blague',()=>{if(cCaught(x.ph,.22))return cSanction(x.ph,'fou rire')+cRel(id,FICHES[id].hum>.5?2:0);return (FICHES[id].hum>.5?`${CNAME(id)} étouffe un fou rire.`:CG(id,`${CNAME(id)} ne rit pas : « Sérieux, j'ai besoin d'aide là… »`))+cRel(id,FICHES[id].hum>.5?3:-1)}]]}}},
  /* 3. un camarade essaie de discuter (mot qui passe) */
- {id:'discute',w:2,run(x){const id=cPal(x.ph,10),[tg,line,ans]=cGossip(id);return{t:`Un mot de ${CNAME(id)}`,b:`${CNAME(id)} te fait passer un petit mot : « ${line} »`,ch:[
+ {id:'discute',w:2,run(x){const id=cPal(x.ph,10),[tg,line,ans]=cGossip(id);return{t:`Un mot ${dE(CNAME(id),'d')}`,b:`${CNAME(id)} te fait passer un petit mot : « ${line} »`,ch:[
    ['Répondre au mot',()=>cCaught(x.ph,.15)?cSanction(x.ph,'mot en classe')+' Le mot est confisqué.'+cRel(id,1):`Vous vous échangez quelques mots en cachette.`+cRel(id,3)],
    ["Lui demander ce qui s'est passé",()=>cCaught(x.ph,.2)?cSanction(x.ph,'bavardage')+cRel(id,1):`${CNAME(id)} te chuchote : « ${ans} »`+cRel(id,3)],
    ['Lui faire signe de se taire',()=>{cBeh(1);return `Tu poses un doigt sur tes lèvres. ${CNAME(id)} range son mot.`+cRel(id,-1)}],
@@ -6136,13 +6146,13 @@ const CEV=[
    ['Lever la main',()=>{const ok=Math.random()<.3+G.know[x.sub]/130;cPart(x.sub);if(ok){cKnow(x.sub,4);cAppr(x.sub,3);cBeh(1);return `Tu vas au tableau et tu réussis l'exercice. ${x.prof} te félicite !`}cAppr(x.sub,1);return `Tu te trompes un peu au tableau, mais ${x.prof} salue ta participation.`}],
    ['Baisser les yeux',()=>`${x.prof} choisit quelqu'un d'autre.`],
    ['Désigner ton voisin',()=>CG(x.nb,`${CNAME(x.nb)} se lève en te fusillant du regard 😅`)+cRel(x.nb,FICHES[x.nb].hum>.5?1:-3)]]}}},
- {id:'tombe',w:.8,run(x){const id=pickR(NPCS).id;return{t:'Tout par terre',b:CG(id,`La trousse de ${CNAME(id)} tombe : stylos et feuilles partout. Quelques élèves rigolent.`),ch:[
+ {id:'tombe',w:.8,run(x){const id=pickR(NPCS).id;return{t:'Tout par terre',b:CG(id,`La trousse ${dE(CNAME(id),'d')} tombe : stylos et feuilles partout. Quelques élèves rigolent.`),ch:[
    ["L'aider à ramasser",()=>`Tu l'aides à tout ramasser.`+cRel(id,4)],['Rire avec les autres',()=>CG(id,`${CNAME(id)} est vexé·e.`)+cRel(id,-3)],['Ne rien faire',()=>`Tu continues à écrire.`]]}}},
  {id:'phone',w:1,run(x){phInit();/* seulement quelqu'un qui a ton numéro (sinon : ta famille) */const L=NPCS.map(n=>n.id).filter(id=>G.knows[id]&&!G.blocked[id]);
-  if(!L.length){const f=pickR(G.family.filter(m=>famKind(m.id)==='parent'))||G.family[0];if(!f)return null;return{t:'Ton téléphone vibre',b:`Bzz… Ton téléphone vibre dans ton sac. Sur l'écran : un message de ${f.name}.`,ch:[
+  if(!L.length){const f=pickR(G.family.filter(m=>famKind(m.id)==='parent'))||G.family[0];if(!f)return null;return{t:'Ton téléphone vibre',b:`Bzz… Ton téléphone vibre dans ton sac. Sur l'écran : un message ${dE(f.name,'d')}.`,ch:[
    ['Lire le message en cachette',()=>cCaught(x.ph,.25)?cSanction(x.ph,'téléphone')+' Ton téléphone est confisqué jusqu\'à la fin du cours.':`« ${pickR(["Tu rentres à quelle heure ce soir ?","N'oublie pas de manger à midi 😘","Bonne journée mon cœur ❤️","Tu peux acheter du pain en rentrant ?"])} »`],
    ['Le mettre en silencieux',()=>{cBeh(1);return 'Tu coupes le son sans le regarder.'}]]}}
-  const from=pickR(L);return{t:'Ton téléphone vibre',b:`Bzz… Ton téléphone vibre dans ton sac. Sur l'écran : un message de ${CNAME(from)}.`,ch:[
+  const from=pickR(L);return{t:'Ton téléphone vibre',b:`Bzz… Ton téléphone vibre dans ton sac. Sur l'écran : un message ${dE(CNAME(from),'d')}.`,ch:[
    ['Lire le message en cachette',()=>cCaught(x.ph,.25)?cSanction(x.ph,'téléphone')+' Ton téléphone est confisqué jusqu\'à la fin du cours.':`« ${pickR(VOICE[from].start)} »`+cRel(from,1)],
    ['Répondre discrètement',()=>cCaught(x.ph,.38)?cSanction(x.ph,'téléphone')+' Ton téléphone est confisqué jusqu\'à la fin du cours.':`Tu réponds sous la table.`+cRel(from,3)],
    ['Le mettre en silencieux',()=>{cBeh(1);return 'Tu coupes le son sans le regarder.'}]]}}},
@@ -6161,7 +6171,7 @@ const CEV=[
    ['Ignorer',()=>{cBeh(2);return 'Tu ne lui fais pas ce plaisir.'}],['Le dire au prof',()=>{cAppr(x.sub,1);return `${x.prof} reprend ${CNAME(id)}.`+cRel(id,-4)}],['Sourire et laisser couler',()=>`« Bien essayé. » Ça le déstabilise.`+cRel(id,1)]]}}},
  {id:'place',w:.6,run(x){const id=pickR(NPCS.filter(n=>n.id!==x.nb)).id;return{t:'Changer de place ?',b:`${CNAME(id)} te demande tout bas : « On échange de place ? Je vois rien d'ici. »`,ch:[
    ['Accepter',()=>`Vous échangez discrètement.`+cRel(id,3)],['Refuser',()=>`« Désolé·e, je suis bien ici. »`.replace('Désolé·e',P('Désolé·e'))+cRel(id,-1)]]}}},
- {id:'motdoux',w:.6,ok:x=>NPCS.some(n=>G.rel[n.id].amour>=30),run(x){const id=NPCS.slice().sort((a,b)=>G.rel[b.id].amour-G.rel[a.id].amour)[0].id;return{t:'Un mot plié en quatre',b:`Un petit mot circule jusqu'à toi. Dessus, l'écriture de ${CNAME(id)} : « Tu fais quoi après les cours ? 🙈 »`,ch:[
+ {id:'motdoux',w:.6,ok:x=>NPCS.some(n=>G.rel[n.id].amour>=30),run(x){const id=NPCS.slice().sort((a,b)=>G.rel[b.id].amour-G.rel[a.id].amour)[0].id;return{t:'Un mot plié en quatre',b:`Un petit mot circule jusqu'à toi. Dessus, l'écriture ${dE(CNAME(id),'d')} : « Tu fais quoi après les cours ? 🙈 »`,ch:[
    ['Répondre « avec toi, si tu veux 😊 »',()=>cCaught(x.ph,.15)?cSanction(x.ph,'mot en classe')+' Le mot est lu à voix haute… 😳'+cRel(id,1,2):`${CNAME(id)} rougit en lisant ta réponse.`+cRel(id,2,5)],
    ['Répondre gentiment, sans plus',()=>`Tu réponds poliment.`+cRel(id,2)],['Ranger le mot sans répondre',()=>`Tu le glisses dans ta trousse.`+cRel(id,0,-2)]]}}}
 ];
@@ -6276,9 +6286,9 @@ function openClassEvent(ph,force){const c=clsInit(),sub=ph.sub,prof=ph.prof[0];
   <div class="choices">${d.ch.map((ch,j)=>`<button class="choice" type="button" data-cev="${j}">${P(ch[0])}</button>`).join('')}</div>`)}
 function chooseClassEvent(j){const s=cevS;if(!s)return;const ch=s.ch[+j];if(!ch)return;cevS=null;let res=ch[1]();
  if(res===KEEP){saveG();drawHUD();return}if(res&&res.quiet){cevOpen=false;closeSheet();saveG();drawHUD();drawView();return}
- if(res&&res.mini){const x=s.x;cevOpen=false;playMini({sub:x.sub,n:3,title:'Contrôle surprise de '+SUBJ[x.sub]},sc=>{const v=clamp(Math.round((G.know[x.sub]/100*10+sc*10)*2)/2,0,20);
-   G.grades.push({sub:x.sub,v,day:G.day,sd:schoolDay(G.day),surprise:1});cAppr(x.sub,v>=14?2:v<8?-1:0);cKnow(x.sub,2);note(`Contrôle surprise de ${SUBJ[x.sub]} : ${fmtG(v)}/20`);
-   miniResult(`${fmtG(v)}/20`,`Contrôle surprise de ${SUBJ[x.sub]} · ${v>=14?x.prof+' est impressionné·e':v>=10?'Correct':'À retravailler'}`);saveG();drawHUD();drawView()});return}
+ if(res&&res.mini){const x=s.x;cevOpen=false;playMini({sub:x.sub,n:3,title:'Contrôle surprise '+dE(SUBJ[x.sub])},sc=>{const v=clamp(Math.round((G.know[x.sub]/100*10+sc*10)*2)/2,0,20);
+   G.grades.push({sub:x.sub,v,day:G.day,sd:schoolDay(G.day),surprise:1});cAppr(x.sub,v>=14?2:v<8?-1:0);cKnow(x.sub,2);note(`Contrôle surprise ${dE(SUBJ[x.sub],'d')} : ${fmtG(v)}/20`);
+   miniResult(`${fmtG(v)}/20`,`Contrôle surprise ${dE(SUBJ[x.sub],'d')} · ${v>=14?x.prof+' est impressionné·e':v>=10?'Correct':'À retravailler'}`);saveG();drawHUD();drawView()});return}
  res=P(String(res)).replace(/\n/g,'<br>');note(res.replace(/<br>/g,' '));
  openSheet(`<div class="who"><div style="flex:1;min-width:0"><span class="eyebrow">${s.eb||`📚 ${SUBJ[s.x.sub]} · ${s.x.prof}`}</span><h2>${P(ch[0])}</h2></div></div><p class="cev-txt">${res}</p><div class="row"><button class="gbtn" type="button" data-close>Continuer</button></div>`);
  checkObjectives();saveG();drawHUD();if(view==='day')drawView()}
@@ -6340,7 +6350,7 @@ function vsBeforeClass(ph){const v=vsInit();if(v.home&&v.home[G.day]&&!v.sick[G.
  if(v.skipNext&&v.skipNext.day===G.day){v.skipNext=null;skipClass(ph,null,'dans la cour');toast(`🏃 Tu sèches ${SUBJ[ph.sub]} en restant dans la cour`);return}
  const late=v.lateFirst===G.day&&ph.slot===0;
  if(calm()&&!late)return;
- vsPop({eb:`🔔 ${SUBJ[ph.sub]} · ${ph.prof[0]}`,t:late?'Tu es en retard !':`Cours de ${SUBJ[ph.sub]}`,b:late?`Il est 8 h 10, le cours de ${SUBJ[ph.sub]} a déjà commencé.`:`La sonnerie retentit. ${ph.prof[0]} attend devant la salle.`,ch:[
+ vsPop({eb:`🔔 ${SUBJ[ph.sub]} · ${ph.prof[0]}`,t:late?'Tu es en retard !':`Cours ${dE(SUBJ[ph.sub],'d')}`,b:late?`Il est 8 h 10, le cours ${dE(SUBJ[ph.sub],'d')} a déjà commencé.`:`La sonnerie retentit. ${ph.prof[0]} attend devant la salle.`,ch:[
   ...(late?[]:[['Entrer en classe normalement',()=>'Tu t\'installes à ta place.']]),
   ['Arriver en retard',()=>lateClass(ph)],
   ['Sécher le cours tout·e seul·e',()=>skipClass(ph,null)],
@@ -6429,13 +6439,13 @@ const HW_ST={todo:['À faire','mid'],done:['Terminé','ok'],late:['En retard','h
 function nextSubDay(sub){for(let d=G.day+1;d<G.day+21;d++){const sd=schoolDay(d),wd=wdOf(d);if(sd&&wd<5&&TT[wd].includes(sub))return d}return G.day+7}
 function hwAssign(prev){const v=vsInit();if(!HW_SUBJ.includes(prev.sub)||vsAbsent(prev)||v.hw.some(h=>h.sub===prev.sub&&['todo','done','late'].includes(h.st))||Math.random()>.35)return;
  const due=nextSubDay(prev.sub);v.hw.push({id:++v.hwn,sub:prev.sub,desc:pickR(HW_DESC[prev.sub]),given:G.day,due,st:'todo',q:0});v.hw=v.hw.slice(-40);
- toast(`📚 Devoir de ${SUBJ[prev.sub]} pour le ${fmtDay(due,true)}`);note(`Nouveau devoir de ${SUBJ[prev.sub]} pour le ${fmtDay(due,true)}`)}
+ toast(`📚 Devoir ${dE(SUBJ[prev.sub],'d')} pour le ${fmtDay(due,true)}`);note(`Nouveau devoir ${dE(SUBJ[prev.sub],'d')} pour le ${fmtDay(due,true)}`)}
 /* au début du cours de la matière, le jour J : le prof ramasse */
 function hwCollect(ph){const v=vsInit();let m=[];v.hw.filter(h=>h.sub===ph.sub&&G.day>=h.due&&['todo','done','late'].includes(h.st)).forEach(h=>{
   if(h.st==='done'){if(h.copied&&Math.random()<.3*ph.prof[1]){h.st='rendu';h.q=0;cAppr(ph.sub,-4);m.push(`${ph.prof[0]} remarque que ton devoir est copié !`);setTimeout(()=>discReact({k:'devoir copié',g:3,t:'Devoir copié',b:`${ph.prof[0]} a reconnu la copie de ${CNAME(h.copied)}.`,accuse:h.copied}),900);return}
    h.st=G.day>h.due?'rendulate':'rendu';const d=h.st==='rendulate'?-1:h.q>=.75?3:h.q>=.45?1:-1;cAppr(ph.sub,d);m.push(h.st==='rendulate'?`Devoir rendu en retard : ${ph.prof[0]} fait une remarque.`:h.q>=.75?`Devoir rendu : très bon travail !`:h.q>=.45?'Devoir rendu : travail correct.':'Devoir rendu, mais incomplet.')}
-  else if(h.st==='todo'){h.st='late';cAppr(ph.sub,-1);m.push(`Devoir de ${SUBJ[ph.sub]} pas fait : ${ph.prof[0]} te laisse jusqu'au prochain cours, en retard.`)}
-  else if(h.st==='late'&&G.day>h.due){h.st='nonrendu';cAppr(ph.sub,-3);m.push(`Devoir de ${SUBJ[ph.sub]} non rendu : mauvaise appréciation.`)}});
+  else if(h.st==='todo'){h.st='late';cAppr(ph.sub,-1);m.push(`Devoir ${dE(SUBJ[ph.sub],'d')} pas fait : ${ph.prof[0]} te laisse jusqu'au prochain cours, en retard.`)}
+  else if(h.st==='late'&&G.day>h.due){h.st='nonrendu';cAppr(ph.sub,-3);m.push(`Devoir ${dE(SUBJ[ph.sub],'d')} non rendu : mauvaise appréciation.`)}});
  if(m.length){const t=m.join(' ');note(t);toast('📚 '+m[0])}}
 const vsCard=()=>hwCard();
 function hwCard(){const v=vsInit(),open=v.hw.filter(h=>['todo','done','late'].includes(h.st));
@@ -6446,7 +6456,7 @@ function hwSheet(){const v=vsInit(),L=v.hw.slice().reverse();
   ${['todo','late'].includes(h.st)?`<div class="chips" style="margin-top:6px"><button class="chip" type="button" data-hw="do" data-hid="${h.id}">✍️ Faire maintenant</button><button class="chip" type="button" data-hw="help" data-hid="${h.id}">🤝 Demander de l'aide</button><button class="chip" type="button" data-hw="copy" data-hid="${h.id}">📋 Copier</button><button class="chip" type="button" data-hw="skip" data-hid="${h.id}">🙅 Ne pas le faire</button></div>`:''}</div>`).join('')}</div>`:'<p class="muted">Aucun devoir pour le moment. Les profs en donnent après certains cours.</p>'))}
 function hwAct(a,hid){const v=vsInit(),h=v.hw.find(x=>x.id===+hid);if(a==='list'){hwSheet();return}if(!h)return;
  if(a==='do'){if(G.energy<8){toast("Pas assez d'énergie");return}G.energy=clamp(G.energy-8,0,100);
-  playMini({sub:h.sub,n:3,pausable:1,title:`Devoir de ${SUBJ[h.sub]}`},sc=>{h.q=clamp(sc*.7+G.know[h.sub]/100*.3,0,1);h.st='done';cKnow(h.sub,3);G.studied[h.sub]=1;note(`Devoir de ${SUBJ[h.sub]} terminé (${Math.round(h.q*100)} %)`);
+  playMini({sub:h.sub,n:3,pausable:1,title:`Devoir ${dE(SUBJ[h.sub],'d')}`},sc=>{h.q=clamp(sc*.7+G.know[h.sub]/100*.3,0,1);h.st='done';cKnow(h.sub,3);G.studied[h.sub]=1;note(`Devoir ${dE(SUBJ[h.sub],'d')} terminé (${Math.round(h.q*100)} %)`);
    miniResult('Devoir terminé',`${SUBJ[h.sub]} · qualité ${Math.round(h.q*100)} % · à rendre le ${fmtDay(h.due,true)}`);saveG();drawHUD();drawView()});return}
  if(a==='skip'){h.st=G.day>=h.due?'nonrendu':'late';h.skip=1;if(h.st==='nonrendu')cAppr(h.sub,-3);toast('Tu laisses tomber ce devoir…');saveG();hwSheet();return}
  const L=NPCS.slice().sort((x,y)=>G.rel[y.id].ami-G.rel[x.id].ami).slice(0,5).map(n=>n.id);
@@ -6846,15 +6856,15 @@ function miniResult(title,line,extra){openSheet(sheetHead(title,line)+(extra||''
 /* révisions : le mini-jeu remplace le +8 fixe (de +3 à +12 selon le score) */
 function reviseGame(s){const cost=G.place==='cdi'&&phase().type!=='soir'?4:6;if(G.energy<cost){toast("Pas assez d'énergie pour réviser");return}
  const go=lv=>{G.energy=clamp(G.energy-cost,0,100);G.studied[s]=1;saveG();drawHUD();
- playMini({sub:s,lv,n:lv?4:undefined,t:lv?40:undefined,title:'Révisions de '+SUBJ[s]},sc=>{const g=gainK(s,3+Math.round(9*sc));const kr=addKnow(s,g);G.st.games=(G.st.games||0)+1;const pt=lv?mgPoints(s,lv,sc):null;note(`Révisions de ${SUBJ[s]} (mini-jeu : ${Math.round(sc*100)} %)`);
+ playMini({sub:s,lv,n:lv?4:undefined,t:lv?40:undefined,title:'Révisions '+dE(SUBJ[s])},sc=>{const g=gainK(s,3+Math.round(9*sc));const kr=addKnow(s,g);G.st.games=(G.st.games||0)+1;const pt=lv?mgPoints(s,lv,sc):null;note(`Révisions ${dE(SUBJ[s],'d')} (mini-jeu : ${Math.round(sc*100)} %)`);
   miniResult(scoreLbl(sc),`Score ${Math.round(sc*100)} % · ${SUBJ[s]} +${g} % de chances de réussite ${knowTxt(s,kr)}`,mgPtsLine(s,pt));saveG();drawHUD();drawView()})};
- mgHas(s)?mgLevelSheet(s,'Révisions de '+SUBJ[s],go):go()}
+ mgHas(s)?mgLevelSheet(s,'Révisions '+dE(SUBJ[s]),go):go()}
 /* exercice en cours : 3 questions, de −8 à +8 selon la réussite (puis niveau et facilités) */
 function classGame(ph){const go=lv=>{G.acts--;G.energy=clamp(G.energy-ACTS.exo.e,0,100);G.cb+=.5;saveG();
- playMini({sub:ph.sub,lv,n:lv?3:3,t:lv?30:MINI_KIND(ph.sub)==='quiz'?25:undefined,title:`Exercice de ${SUBJ[ph.sub]}`},sc=>{const g=clamp(gainK(ph.sub,Math.round(16*sc-8)),-8,8);addKnow(ph.sub,g);if(sc>=.65)G.cb+=.5;const pt=lv?mgPoints(ph.sub,lv,sc):null;
+ playMini({sub:ph.sub,lv,n:lv?3:3,t:lv?30:MINI_KIND(ph.sub)==='quiz'?25:undefined,title:`Exercice ${dE(SUBJ[ph.sub],'d')}`},sc=>{const g=clamp(gainK(ph.sub,Math.round(16*sc-8)),-8,8);addKnow(ph.sub,g);if(sc>=.65)G.cb+=.5;const pt=lv?mgPoints(ph.sub,lv,sc):null;
   const msg=sc>=.65?gtxt(`${ph.prof[0]} est content·e de ton exercice !`,profSex(ph.prof[0])):sc>=.5?'Exercice moyen, tu progresses un peu.':'Exercice raté… tu perds un peu confiance dans cette matière.';note(msg);
   miniResult(scoreLbl(sc),`Score ${Math.round(sc*100)} % · ${SUBJ[ph.sub]} ${g>=0?'+':''}${g} %`,mgPtsLine(ph.sub,pt)+`<p class="muted">${msg}</p>`);checkObjectives();saveG();drawHUD();drawView()})};
- mgHas(ph.sub)?mgLevelSheet(ph.sub,`Exercice de ${SUBJ[ph.sub]}`,go):go()}
+ mgHas(ph.sub)?mgLevelSheet(ph.sub,`Exercice ${dE(SUBJ[ph.sub],'d')}`,go):go()}
 /* évaluation du vendredi : une question par matière ; bonne réponse +1,5 sur la note, mauvaise −0,5 */
 /* évaluation du vendredi : de 14 h à 17 h (heure du jeu), 2 questions par matière ; la copie est ramassée à 17 h */
 function evalGame(){if(G.evalBonus[G.day]){toast('Tu as déjà rendu ta copie');return}if(G.min>=1020){toast("L'évaluation est terminée");return}
@@ -6863,9 +6873,9 @@ function evalGame(){if(G.evalBonus[G.day]){toast('Tu as déjà rendu ta copie');
 /* bac : une épreuve par matière ; le score déplace la note de −2 à +2 */
 function bacGame(k){if(G.bac.bonus[k]!=null){toast('Épreuve déjà passée');return}
  playMini({sub:k,n:6,t:MINI_KIND(k)==='quiz'?45:undefined,title:'Bac · '+SUBJ[k]},sc=>{G.bac.bonus[k]=r2((sc-.5)*4);
-  miniResult(scoreLbl(sc),`Épreuve de ${SUBJ[k]} terminée · score ${Math.round(sc*100)} %`,`<p class="muted">Ton résultat compte dans la note de l'épreuve (de −2 à +2 points).</p>`);saveG();drawView()})}
+  miniResult(scoreLbl(sc),`Épreuve ${dE(SUBJ[k],'d')} terminée · score ${Math.round(sc*100)} %`,`<p class="muted">Ton résultat compte dans la note de l'épreuve (de −2 à +2 points).</p>`);saveG();drawView()})}
 function revise(s){const cost=G.place==='cdi'&&phase().type!=='soir'?4:6;if(G.energy<cost){toast("Pas assez d'énergie pour réviser");return}
- G.energy=clamp(G.energy-cost,0,100);const kr=addKnow(s,gainK(s,4));G.studied[s]=1;closeSheet();toast(`📚 ${SUBJ[s]} ${knowTxt(s,kr)}`);note(`Révisions de ${SUBJ[s]}`);saveG();drawHUD();drawView()}
+ G.energy=clamp(G.energy-cost,0,100);const kr=addKnow(s,gainK(s,4));G.studied[s]=1;closeSheet();toast(`📚 ${SUBJ[s]} ${knowTxt(s,kr)}`);note(`Révisions ${dE(SUBJ[s],'d')}`);saveG();drawHUD();drawView()}
 const PLAN_VENUE={plage:'plage',sainteanne:'plage',centre:'promenade',glacier:'glacier',carbet:'promenade',marche:'promenade',resto:'resto',cinema:'cinema'};
 function startOuting(p){if(p.fam){startFamOuting(p);return}
  if(p.date){openSheet(dateSheet(p));return}
@@ -6889,7 +6899,7 @@ function outing(kind,pid){
 const SUGG=["Ça va ?","Tu fais quoi ?","T'as fait les devoirs ?","Tu m'as manqué 😊","On se voit demain ?"];
 const chatSub=id=>isNpc(id)?`Amitié ${G.rel[id].ami} · Amour ${G.rel[id].amour}`:isFam(id)?`${famById(id).role} · complicité ${G.famRel[id]}`:'';
 function openChat(id,face){
- if(!face&&isNpc(id)&&!hasNum(id)){toast(G.blocked&&G.blocked[id]?`Tu as bloqué ${WHO[id].name}`:`📱 Tu n'as pas le numéro de ${WHO[id].name}`);openFiche(id);return}
+ if(!face&&isNpc(id)&&!hasNum(id)){toast(G.blocked&&G.blocked[id]?`Tu as bloqué ${WHO[id].name}`:`📱 Tu n'as pas le numéro ${dE(WHO[id].name,'d')}`);openFiche(id);return}
  chat={id,face};G.unreadMsg[id]=0;
  openSheet(`<div class="who"><div class="av sm">${avatarOf(id)}</div><div style="flex:1;min-width:0"><b>${esc(nameOf(id))}</b><div class="muted" id="chatSub">${chatSub(id)}</div></div>${isNpc(id)?`<button class="gbtn ghost" type="button" data-fiche="${id}">Fiche</button>`:''}<button class="gbtn ghost" type="button" data-close aria-label="Fermer">✕</button></div>
  ${face?`<p class="muted" style="margin:0">Vous discutez ${PLACES[G.place]?'au '+PLACES[G.place].toLowerCase():''} en face à face.</p>`:''}
@@ -6949,7 +6959,7 @@ function buildTalkPrompt(id){
 Souvenirs récents liés à ${me} :
 ${mem}
 
-Moment présent : ${fmtDay(G.day,true)}, ${fmtT(G.min)} (${ph.lbl||PLABEL[ph.type]}${ph.sub?' de '+SUBJ[ph.sub]:''}).
+Moment présent : ${fmtDay(G.day,true)}, ${fmtT(G.min)} (${ph.lbl||PLABEL[ph.type]}${ph.sub?' '+dE(SUBJ[ph.sub]):''}).
 ${talk.call?`IMPORTANT : ${me} t'appelle AU TÉLÉPHONE (appel vocal). Tu es chez toi, tu ne vois pas ${me}, tu entends seulement sa voix. C'est de l'oral, pas un message écrit.`:`IMPORTANT : vous êtes EN VRAI, face à face, ${pl==='maison'?(G.guest&&G.guest.id===id?`chez ${me}, tu es invité·e à la maison`:'à la maison'):'au '+(PLACES[pl]||'lycée').toLowerCase()}${autour.length?` (autour de vous : ${autour.join(', ')})`:''}. Ce n'est PAS un message sur le téléphone : c'est une conversation à l'oral. Tu vois ${me}, tu entends sa voix.`}
 
 Conversation (la plus récente en bas) :
@@ -6995,7 +7005,7 @@ function openSeat(){
 function chooseSeat(id){
  const r=G.rel[id];let msg,line;
  if(r.ami<-10){line=pickR(["La place est prise.","*pose son sac sur la chaise* Désolé·e, c'est réservé."]);msg=`${WHO[id].name} ne veut pas que tu t'assoies à côté`;relChange(id,-1)}
- else{G.seat={day:G.day,id};const c=relChange(id,r.ami>=30?2:1);line=pickR(r.ami>=30?["Enfin, je t'attendais 😄","*pousse sa trousse pour te faire de la place*","Viens, on se met ensemble !"]:["*te fait un peu de place*","Ah, salut. Tu peux t'asseoir.","*hoche la tête* vas-y"]);msg=`Tu t'assois à côté de ${WHO[id].name} aujourd'hui${c?' · '+c:''}`}
+ else{G.seat={day:G.day,id};const c=relChange(id,r.ami>=30?2:1);line=pickR(r.ami>=30?["Enfin, je t'attendais 😄","*pousse sa trousse pour te faire de la place*","Viens, on se met ensemble !"]:["*te fait un peu de place*","Ah, salut. Tu peux t'asseoir.","*hoche la tête* vas-y"]);msg=`Tu t'assois à côté ${dE(WHO[id].name,'d')} aujourd'hui${c?' · '+c:''}`}
  note(msg);closeSheet();toast(`${WHO[id].name} : « ${genderize(line,id).replace(/\*/g,'')} »`);setTimeout(()=>toast(msg),2300);saveG();drawView();
 }
 
@@ -7387,8 +7397,8 @@ $('sheetBody').addEventListener('click',e=>{
  if(b=q('[data-stance]')){cm.stance=b.dataset.stance;cm.stanceSet=true;document.querySelectorAll('[data-stance]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
  if(t.id==='cSend'){const v=$('cTxt').value.trim();if(!v){toast('Écris un commentaire ou choisis une suggestion');return}cm.re?sendReply(v,cm.stanceSet?cm.stance:(sentiment(v)<0?'mechant':'accord')):sendComment(v,cm.tone);return}
  if(b=q('[data-sv]')){b.dataset.sv==='next'?nextStory():prevStory();return}
- if(b=q('[data-sreply]')){const id=b.dataset.sreply;closeSheet();if(!hasNum(id)){toast(`📱 Tu n'as pas le numéro de ${WHO[id].name} pour lui répondre`);return}openChat(id);const i=$('chatIn');if(i){i.value='Ta story 😍 ';i.focus()}return}
- if(b=q('[data-react]')){if(!sv)return;const s=sv.list[sv.i];if(!s.reacted){s.reacted=true;const c2=relChange(s.by,1,b.dataset.react==='❤️'?1:0);note(`Tu as réagi ${b.dataset.react} à la story de ${nameOf(s.by)}`);saveG();toast(`Réaction envoyée${c2?' · '+c2:''}`);document.querySelectorAll('[data-react]').forEach(x=>x.disabled=true)}return}
+ if(b=q('[data-sreply]')){const id=b.dataset.sreply;closeSheet();if(!hasNum(id)){toast(`📱 Tu n'as pas le numéro ${dE(WHO[id].name,'d')} pour lui répondre`);return}openChat(id);const i=$('chatIn');if(i){i.value='Ta story 😍 ';i.focus()}return}
+ if(b=q('[data-react]')){if(!sv)return;const s=sv.list[sv.i];if(!s.reacted){s.reacted=true;const c2=relChange(s.by,1,b.dataset.react==='❤️'?1:0);note(`Tu as réagi ${b.dataset.react} à la story ${dE(nameOf(s.by),'d')}`);saveG();toast(`Réaction envoyée${c2?' · '+c2:''}`);document.querySelectorAll('[data-react]').forEach(x=>x.disabled=true)}return}
  if(b=q('[data-pa]')){personAct(b.dataset.id,b.dataset.pa);return}
  if(b=q('[data-bffopen]')){bffSheet(b.dataset.bffopen);return}
  if(b=q('[data-phask]')){const id=b.dataset.phask;phAsk(id);openPerson(id);if(G.phLine)G.phLine.fresh=0;return}
@@ -7538,11 +7548,11 @@ function showFamille(edit){
 }
 function drawFam(){
  $('famNom').textContent=me().nom?`Toute la famille porte ton nom : ${me().nom}.`:'Ajoute un nom de famille dans l\'atelier pour que toute la famille le porte.';
- $('famList').innerHTML=famDraft.map((f,i)=>`<div class="fam-card" data-i="${i}"><button class="fam-av" type="button" data-look="${i}" aria-label="Modifier l'apparence de ${esc(f.name)}">${render(f.av||famAvatar(f.role,f.seed??hash(f.name+f.role+i)),AVB,uid(),true)}</button>
+ $('famList').innerHTML=famDraft.map((f,i)=>`<div class="fam-card" data-i="${i}"><button class="fam-av" type="button" data-look="${i}" aria-label="Modifier l'apparence ${dE(esc(f.name),'d')}">${render(f.av||famAvatar(f.role,f.seed??hash(f.name+f.role+i)),AVB,uid(),true)}</button>
  <div class="fam-fields"><div class="field"><label for="fr${i}">Rôle</label><select id="fr${i}" data-k="role">${ROLES.map(r=>`<option ${r===f.role?'selected':''}>${r}</option>`).join('')}</select></div>
  <div class="field"><label for="fn${i}">Prénom</label><input id="fn${i}" data-k="name" maxlength="20" value="${esc(f.name)}"></div>${me().nom?`<div class="field"><span class="lbl">Nom</span><span class="famname">${esc(me().nom)}</span></div>`:''}
  <div class="field"><label for="ft${i}">Caractère</label><select id="ft${i}" data-k="trait">${TRAITS.map(r=>`<option ${r===f.trait?'selected':''}>${r}</option>`).join('')}</select></div></div>
- <div class="fam-btns"><button class="btn small fam-dice" type="button" data-fdice="${i}" aria-label="Tirer au sort l'apparence de ${esc(f.name)}" title="Apparence au hasard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button><button class="btn small" type="button" data-look="${i}">Apparence</button><button class="btn small" type="button" data-rm="${i}" aria-label="Retirer ${esc(f.name)}">Retirer</button></div></div>`).join('')||'<p class="hint">Aucun membre pour l\'instant. Ajoute au moins une personne qui vit avec toi.</p>';
+ <div class="fam-btns"><button class="btn small fam-dice" type="button" data-fdice="${i}" aria-label="Tirer au sort l'apparence ${dE(esc(f.name),'d')}" title="Apparence au hasard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button><button class="btn small" type="button" data-look="${i}">Apparence</button><button class="btn small" type="button" data-rm="${i}" aria-label="Retirer ${esc(f.name)}">Retirer</button></div></div>`).join('')||'<p class="hint">Aucun membre pour l\'instant. Ajoute au moins une personne qui vit avec toi.</p>';
 }
 $('famList').addEventListener('change',e=>{const c=e.target.closest('.fam-card');if(!c)return;famDraft[+c.dataset.i][e.target.dataset.k]=e.target.value;if(e.target.dataset.k!=='name')drawFam()});
 $('famList').addEventListener('input',e=>{const c=e.target.closest('.fam-card');if(!c||e.target.dataset.k!=='name')return;famDraft[+c.dataset.i].name=e.target.value});
@@ -7579,7 +7589,7 @@ function editFamLook0(i){
  $('famille').hidden=true;$('atelier').hidden=false;tab=0;sub=0;pview='portrait';setAtelierMode();drawTabs();drawSubs();nom.value=state.name;$('nomFam').value=state.nom||'';refresh();window.scrollTo(0,0);
 }
 $('bFamDone').onclick=()=>{const f=famDraft[editFam.i],av=clone(state);f.name=(state.name||'').trim()||f.role;delete av.name;f.av=av;
- state=editFam.saved;editFam=null;setAtelierMode();nom.value=state.name;$('nomFam').value=state.nom||'';$('atelier').hidden=true;$('famille').hidden=false;drawFam();window.scrollTo(0,0);toast(`Apparence de ${f.name} enregistrée`)};
+ state=editFam.saved;editFam=null;setAtelierMode();nom.value=state.name;$('nomFam').value=state.nom||'';$('atelier').hidden=true;$('famille').hidden=false;drawFam();window.scrollTo(0,0);toast(`Apparence ${dE(f.name,'d')} enregistrée`)};
 function restartGame(){$('game').hidden=true;$('gFabs').hidden=true;document.body.classList.remove('playing');closeSheet();G=null;try{localStorage.removeItem(GKEY)}catch(e){}cloudPush();if(typeof musStop==='function')musStop();toast('Nouvelle partie : recrée ta famille puis commence');showFamille(false)}
 function askRestart(){openSheet(`<div class="who"><div style="flex:1;min-width:0"><h2>Recommencer la partie ?</h2><p class="muted" style="margin:2px 0 0">Ta progression, tes notes, tes relations et tes messages seront effacés. Ton avatar est conservé.</p></div><button class="gbtn ghost" type="button" data-close aria-label="Fermer">✕</button></div><div class="row"><button class="gbtn ghost" type="button" data-close>Annuler</button><button class="gbtn danger" type="button" id="gRestartOk">Oui, recommencer</button></div>`)}
 /* écran de chargement : reste affiché jusqu'à ce que les images visibles et les portraits soient prêts (6 s au plus) */

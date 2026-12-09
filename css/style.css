@@ -621,3 +621,39 @@ details.reglages[open] summary::after{content:"▴"}
 .tenue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:5px 2px;border-radius:12px;border:1.5px solid #e3dccf;background:#fff;color:#3a3530;font:inherit;cursor:pointer;text-align:center;line-height:1.15}
 .tenue b{font-size:12px}.tenue small{font-size:10.5px;color:#8a8178}
 .tenue[aria-pressed="true"]{border-color:#e8613c;background:#fff1ea}
+/* ---- agencement (v197) ---- */
+/* onglets de l'atelier : flèches au bout */
+.tabs-wrap{position:relative}
+.tabs-more{position:absolute;top:0;bottom:1px;width:44px;border:0;font:800 26px/1 var(--display);color:var(--ink,#22324a);cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+.tabs-more.r{right:0;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 45%)}
+.tabs-more.l{left:0;background:linear-gradient(270deg,rgba(255,255,255,0),#fff 45%)}
+.tabs-wrap.at-r .tabs-more.r,.tabs-wrap.at-l .tabs-more.l{display:none}
+/* en-tête : besoins sans le mot, icônes plus grandes */
+.needs .ndw em{font-size:19px}
+#gEnergy .needs{height:44px;gap:7px}
+.needs .nd{height:18px;width:12px}
+/* zones tactiles d'au moins 44 px */
+.game .chip{min-height:44px;padding:10px 14px}
+/* pages plus courtes */
+#gView{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.more-card{margin-top:12px}
+.more-card>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--g-card);border-radius:16px;padding:12px 14px;font:700 14px var(--body);color:var(--g-muted)}
+.more-card>summary::-webkit-details-marker{display:none}
+.more-card>summary::after{content:'▾';font-size:16px;transition:transform .2s}
+.more-card[open]>summary::after{transform:rotate(180deg)}
+.more-card>.card,.more-card>.groups{margin-top:10px}
+.mates-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mates-grid .card.mate{padding:10px;margin:0}
+.mates-grid .relrow{gap:8px}
+.mates-grid .relrow .av{width:40px;height:40px}
+.mates-grid .relrow .info{gap:3px}
+.mates-grid .relrow .top{flex-direction:column;gap:0;font-size:14px}
+.mates-grid .relrow .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mates-grid .relrow .top small{font-size:11px}
+.mates-grid .gg{grid-template-columns:1fr 24px;font-size:11px}
+.mates-grid .gg>span,.mates-grid .mate .muted{display:none}
+.mates-grid>.card.mate{width:auto;min-width:0;overflow:hidden}
+.mates-grid .relrow .info{min-width:0}
+/* atelier : zones tactiles d'au moins 44 px */
+.sub{min-height:44px;padding:10px 15px}
+.sdice,.colwheel.sm,.dice{width:44px;height:44px}
