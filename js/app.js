@@ -3147,14 +3147,14 @@ function smartLine(id,text,chan){
  /* en couple : « bonne nuit », « bonjour », « tu me manques »… réponses douces */
  if(isNpc(id)&&isMine(id)){const pn=petName(id);
   if(gfOf(id)){
-   if(/(bonne nuit|dors bien|je vais (dormir|me coucher)|fais de beaux r[eê]ves)/.test(t))return sty(id,fresh(GF_NUIT),'love');
-   if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60)return sty(id,fresh(GF_MATIN),'love');
-   if(/(tu me manques|tu m'as manqu|j'ai envie de te voir|hâte de te voir|hate de te voir)/.test(t))return sty(id,fresh(GF_MANQUE),'love');
-   if(PLAIS_RE.test(t))return sty(id,fresh(["Évidemment, sinon je serais pas avec toi 😘","Plus que tu ne crois ❤️","Tu poses vraiment la question ? 🥰"]),'love');
-   if(COMPL_RE.test(t))return sty(id,fresh(GF_COMPL()),'love');
-   if(/(je t'aime|je tiens à toi|je tiens a toi|tu comptes pour moi|je suis bien avec toi)/.test(t))return sty(id,fresh(GF_TENDRE),'love');
-   if(/(dans (\d+|deux|trois|cinq|dix) ans|plus tard|ton avenir|notre avenir|ton futur|tu te vois|tu t'imagines?|après le bac|apres le bac|ton r[eê]ve|tu r[eê]ves de)/.test(t))return sty(id,fresh(GF_AVENIR),'love');
-   if(chan!=='talk'&&SORTIE_RE.test(text)&&!STOP_OUT_RE.test(t)&&/\?|on va|viens|ça te dit|ca te dit/.test(t))return sty(id,fresh(GF_OUI),'love')}
+   if(/(bonne nuit|dors bien|je vais (dormir|me coucher)|fais de beaux r[eê]ves)/.test(t))return sty(id,fresh(gfL(id,'nuit')),'gf');
+   if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60)return sty(id,fresh(gfL(id,'matin')),'gf');
+   if(/(tu me manques|tu m'as manqu|j'ai envie de te voir|hâte de te voir|hate de te voir)/.test(t))return sty(id,fresh(gfL(id,'manque')),'gf');
+   if(PLAIS_RE.test(t))return sty(id,fresh(["Évidemment, sinon je serais pas avec toi 😘","Plus que tu ne crois ❤️","Tu poses vraiment la question ? 🥰"]),'gf');
+   if(COMPL_RE.test(t))return sty(id,fresh(gfL(id,'compl')),'gf');
+   if(/(je t'aime|je tiens à toi|je tiens a toi|tu comptes pour moi|je suis bien avec toi)/.test(t))return sty(id,fresh(GF_TENDRE),'gf');
+   if(/(dans (\d+|deux|trois|cinq|dix) ans|plus tard|ton avenir|notre avenir|ton futur|tu te vois|tu t'imagines?|après le bac|apres le bac|ton r[eê]ve|tu r[eê]ves de)/.test(t))return sty(id,fresh(gfL(id,'avenir')),'gf');
+   if(chan!=='talk'&&SORTIE_RE.test(text)&&!STOP_OUT_RE.test(t)&&/\?|on va|viens|ça te dit|ca te dit/.test(t))return sty(id,fresh(gfL(id,'oui')),'gf')}
   if(/(bonne nuit|dors bien|je vais (dormir|me coucher)|fais de beaux r[eê]ves)/.test(t))return sty(id,fresh([`Bonne nuit ${pn} ❤️ fais de beaux rêves`,`Dors bien ${pn}, je pense à toi 🌙`,`Bonne nuit ${pn} 😘 vivement demain`,`Fais de beaux rêves… de moi 😏❤️`,`Bonne nuit ${pn}, je t'aime 🌙`,`Déjà ? Bon… dors bien, tu me manques déjà 🥺`,`Bisous ${pn}, repose-toi bien ❤️`,`Bonne nuit toi 🥰 à demain`,`Dors bien ${pn}, t'as été {p:parfait·e} aujourd'hui ❤️`]),'love');
   if(/^(bonjour|coucou|hello|salut|bien dormi|bon matin)\b/.test(t)&&G.min<11*60)return sty(id,fresh([`Bonjour ${pn} ☀️ bien dormi ?`,`Coucou ${pn} ❤️ j'ai rêvé de toi`,`Hey ${pn} 🥰 t'es déjà {p:réveillé·e} ?`,`Bonjour toi ❤️ ça fait plaisir de te lire dès le matin`,`Coucou ${pn} 😘 bonne journée à toi`,`Hey ! Je pensais justement à toi ☀️`,`Bonjour ${pn} 🥰 t'as bien dormi ?`]),'love');
   if(/(tu me manques|tu m'as manqu|j'ai envie de te voir|hâte de te voir|hate de te voir)/.test(t))return sty(id,fresh(["Toi aussi tu me manques… trop 🥺","J'ai trop envie de te voir aussi","On se voit vite, promis ❤️","Si tu savais à quel point tu me manques 🥹","Moi aussi… je compte les heures ❤️","Viens, on se voit ! J'en peux plus 🥺","T'es dans ma tête toute la journée, tu sais ?"]),'love');
@@ -3401,6 +3401,7 @@ const likes=(id,x)=>isNpc(id)&&LIKE[id].some(w=>wordIn(x,w)),hates=(id,x)=>isNpc
 const clean=x=>x.replace(/[?!.…,;]+$/,'').replace(/[\p{Extended_Pictographic}️]/gu,'').trim().slice(0,45);
 /* style de chacun ajouté au bout de la phrase */
 function sty(id,s,mood){
+ if(mood==='gf')return s;/* phrases de Prescillia pour les copines : telles quelles */
  if(mood==='love'){if(Math.random()<.35&&!/[\p{Extended_Pictographic}]\uFE0F?\s*$/u.test(s))s=s.replace(/\s*$/,'')+pickR([' ❤️',' 🥰',' 😘']);return s}
  const k=isFam(id)?'f_'+famKind(id):id,r=Math.random();
  const tic=w=>{if(/fr[èée]r|frr/.test(w)&&me().sexe!=='m')return s;/* « frère », « frr » : seulement à un garçon */const i=s.indexOf(', ');if(i>0&&i<14)return s.slice(0,i)+w+s.slice(i);const m=s.match(/^(.*?)(\s*[!?.…]*)((?:\s*[\p{Extended_Pictographic}️‍]+)*)\s*$/u);return m?m[1]+w+m[2]+m[3]:s+w};
@@ -3565,7 +3566,7 @@ function fallbackReply0(id,text){const v=VOICE[isFam(id)?'fam':id],s=sentiment(t
  /* première rencontre : sa première réponse est une question pour faire connaissance, puis quelques questions de suite */
  const met=isNpc(id)?(G.met[id]||0):3;
  const words=([text,...(G.threads[id]||[]).filter(m=>m.from==='me').slice(-8).map(m=>m.text)].join(' ').toLowerCase().match(/[a-zà-ÿ]{4,}/g)||[]),fq=isNpc(id)?FOLLOW_Q[id].filter(q=>!words.some(w=>q.toLowerCase().includes(w))&&!lastLines(id).some(u=>u.includes(genderize(q,id)))&&!askedSame(id,q)&&!((G.askedQ||{})[id]||[]).includes(q)):[];
- let sl=met===0&&s>=0?'':(isNpc(id)&&passionLine(id,text))||smartLine(id,text);
+ let sl=met===0&&s>=0?'':(isNpc(id)&&!(isMine(id)&&SORTIE_RE.test(text))&&passionLine(id,text))||smartLine(id,text);
  /* tu as déjà donné ta réponse (« …, et toi ? ») : la personne ne te repose pas la question */
  if(sl&&/\bet (toi|vous)\b/i.test(text))sl=sl.replace(/[,.]?\s*et toi( frr| frère| ma belle)?\s*\?\s*/i,' ').trim();
  const fqq=s>=0&&met<3&&fq.length&&!sl.includes('?')&&!STOP_OUT_RE.test(text.toLowerCase())?pickR(fq):null;if(fqq){G.askedQ=G.askedQ||{};(G.askedQ[id]=G.askedQ[id]||[]).push(fqq)}
@@ -3925,55 +3926,153 @@ function pcInit(){const id=G.partner;if(!id||!isNpc(id))return null;if(!G.pc||G.
 function pcCare(n,k){const c=pcInit();if(!c)return;if(k){if(c.care[G.day+k])return;c.care[G.day+k]=1}ltNice(n);c.h=clamp(c.h+n,0,100);if(n>0)c.last=G.day}
 /* ---------- relation amoureuse avec une fille (cahier de Prescillia) : c'est surtout au joueur de prendre les initiatives ---------- */
 const gfOf=id=>!!G&&G.partner===id&&isNpc(id)&&!!FICHES[id]&&FICHES[id].g==='f';
-function gfInit(c){const d=G.pday!=null?G.pday:G.day;['gm','gn','cp','out','gest','aff'].forEach(k=>{if(c[k]==null)c[k]=d});if(c.wIgn==null)c.wIgn=0;if(c.ng==null)c.ng=0;if(c.stg==null)c.stg=0;return c}
+function gfInit(c){const d=G.pday!=null?G.pday:G.day;['gm','gn','cp','out','gest','aff','fl','gift','sur'].forEach(k=>{if(c[k]==null)c[k]=d});if(c.wIgn==null)c.wIgn=0;if(c.ng==null)c.ng=0;if(c.stg==null)c.stg=0;return c}
 /* compliments : « t'es belle », « je te trouve belle », « tu es magnifique », « tu me plais », « t'as un beau sourire »… */
 const COMPL_RE=/((t'es|tu es|t es|t'étais|tu étais|je te trouve|que t'es|que tu es|tu restes)\s+(trop |vraiment |tellement |si |super |très |tres |hyper |grave |toujours |aussi )*(belle|beau|jolie|joli|mignonne|mignon|magnifique|canon|craquante|craquant|sublime|charmante|charmant|ravissante|splendide|sexy|bg|parfaite|parfait|adorable|élégante|elegante|la plus belle|le plus beau)(?![a-zà-ÿ])|tu me plais|t'es mon genre|tu es mon genre|t'as (de beaux|des beaux|un beau|un joli|de jolis|des jolis|un sourire|le plus beau)|(ton|ta|tes) (sourire|regard|yeux|cheveux|tenue|style)( \S+)? (est|sont|te va|te vont) (trop |vraiment |tellement |si |super )?(beau|beaux|belle|belles|magnifiques?|jolis?|jolies?|parfaite?s?|incroyables?)|t'es (trop )?(belle|beau|jolie|mignonne|magnifique) aujourd'hui)/;
 /* « je te plais ? », « et moi je te plais ? », « tu me trouves belle ? » */
 const PLAIS_RE=/(je te pla[iî][st]|tu me trouves (beau|belle|mignon|mignonne|joli|jolie|canon|attirant|attirante)|je suis ton genre|tu me kiffes|tu m'aimes bien|tu craques pour moi|t'as un crush sur moi|tu as un crush sur moi)/;
-const GF_MATIN=["Coucou ❤️ tu as bien dormi ?","Bonjour toi 🥰","Hey ! Ça me fait plaisir d'avoir de tes nouvelles.","Coucou, tu m'as manqué hier soir ❤️","Bonjour mon cœur 😘","Enfin {p:réveillé·e} ? 😂❤️","Coucouuu, j'espère que tu as bien dormi."];
-const GF_NUITR=["Tu ne me souhaites même plus bonne nuit ? 🥺","J'avoue que nos petits messages du soir me manquent.","Tu t'endors sans me dire bonne nuit maintenant ? 😕","J'aurais bien aimé avoir mon petit message avant de dormir ❤️","Tu ne penses plus à moi le soir ? 🥲","Bon… je vais dormir sans mon bisous du soir alors."];
-const GF_NUIT=["Bonne nuit mon cœur ❤️ fais de beaux rêves.","Dors bien toi aussi 🥰","Fais de beaux rêves, je t'embrasse 😘","Bonne nuit bébé, à demain ❤️","Tu vas me manquer jusqu'à demain 🥺","Je vais m'endormir en pensant à toi."];
-const GF_MANQUE=["Toi aussi, j'aimerais tellement être avec toi 🥺","J'ai hâte de te retrouver ❤️","Tu sais que j'aimerais bien te voir plus souvent ?","Viens me faire un câlin alors 🥰","Tu me manques aussi, beaucoup.","J'aimerais bien passer plus de temps avec toi.","Vivement qu'on se retrouve ❤️"];
-const GF_COMPL=()=>["Arrête, je vais rougir 😳","C'est adorable de ta part ❤️","Tu trouves vraiment ? 🥹","Et encore, tu ne m'as pas vue aujourd'hui 😂","Merci mon cœur 😘","Tu sais toujours comment me faire sourire.",`Toi aussi, tu es ${me().sexe==='f'?'belle':me().sexe==='m'?'beau':'magnifique'} ❤️`];
-const GF_ENVIE=["Oh, j'aurais trop aimé qu'on aille à la plage ensemble 🥺","Ça fait longtemps que je ne suis pas allée au cinéma.","J'aimerais trop découvrir ce restaurant un jour.","On devrait aller à la rivière un de ces jours.","J'ai vu des photos de cet endroit, ça a l'air magnifique.","Ça me ferait plaisir de passer une journée avec toi.","J'aurais bien aimé faire ça avec toi ❤️","Tu sais, ça fait longtemps qu'on n'a pas fait de sortie tous les deux.","J'aimerais bien qu'on se fasse un petit restaurant.","Ça te dirait qu'on aille quelque part ensemble un de ces jours ?"];
-const GF_OUI=["Avec plaisir ! 🥰","Ouiii, j'aimerais trop !","Oh, ça me ferait vraiment plaisir ❤️","J'ai hâte qu'on y soit !","Rien que d'être avec toi, ça me va.","Trop bonne idée, mon cœur 😘"];
-const GF_AVENIR=["J'aimerais beaucoup voyager plus tard. Ce serait encore mieux avec toi ❤️","J'aimerais avoir mon propre appartement un jour.","Je rêve de découvrir plein de pays.","J'aimerais construire quelque chose de sérieux avec la bonne personne.","J'espère qu'on sera encore ensemble dans quelques années 🥰"];
+/* 8 profils de copines (banque de dialogues de Prescillia). [m|f|n] = selon le joueur (garçon | fille | non-binaire), {p:…·e} = accord avec le joueur.
+   Les surnoms (mon cœur, bébé…) sont remplacés par LE surnom qu'elle te donne (petName), et pas dans toutes les phrases. */
+const GF_PROF={
+ romantique:{n:'La romantique',
+  matin:["Coucou mon cœur ❤️ tu as bien dormi ?","Bonjour bébé 🥰 j'espère que tu as passé une bonne nuit.","Coucou toi, ça me fait tellement plaisir de te lire.","Bonjour mon amour ❤️ tu m'as manqué.","Hey, j'espère que ta journée sera aussi belle que toi.","Coucouuu 😘 je pense déjà à toi."],
+  nuit:["Bonne nuit mon cœur ❤️ je t'aime fort.","Dors bien bébé, fais de beaux rêves.","Je vais m'endormir en pensant à toi 🥰","Bonne nuit mon amour, vivement demain.","J'aimerais tellement être dans tes bras là.","Fais de beaux rêves, je t'envoie plein de bisous 😘"],
+  oubli:["Tu ne m'envoies plus mon petit message du soir ? 🥺","J'avoue que nos bonnes nuits me manquent.","Je commence à m'endormir sans mon petit rituel avec toi.","Tu ne penses plus à me souhaiter bonne nuit ? ❤️","J'aimais bien quand tu pensais à moi avant de dormir.","Bon, je vais réclamer mon bisou du soir alors 😂"],
+  manque:["Tu me manques tellement aussi 🥺","J'aimerais être dans tes bras maintenant.","Vivement qu'on se retrouve mon cœur ❤️","Je compte les jours avant de te revoir.","J'ai envie de passer toute une journée avec toi.","Si seulement tu étais à côté de moi."],
+  compl:["Arrête, je vais rougir 🥹❤️","Tu sais toujours comment me faire sourire.","Merci mon amour, venant de toi ça me touche.","Et toi, tu es [mon plus beau garçon|ma plus belle|ma personne préférée] 😘","J'aimerais tellement que tu me regardes comme ça en vrai.","Tu me fais fondre quand tu es comme ça."],
+  envie:["J'aimerais tellement qu'on fasse un pique-nique ensemble.","J'ai vu un joli restaurant, ça me donne envie d'y aller avec toi.","Ça fait longtemps qu'on n'a pas passé une journée rien que tous les deux.","J'aurais trop aimé qu'on aille voir le coucher de soleil ensemble 🥺","J'aimerais bien qu'on se fasse une petite sortie romantique.","Ça serait trop mignon qu'on aille à la plage ensemble."],
+  oui:["Oh oui mon cœur ! J'adorerais ❤️","Tu sais exactement ce qui me ferait plaisir.","Rien que de savoir qu'on va passer du temps ensemble, je suis heureuse.","J'ai déjà hâte d'y être 🥰","C'est trop mignon que tu aies organisé ça.","Merci de penser à nous deux."],
+  fleurs:["Oh mon dieu, elles sont magnifiques ! 🥹","Tu m'as vraiment fait plaisir mon cœur.","Je vais les garder près de moi ❤️","Tu es tellement {p:adorable}.","Je ne m'y attendais pas du tout !","Merci bébé, j'adore quand tu me fais des surprises."],
+  neglige:["Tu es moins {p:attentionné·e} qu'avant, tu sais ?","Nos petits moments romantiques me manquent.","J'aimerais retrouver [le garçon|la fille|la personne] qui faisait autant attention à moi.","J'ai parfois l'impression de devoir réclamer ton affection.","Je veux simplement sentir que je compte toujours pour toi."],
+  avenir:["J'aimerais tellement qu'on voyage ensemble.","Je rêve d'avoir notre petit chez-nous un jour.","J'espère qu'on construira quelque chose de beau tous les deux.","J'aimerais vivre plein de souvenirs avec toi.","Je nous imagine encore ensemble dans quelques années ❤️"]},
+ independante:{n:"L'indépendante",
+  matin:["Hey ! Bien dormi ?","Coucou, tu vas bien ?","Bonjour toi, quoi de prévu aujourd'hui ?","Salut ! J'espère que ta journée commence bien.","Hey, contente d'avoir de tes nouvelles.","Coucou, comment tu vas ce matin ?"],
+  nuit:["Bonne nuit toi, repose-toi bien.","Dors bien ❤️ à demain.","Bonne nuit, fais de beaux rêves.","Repose-toi bien, on se parle demain.","Bonne nuit bébé 😘","À demain, prends soin de toi."],
+  oubli:["Ça fait quelques soirs qu'on ne se parle plus avant de dormir.","Tu as sûrement été {p:occupé·e} ces derniers temps ?","J'espère que tout va bien de ton côté.","Nos petites discussions du soir étaient sympas quand même.","Tu pourrais quand même me faire un petit coucou de temps en temps."],
+  manque:["Toi aussi, ça me ferait plaisir de te voir.","On devrait se prévoir quelque chose.","J'ai hâte de te retrouver.","C'est vrai qu'on ne s'est pas vus depuis un moment.","Tu me manques aussi, mais on va se rattraper.","Il faut qu'on se trouve un moment."],
+  compl:["Merci, c'est gentil.","Ahah, tu es {p:mignon·ne}.","Je prends le compliment 😌","Toi aussi, tu n'es pas mal.","C'est adorable de ta part.","Tu sais parler toi 😂"],
+  envie:["J'aimerais bien découvrir ce nouveau restaurant.","Ça fait longtemps que je ne suis pas allée à la plage.","J'ai envie de faire quelque chose de différent ce week-end.","J'aurais bien aimé visiter cet endroit avec toi.","On n'a pas fait grand-chose ensemble récemment.","Ça pourrait être sympa de sortir un de ces jours."],
+  oui:["Oui, ça me tente.","Pourquoi pas, ça peut être sympa.","Je vais regarder si je suis disponible.","Bonne idée, ça fait longtemps.","Avec plaisir, on pourra profiter un peu.","Ça me va, tiens-moi au courant."],
+  fleurs:["Oh, merci ! Je ne m'y attendais pas.","C'est gentil d'avoir pensé à moi.","Elles sont jolies, merci.","Tu n'étais pas {p:obligé·e}, mais ça me fait plaisir.","C'est une belle surprise."],
+  neglige:["J'ai l'impression qu'on se voit moins.","Il faudrait qu'on fasse un peu plus d'efforts tous les deux.","J'aime avoir ma liberté, mais j'aime aussi passer du temps avec toi.","Je ne demande pas qu'on soit ensemble tout le temps.","J'aimerais simplement qu'on garde une vraie complicité."],
+  avenir:["J'aimerais voyager et découvrir de nouveaux endroits.","Je veux réussir mes études et avoir un travail qui me plaît.","J'aimerais avoir mon propre appartement.","Je veux pouvoir réaliser mes projets.","Je veux pouvoir réaliser mes projets. Et si tu es toujours à mes côtés, ce sera encore mieux."]},
+ timide:{n:'La timide',
+  matin:["Coucou… 🥰 tu as bien dormi ?","Bonjour toi ❤️","Hey, ça me fait plaisir que tu m'écrives.","Coucou, j'espère que tu vas bien.","Bonjour… je pensais justement à toi.","Tu m'as fait sourire dès le matin."],
+  nuit:["Bonne nuit ❤️ dors bien.","Fais de beaux rêves toi aussi.","Bonne nuit… je t'embrasse.","Merci pour ton petit message, ça me fait plaisir.","Dors bien, à demain 🥰","J'aimerais bien être avec toi pour te dire bonne nuit."],
+  oubli:["Tu es sûrement {p:fatigué·e} ces derniers temps…","Je me demandais si tu allais m'écrire hier soir.","J'aimais bien quand on se souhaitait bonne nuit.","Tu ne m'en veux pas si je te dis que ça me manque un peu ?","Je crois que je me suis habituée à tes petits messages."],
+  manque:["Toi aussi… beaucoup.","J'aimerais bien te faire un câlin.","Je pense souvent à toi.","Ça me ferait vraiment plaisir de te revoir.","J'ai un peu hâte de te retrouver.","Tu me manques aussi, mais je n'osais pas le dire."],
+  compl:["Oh… merci 🥺","Tu trouves vraiment ?","Arrête, je suis gênée maintenant.","C'est gentil de me dire ça.","Tu vas me faire rougir.","Je ne sais jamais quoi répondre quand tu me dis ça."],
+  envie:["J'aurais bien aimé qu'on aille au cinéma ensemble…","J'ai toujours voulu découvrir cet endroit.","Ça doit être sympa d'y aller à deux.","Je me disais que ça pourrait être bien de faire une sortie ensemble.","J'aimerais bien passer un peu de temps avec toi.","Je crois que ça me ferait plaisir qu'on aille à la plage."],
+  oui:["Oh… oui, avec plaisir !","Vraiment ? Ça me ferait plaisir.","Je serais contente de venir avec toi.","Oui, j'aimerais beaucoup 🥰","Je vais essayer de me libérer.","J'attendais un peu que tu me le proposes."],
+  fleurs:["C'est pour moi ? 🥹","Elles sont vraiment magnifiques…","Merci, je ne sais même pas quoi dire.","Je vais les garder précieusement.","Tu es vraiment {p:adorable}.","Ça me touche beaucoup."],
+  neglige:["Tu es peut-être {p:occupé·e} en ce moment…","J'ai l'impression qu'on se parle moins.","Je ne veux pas te déranger, mais tu me manques.","J'aimerais bien que tu prennes un peu plus de mes nouvelles.","Parfois, j'ai peur de ne plus être aussi importante pour toi."],
+  avenir:["J'aimerais avoir une vie tranquille avec quelqu'un que j'aime.","J'aimerais voyager un jour.","Je rêve d'avoir une petite maison.","J'aimerais qu'on puisse continuer à se soutenir.","Je ne sais pas exactement ce que l'avenir nous réserve, mais j'aimerais qu'on le découvre ensemble."]},
+ taquine:{n:'La taquine',
+  matin:["Ah bah quand même ! 😂","Coucou [monsieur|madame|toi] ❤️","Bien dormi, toi ?","Ohhh, quelqu'un pense à moi ce matin ? 😏","Hey [beau gosse|belle gosse|toi] !","Coucouuu, raconte-moi ta vie 😂"],
+  nuit:["Bonne nuit [monsieur le romantique|madame la romantique|grand·e romantique] 😂❤️","Fais de beaux rêves, et de moi évidemment.","Dors bien, je vais essayer de ne pas trop te manquer.","Bonne nuit [mon préféré|ma préférée|toi] 😘","Je t'autorise à rêver de moi cette nuit.","À demain, bisous !"],
+  oubli:["Ah ouais, on oublie sa copine maintenant ? 😂","Tu as changé de copine ou quoi ?","Mon message du soir a été supprimé de ton programme ?","Bon, je vois que je ne suis plus prioritaire 😂","Je vais devoir te mettre une amende pour oubli de bonne nuit.","[Monsieur est devenu trop occupé|Madame est devenue trop occupée|On est devenu·e trop occupé·e] pour moi ? 😏"],
+  manque:["Normal, je suis inoubliable 😂","Viens donc me voir au lieu de parler !","Toi aussi, un peu beaucoup même.","Je te manque ou tu t'ennuies ? 😏","J'ai gardé un câlin pour toi.","Attention, je vais finir par débarquer !"],
+  compl:["Je sais, je sais 😂","Continue, j'aime bien quand tu me flattes.","Ahah, tu veux quelque chose ?","Et encore, tu n'as pas tout vu.","Merci [beau gosse|belle gosse|toi] 😘","Tu essaies de me séduire encore ?"],
+  envie:["J'ai vu un restaurant qui a l'air incroyable, tu devrais m'y emmener 😂","On ne sort plus ou comment ça se passe ?","J'ai envie de manger dehors, mais je cherche encore mon accompagnateur.","La plage m'appelle, tu viens avec moi ?","J'aurais bien aimé qu'on fasse une sortie tous les deux.","Tu sais qu'on pourrait faire quelque chose de sympa ce week-end ?"],
+  oui:["Enfin une bonne idée !","Avec toi ? Je peux faire un effort 😂","J'accepte, mais je choisis le dessert.","Ah oui ! Je suis partante.","Tu sais comment me convaincre.","Je vais mettre ma plus belle tenue alors."],
+  fleurs:["OHHH ! Tu essaies de m'acheter ? 😂","Elles sont trop belles, merci !","Bon, là tu marques des points.","Je savais que tu étais {p:romantique} au fond.","Tu veux me faire fondre ou quoi ? 🥹"],
+  neglige:["Eh oh, je suis toujours ta copine hein 😂","Tu as oublié que j'existe ?","Je vais finir par prendre un rendez-vous pour te voir.","Tu ne me proposes plus rien ces derniers temps.","Je plaisante souvent, mais j'aimerais quand même que tu fasses des efforts."],
+  avenir:["Je veux voyager, manger et profiter de la vie.","Il nous faudra un budget restaurant assez conséquent 😂","Je veux une belle maison avec plein de souvenirs.","J'espère qu'on aura toujours autant de délires ensemble.","Et surtout, tu ne vas pas te débarrasser de moi aussi facilement."]},
+ serieuse:{n:'La sérieuse',
+  matin:["Bonjour, tu as bien dormi ?","Coucou, j'espère que tu vas bien.","Bonjour toi, comment commence ta journée ?","Hey, ça me fait plaisir d'avoir de tes nouvelles.","Coucou mon cœur, bon courage pour aujourd'hui.","Bonjour, prends soin de toi aujourd'hui."],
+  nuit:["Bonne nuit, repose-toi bien.","Dors bien, on se parle demain.","Bonne nuit mon cœur ❤️","J'espère que tu passeras une bonne nuit.","Fais de beaux rêves.","Je t'embrasse, à demain."],
+  oubli:["J'apprécie nos petits échanges avant de dormir.","Ça fait plusieurs soirs qu'on ne se souhaite plus bonne nuit.","Je comprends que tu puisses être {p:occupé·e}, mais j'aimerais qu'on garde cette habitude.","Ce sont de petites attentions qui comptent pour moi.","J'aimerais que tu sois un peu plus {p:régulier·ère} dans nos échanges."],
+  manque:["Toi aussi, j'aimerais qu'on se voie bientôt.","Il faut qu'on prenne le temps de se retrouver.","Je pense à toi également.","J'aimerais qu'on partage davantage de moments ensemble.","Tu me manques aussi, sincèrement."],
+  compl:["Merci, ça me fait plaisir.","C'est gentil de ta part.","Tu es {p:adorable}.","Je suis contente que tu me voies comme ça.","Tes compliments me touchent.","Et toi, tu me plais toujours autant."],
+  envie:["J'aimerais qu'on prenne un moment pour aller au restaurant.","Ça fait un moment qu'on n'a pas organisé de sortie.","J'aimerais découvrir cet endroit avec toi.","Je pense qu'une journée ensemble nous ferait du bien.","J'aimerais qu'on prévoie quelque chose pour ce week-end.","Ça me ferait plaisir qu'on fasse une activité tous les deux."],
+  oui:["Oui, c'est une bonne idée.","Avec plaisir, merci d'avoir organisé ça.","Je vais m'organiser pour être disponible.","Ça me fait plaisir que tu prennes l'initiative.","Je trouve ça important qu'on prenne du temps pour nous.","Oui, j'aimerais beaucoup."],
+  fleurs:["Merci, c'est une très belle attention.","Je ne m'y attendais pas.","Ça me fait plaisir que tu aies pensé à moi.","C'est adorable, merci.","J'apprécie vraiment ce genre de geste."],
+  neglige:["J'ai besoin de sentir que tu t'investis dans cette relation.","Je ne veux pas être la seule à entretenir notre complicité.","J'aimerais que tes actes correspondent à tes paroles.","On doit pouvoir prendre du temps l'un pour l'autre.","Je t'ai déjà expliqué ce qui me manquait.","Je ne veux pas avoir à réclamer constamment ton attention."],
+  avenir:["Je veux terminer mes études et construire ma carrière.","J'aimerais avoir une situation stable.","Je souhaite construire une relation durable.","Je veux voyager et découvrir le monde.","J'aimerais qu'on puisse réaliser certains projets ensemble.","Pour moi, l'avenir se construit avec des efforts des deux côtés."]},
+ sociable:{n:'La sociable',
+  matin:["Coucouuu ! Alors, bien dormi ?","Hey ! Quoi de beau aujourd'hui ?","Bonjour toi ! {p:Prêt·e} pour une nouvelle journée ?","Coucou ❤️ j'espère que tu es en forme !","Hey, raconte-moi ce que tu as prévu aujourd'hui.","Bonjour [beau gosse|belle gosse|toi] !"],
+  nuit:["Bonne nuit ! Repose-toi bien.","Dors bien, on se raconte tout demain.","Bisous, à demain ❤️","Bonne nuit toi, fais de beaux rêves.","J'espère qu'on pourra se voir bientôt.","Allez, au lit ! 😘"],
+  oubli:["Eh, on ne se parle même plus le soir ?","Tu as disparu ces derniers jours !","J'aimais bien nos petits messages avant de dormir.","Tu pourrais quand même me souhaiter bonne nuit de temps en temps.","Tu me racontes moins ta journée qu'avant."],
+  manque:["Toi aussi ! Il faut qu'on se voie.","J'ai trop envie qu'on fasse une sortie ensemble.","On doit organiser quelque chose rapidement.","Tu me manques aussi, viens qu'on profite un peu.","J'ai plein d'endroits à te faire découvrir.","Il faut qu'on se programme une journée rien que pour nous."],
+  compl:["Ahah merciii !","Tu sais me mettre de bonne humeur.","Merci [beau gosse|belle gosse|toi], toi aussi !","Oh, c'est trop gentil ❤️","Tu vas me donner le sourire toute la journée.","Arrête, tu vas me faire rougir devant tout le monde !"],
+  envie:["J'ai vu qu'il y avait un nouvel endroit sympa à découvrir !","J'aimerais trop aller à la plage ce week-end.","Il paraît que ce restaurant est incroyable.","On devrait faire une journée à la rivière.","J'ai envie de sortir un peu, ça fait longtemps !","J'aurais trop aimé aller à cette soirée avec toi.","Ça serait sympa de faire une sortie tous les deux."],
+  oui:["OUIII ! Je suis trop contente !","Carrément, ça va être sympa !","J'adore l'idée !","Je suis partante, dis-moi quand !","Enfin une sortie ensemble !","Trop bien, j'ai hâte !"],
+  fleurs:["OHHH ! Elles sont magnifiques !","Mais c'est trop mignon !","Je ne m'y attendais pas du tout !","Merciii ❤️","Tu sais vraiment comment me faire plaisir.","Attends, je vais les prendre en photo !"],
+  neglige:["J'ai l'impression qu'on ne fait plus grand-chose ensemble.","On pourrait quand même sortir un peu plus souvent.","J'aimerais qu'on partage davantage d'activités.","Je ne veux pas qu'on devienne un couple qui ne fait plus rien ensemble.","Tu pourrais aussi prendre des initiatives pour organiser nos sorties."],
+  avenir:["Je rêve de faire le tour du monde.","J'aimerais avoir un métier qui me permette de voyager.","Je veux profiter de ma jeunesse et découvrir plein de choses.","J'aimerais qu'on fasse plein de voyages ensemble.","Je veux une vie remplie de souvenirs et d'aventures."]},
+ attachee:{n:'La très attachée',
+  matin:["Coucou mon cœur 🥺❤️","Tu m'as manqué pendant la nuit.","Enfin mon petit message du matin !","Bonjour bébé, j'espère que tu as bien dormi.","Je pensais justement à toi.","Tu sais que j'aime trop recevoir tes messages ?"],
+  nuit:["Bonne nuit mon amour, je t'aime fort.","Dors bien, j'aimerais être près de toi.","Je vais penser à toi avant de dormir.","Bonne nuit bébé, tu vas me manquer.","Fais de beaux rêves, je t'envoie un gros câlin.","Je t'aime, à demain ❤️"],
+  oubli:["Tu ne m'as pas souhaité bonne nuit hier…","J'ai attendu ton message avant de dormir.","Tu ne penses plus à moi le soir ? 🥺","J'aime tellement quand tu m'écris avant de dormir.","Ça me manque de finir la journée avec toi.","Tout va bien entre nous ? Je te trouve un peu {p:distant·e}."],
+  manque:["Tu me manques tellement, tu n'imagines même pas.","J'aimerais rester dans tes bras toute la journée.","Je veux te voir maintenant 🥺","J'ai besoin de mon câlin.","Je pense à toi tout le temps.","Tu es toujours dans mes pensées."],
+  compl:["Tu es trop {p:mignon·ne} avec moi 🥹","Merci mon amour, je t'aime.","Tu me fais tellement plaisir.","Tu sais que je suis complètement amoureuse de toi ?","J'adore quand tu me dis ce genre de choses.","Tu es [mon préféré|ma préférée|ma personne préférée] ❤️"],
+  envie:["J'aimerais tellement passer la journée avec toi.","Ça me manque de faire des sorties ensemble.","J'aurais aimé qu'on aille à la plage tous les deux.","Je veux juste passer du temps avec toi.","On pourrait se faire une petite sortie bientôt ?","J'ai envie de te voir, même si on ne fait rien de spécial."],
+  oui:["Ouiiii ! Tu me rends trop heureuse.","Bien sûr mon cœur !","J'ai tellement hâte de te voir.","Je vais tout faire pour être disponible.","Merci d'avoir pensé à moi.","Je veux déjà être avec toi 🥺"],
+  fleurs:["Bébééé ! Elles sont magnifiques !","Tu m'aimes trop, je vais pleurer 🥹","Je suis tellement heureuse !","Je vais les garder précieusement.","Merci mon amour, tu es {p:incroyable}.","Je ne veux même plus les laisser faner."],
+  neglige:["Tu es moins {p:présent·e} avec moi ces derniers temps.","J'ai l'impression que je te manque moins qu'avant.","Pourquoi tu ne prends plus autant de mes nouvelles ?","J'aimerais que tu me rassures un peu.","Je ne veux pas avoir l'impression de courir après ton attention.","J'ai besoin de sentir que tu tiens toujours à moi."],
+  avenir:["J'aimerais qu'on vive ensemble un jour.","Je veux qu'on continue à se choisir chaque jour.","J'aimerais qu'on voyage tous les deux.","J'espère qu'on restera aussi amoureux avec le temps.","Je rêve d'une petite vie à deux."]},
+ reservee:{n:'La réservée',
+  matin:["Salut, tu vas bien ?","Coucou, bien dormi ?","Bonjour, j'espère que tu vas bien.","Hey, contente de te lire.","Coucou toi.","Ça va ce matin ?"],
+  nuit:["Bonne nuit, dors bien.","Repose-toi bien.","À demain ❤️","Bonne nuit, prends soin de toi.","Fais de beaux rêves.","Bisous."],
+  oubli:["Tu ne m'as pas écrit hier soir.","Tu devais être {p:fatigué·e}.","Ça fait quelques jours qu'on ne se parle plus le soir.","J'aimais bien nos petites discussions avant de dormir.","Tu pourrais m'écrire quand tu as un moment."],
+  manque:["Toi aussi.","Ça me ferait plaisir de te revoir.","J'aimerais bien passer un moment avec toi.","C'est gentil de me le dire.","Je pense à toi aussi.","J'ai hâte de te revoir."],
+  compl:["Merci.","C'est gentil.","Tu es {p:adorable}.","Je ne sais pas quoi dire.","Ça me touche.","Toi aussi, tu es [beau|belle|magnifique]."],
+  envie:["J'aimerais bien qu'on se promène un de ces jours.","Ça fait longtemps que je ne suis pas allée à la plage.","J'aimerais bien découvrir cet endroit.","Ça pourrait être agréable d'y aller ensemble.","J'aurais aimé partager ce moment avec toi.","On pourrait se voir quand tu seras disponible."],
+  oui:["Oui, pourquoi pas.","Avec plaisir.","Ça me ferait plaisir.","Je pense que je serai disponible.","Bonne idée.","Oui, j'aimerais bien."],
+  fleurs:["Merci, elles sont jolies.","C'est gentil d'avoir pensé à moi.","Je ne m'y attendais pas.","Ça me touche.","Je vais les garder dans ma chambre.","Merci, c'est une belle attention."],
+  neglige:["Je trouve qu'on se voit moins.","Tu as l'air {p:occupé·e} ces derniers temps.","J'aimerais bien qu'on passe davantage de temps ensemble.","Je ne te demande pas d'être constamment disponible.","J'aimerais simplement que tu me montres que tu tiens à moi.","Je préfère te dire ce que je ressens plutôt que de garder ça pour moi."],
+  avenir:["J'aimerais avoir une vie stable.","Je voudrais un travail qui me plaît.","J'aimerais voyager tranquillement.","Je veux avoir mon propre chez-moi.","J'aimerais construire quelque chose de durable avec quelqu'un en qui j'ai confiance."]}};
+/* profil et préférence de chaque fille (le profil = tendance générale, la préférence = ce qui la rend vraiment heureuse) */
+const GF_OF={ines:['attachee','messages'],maelle:['sociable','cadeaux'],jade:['reservee','surprises'],kenza:['romantique','fleurs'],eva:['timide','compliments'],noemie:['independante','surprises'],jessica:['serieuse','sorties'],meisha:['taquine','fleurs'],anais:['sociable','sorties']};
+const GF_PREFS=['fleurs','sorties','messages','compliments','cadeaux','surprises'];
+const gfProf=id=>(GF_OF[id]||[Object.keys(GF_PROF)[hash(id)%8]])[0],gfPref=id=>(GF_OF[id]||[0,GF_PREFS[hash(id+'p')%6]])[1];
+/* jours sans cette attention avant qu'elle le ressente (bonjour, bonne nuit, compliment, sortie, geste, mot tendre) et seuils des étapes 1 → 5 */
+const GF_T={romantique:{cp:4,gest:4,aff:3},independante:{gm:6,gn:6,aff:7,out:7},sociable:{out:5},attachee:{gm:2,gn:2,aff:2},reservee:{gm:5,gn:5,cp:8}},GF_T0={gm:3,gn:3,cp:6,out:8,gest:6,aff:4};
+const GF_ST={timide:[4,6,7,9,11],attachee:[1,3,5,8,10]},GF_ST0=[2,4,6,8,10];
+/* une phrase de son profil, au bon genre pour le joueur, avec son surnom à elle */
+function gfL(id,k){const s=me().sexe==='f'?1:me().sexe==='m'?0:2,pn=petName(id);
+ return GF_PROF[gfProf(id)][k].map(x=>x.replace(/\[([^\]|]+)\|([^\]|]+)(?:\|([^\]]+))?\]/g,(_,a,b,c)=>s===0?a:s===1?b:(c||b)).replace(/(?<!\p{L})(mon cœur|mon amour|ma chérie|ma belle|[Bb]ébé)(?!\p{L})/gu,w=>/^[A-Z]/.test(w)?pn.replace(/^./,ch=>ch.toUpperCase()):pn))}
 const GF_TENDRE=["Tu sais que je tiens énormément à toi ?","Je suis bien quand je suis avec toi ❤️","Tu me rends heureuse.","J'aime nos petits moments ensemble.","J'aimerais te faire un câlin là maintenant.","Tu es {p:important·e} pour moi.","J'espère que tu sais à quel point je t'aime.","J'aime quand tu prends soin de moi.","Je me sens bien à tes côtés."];
-const GF_ETAPE=[null,["Tu es un peu {p:distant·e} ces derniers temps, non ?","J'ai l'impression qu'on se parle moins.","Tu ne fais plus autant attention à moi qu'avant."],
- ["J'aimerais que tu prennes un peu plus d'initiatives.","C'est toujours moi qui dois réclamer ton attention ?","J'aimerais que tu me proposes des sorties de temps en temps.","J'ai besoin de sentir que tu as envie d'être avec moi."],
- ["J'ai l'impression que notre relation passe après tout le reste.","Je ne veux pas avoir à réclamer constamment de l'attention.","J'ai besoin de plus d'efforts dans cette relation.","Je commence à me demander si tu tiens toujours autant à moi."]];
+const GF_LASSE=["J'ai l'impression que notre relation passe après tout le reste.","Je ne veux pas avoir à réclamer constamment de l'attention.","J'ai besoin de plus d'efforts dans cette relation.","Je commence à me demander si tu tiens toujours autant à moi."];
+const GF_SERIEUX=["Il faut qu'on parle sérieusement. Je ne me sens plus assez aimée dans cette relation.","Je vais être honnête : je ne me sens plus vraiment considérée. Ça ne peut pas continuer comme ça.","J'ai besoin qu'on parle. Je t'ai dit plusieurs fois ce qui me manquait, et j'ai l'impression de ne pas compter pour toi.","Je tiens à toi, mais je ne me sens plus aimée comme avant. Si rien ne change, je ne sais pas si on va continuer."];
 const GF_FIN=["Je crois qu'on ne recherche plus la même chose.","Je ne me sens plus vraiment aimée dans cette relation.","J'ai essayé de t'expliquer ce qui me manquait, mais rien ne change.","Je pense qu'il vaut mieux qu'on s'arrête là."];
 /* ce que le joueur fait pour elle (messages, gestes, sorties) */
-function gfNote(id,k){const c=pcInit();if(!c||c.id!==id)return;gfInit(c);c[k]=G.day;if(k==='out'){if(c.wish){c.wish=null;c.wIgn=Math.max(0,c.wIgn-1)}}}
+function gfNote(id,k){const c=pcInit();if(!c||c.id!==id)return;gfInit(c);c[k]=G.day;if(['fl','gift','sur'].includes(k))c.gest=G.day;const pf=gfOf(id)&&gfPref(id);if(pf&&({fl:'fleurs',gift:'cadeaux',sur:'surprises',out:'sorties',cp:'compliments',gm:'messages',gn:'messages',aff:'messages'})[k]===pf&&!c.care[G.day+'pf'+k]){c.care[G.day+'pf'+k]=1;c.h=clamp(c.h+4,0,100)}if(k==='out'){if(c.wish){c.wish=null;c.wIgn=Math.max(0,c.wIgn-1)}}}
 function gfHear(id,text){if(G.partner!==id)return;const c=pcInit();if(!c)return;gfInit(c);const t=text.toLowerCase().replace(/[’`]/g,"'");
- if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60){c.gm=G.day;pcCare(2,'gm')}
- if(/(bonne nuit|dors bien|fais de beaux r[eê]ves|je vais (dormir|me coucher)|bonne soirée et bonne nuit)/.test(t)){c.gn=G.day;pcCare(2,'gn')}
- if(COMPL_RE.test(t)){c.cp=G.day;pcCare(3,'cp')}
- if(/(je t'aime|tu me manques|je pense à toi|je pense a toi|je tiens à toi|je tiens a toi|t'es (tout|toute) pour moi|tu comptes pour moi|bisou|câlin|calin|❤|😘|🥰)/.test(t)){c.aff=G.day;pcCare(2,'aff')}
+ if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60){gfNote(id,'gm');pcCare(2,'gm')}
+ if(/(bonne nuit|dors bien|fais de beaux r[eê]ves|je vais (dormir|me coucher)|bonne soirée et bonne nuit)/.test(t)){gfNote(id,'gn');pcCare(2,'gn')}
+ if(COMPL_RE.test(t)){gfNote(id,'cp');pcCare(3,'cp')}
+ if(/(je t'aime|tu me manques|je pense à toi|je pense a toi|je tiens à toi|je tiens a toi|t'es (tout|toute) pour moi|tu comptes pour moi|bisou|câlin|calin|❤|😘|🥰)/.test(t)){gfNote(id,'aff');pcCare(2,'aff')}
  if(SORTIE_RE.test(t)&&!STOP_OUT_RE.test(t)){gfNote(id,'out');pcCare(5,'out')}}
 /* chaque matin : ses envies ignorées, les attentions qui manquent, les étapes jusqu'à la rupture */
 function gfDay(){const c=pcInit();if(!c||!gfOf(c.id))return false;gfInit(c);const id=c.id,d=G.day;
  if(c.wish&&d-c.wish.day>=3){c.wish=null;c.wIgn++;c.h=clamp(c.h-4,0,100)}
  if(d-(G.pday!=null?G.pday:d)<4)return false;
- const miss=[d-c.gm>3,d-c.gn>3,d-c.cp>6,d-c.out>8||c.wIgn>=2,d-c.gest>6,d-Math.max(c.aff,c.cp,c.gest)>4].filter(Boolean).length;
+ const pr=gfProf(id),T=Object.assign({},GF_T0,GF_T[pr]||{}),S=GF_ST[pr]||GF_ST0,pf=gfPref(id);
+ const pmiss=pf==='fleurs'?d-c.fl>10:pf==='cadeaux'?d-c.gift>10:pf==='surprises'?d-c.sur>12:pf==='sorties'?d-c.out>T.out:pf==='compliments'?d-c.cp>T.cp:d-Math.min(c.gm,c.gn)>T.gm;
+ const miss=[d-c.gm>T.gm,d-c.gn>T.gn,d-c.cp>T.cp,d-c.out>T.out||c.wIgn>=2,d-c.gest>T.gest,d-Math.max(c.aff,c.cp,c.gest)>T.aff].filter(Boolean).length+(pmiss?1:0);
  if(miss>=3)c.ng++;else if(miss<=1)c.ng=Math.max(0,c.ng-2);
- const st=c.ng>=9?4:c.ng>=6?3:c.ng>=4?2:c.ng>=2?1:0;
- if(st>c.stg&&st<4){c.stgMsg=st;c.h=clamp(c.h-3*st,0,100)}
+ const st=c.ng>=S[4]?5:c.ng>=S[3]?4:c.ng>=S[2]?3:c.ng>=S[1]?2:c.ng>=S[0]?1:0;
+ if(st>c.stg&&st<5){c.stgMsg=st;c.h=clamp(c.h-3*st,0,100)}
  if(st===0&&c.stg>=2)c.stgMsg=-1;/* tu as fait des efforts : elle le remarque */
  c.stg=st;
  /* la rupture n'est pas automatique : elle dépend de la durée, de son amour (h) et de tes efforts récents */
- if(st===4&&c.h<55&&Math.random()<clamp((c.ng-8)*.12+(55-c.h)/100-(miss<=2?.15:0),0,.8)){pushMsg(id,'them',genderize(pickR(GF_FIN),id));breakUp(id,1,1);G.pc=null;return true}
+ if(st===5&&c.h<55&&Math.random()<clamp((c.ng-S[4]+1)*.12+(55-c.h)/100-(miss<=2?.15:0),0,.8)){pushMsg(id,'them',genderize(pickR(GF_FIN),id));breakUp(id,1,1);G.pc=null;return true}
  return false}
 /* dans la journée : message d'étape, remarque sur la bonne nuit, envie de sortie, mot tendre */
 function gfTick(id,say,h,ph,done,set){const c=gfInit(pcInit()),d=G.day;
  if(c.stgMsg&&h>=12&&h<=21&&ph.type!=='cours'){const st=c.stgMsg;c.stgMsg=0;
   if(st<0){say(pickR(["J'aime quand tu prends soin de moi.","Je me sens bien à tes côtés.","Tu me rends heureuse."]));return true}
-  say(pickR(GF_ETAPE[st]),{mq:{k:'pneg',o:['Pardon, je vais faire plus attention ❤️','On se voit ce week-end ? Rien que nous deux ❤️',P('Je suis juste débordé·e avec les cours'),P('T\'es trop collant·e')],d:{}}});c.ev=d;return true}
- if(h===22&&!done('nr')&&d-c.gn>=3&&d-(G.pday??d)>=3&&d-(c.gnR??-9)>=3&&Math.random()<(d-c.gn>=4?1:.6)){set('nr');c.gnR=d;c.h=clamp(c.h-2,0,100);say(pickR(GF_NUITR));return true}
+  const N=gfL(id,'neglige'),h2=Math.ceil(N.length/2),L=st===1?N.slice(0,h2):st===2?N.slice(h2):st===3?GF_LASSE:GF_SERIEUX;
+  say(pickR(L),{mq:{k:'pneg',o:['Pardon, je vais faire plus attention ❤️','On se voit ce week-end ? Rien que nous deux ❤️',P('Je suis juste débordé·e avec les cours'),P('T\'es trop collant·e')],d:{}}});c.ev=d;return true}
+ {const pr=gfProf(id),g0=pr==='attachee'?2:pr==='independante'||pr==='reservee'?4:3,pp=pr==='independante'||pr==='reservee'?.4:pr==='timide'?.5:.7;
+ if(h===22&&!done('nr')&&d-c.gn>=g0&&d-(G.pday??d)>=g0&&d-(c.gnR??-9)>=3&&Math.random()<(d-c.gn>=g0+1?Math.min(1,pp+.3):pp)){set('nr');c.gnR=d;c.h=clamp(c.h-2,0,100);say(pickR(gfL(id,'oubli')));return true}}
  if(ph.type==='cours')return true;
- if(!c.wish&&h>=12&&h<=20&&d-c.out>=3&&d-(c.wishD??-9)>=4&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.08){c.wish={day:d};c.wishD=d;say(pickR(GF_ENVIE));return true}
- if(c.h>=55&&!c.stg&&h>=12&&h<=21&&!done('td')&&Math.random()<.04){set('td');say(pickR(GF_TENDRE));return true}
- return false}
+ const pw=({sociable:.12,romantique:.1,attachee:.1,independante:.05,reservee:.05})[gfProf(id)]||.08;
+ if(!c.wish&&h>=12&&h<=20&&d-c.out>=3&&d-(c.wishD??-9)>=4&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<pw){c.wish={day:d};c.wishD=d;say(pickR(gfL(id,'envie')));return true}
+ if(c.h>=55&&!c.stg&&h>=12&&h<=21&&!done('td')&&Math.random()<(gfProf(id)==='reservee'?.015:gfProf(id)==='attachee'?.06:.04)){set('td');say(pickR(GF_TENDRE));return true}
+ /* lassée (étape 3 et plus) : elle s'investit moins, plus d'appels ni de cadeaux */
+ return c.stg>=3}
 const pcTxt=h=>h>=80?'Fusionnel 💞':h>=60?'Ça va bien 😊':h>=40?'Un peu tendu 😕':h>=20?'Ça va mal 😣':'Au bord de la rupture 💔';
 const capF=s=>s.replace(/^./,c=>c.toUpperCase());
 /* chaque matin */
@@ -3983,7 +4082,7 @@ function pcDay(){const c=pcInit();if(!c)return;const id=c.id,gap=G.day-c.last;if
  if(!c.tent&&c.h<45&&Math.random()<.12){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y)&&!coupleOf(y));if(L.length)c.tent=pickR(L)}
  if(c.tent&&c.h>=70&&Math.random()<.3)c.tent=null;
  c.low=c.h<10?c.low+1:0;
- if((c.low>=2||c.tent&&c.h<25&&Math.random()<.15)&&ltOf(id)!=='distant'&&(!gfOf(id)||c.stg>=4))pcLeave(id)}
+ if((c.low>=2||c.tent&&c.h<25&&Math.random()<.15)&&ltOf(id)!=='distant'&&(!gfOf(id)||c.stg>=5))pcLeave(id)}
 /* il ou elle te quitte */
 function pcLeave(id){const c=G.pc,y=c&&c.tent;pushMsg(id,'them',genderize(pickR(!y&&gfOf(id)?GF_FIN:y?[`Faut que je te dise un truc… je crois que je ressens quelque chose pour ${CNAME(y)}. Je préfère arrêter avant de te faire plus de mal 💔`]:["Faut qu'on parle… je crois que c'est mieux qu'on arrête. Ça marche plus entre nous 💔","Je t'aime bien, mais je suis plus heureux·se avec toi… on arrête là 💔","J'ai beaucoup réfléchi… je crois qu'on devrait se séparer. Pardon 💔"]),id));
  breakUp(id,1,1);G.pc=null;if(y&&!coupleOf(y)&&crCan(y,id))setTimeout(()=>{if(!coupleOf(id)&&!coupleOf(y))formCouple(id,y,'tent')},10)}
@@ -6036,8 +6135,8 @@ function romAct(id,a){const ph=phase(),k=ph.key+id,r=G.rel[id],f=FICHES[id],V=VO
  if(a==='declarer'){const d=declareTo(id);romOut(id,d.line,d.ch);if(d.ok)setTimeout(()=>openPerson(id),1600);checkObjectives();saveG();drawHUD();return}
  G.done[k+'ro'+a]=1;
  if(mine){pcCare(a==='fleurs'||a==='surprise'?5:3,'ro'+a);gfNote(id,'gest')}
- if(mine){if(a==='fleurs'){da=2;dl=6;line=pickR(gfOf(id)?["Des fleurs ? Pour moi ?? 🥹💐","Elles sont magnifiques… merci mon cœur ❤️","Personne ne m'offre jamais de fleurs… t'es {p:adorable} 🥰"]:["Des fleurs ? 😳 Merci… ça me touche ❤️","T'es trop mignon·ne 🥹💐"])}
-  else if(a==='surprise'){da=3;dl=7;line=pickR(["Attends… tu as préparé tout ça pour moi ?? 😭❤️","J'en reviens pas… merci, vraiment 🥹","T'es incroyable, tu le sais ? 🥰"])}
+ if(mine){if(a==='fleurs'){da=2;dl=6;gfNote(id,'fl');line=pickR(gfOf(id)?gfL(id,'fleurs'):["Des fleurs ? 😳 Merci… ça me touche ❤️","T'es trop mignon·ne 🥹💐"])}
+  else if(a==='surprise'){da=3;dl=7;gfNote(id,'sur');line=pickR(["Attends… tu as préparé tout ça pour moi ?? 😭❤️","J'en reviens pas… merci, vraiment 🥹","T'es incroyable, tu le sais ? 🥰"])}
   else if(a==='calin'){da=3;dl=4;line=pickR(["*se blottit contre toi* 🥹","J'avais besoin de ça 💕","Reste encore un peu…"])}
   else if(a==='main'){da=2;dl=4;line=pickR(["*serre ta main et sourit*","On marche comme ça jusqu'en cours ? 🥰","*entrelace ses doigts aux tiens*"])}
   else{da=2;dl=6;line=pickR(["*rougit* Pas devant tout le monde 🙈… encore un ?","😘❤️","T'es trop mignon·ne quand tu fais ça"]);if(Math.random()<.25)fPotins(`on a vu ${myHandle()} et ${WHO[id].handle} s'embrasser près des casiers 😳💞`)}}
@@ -6054,12 +6153,13 @@ function giftSheet(id,msg){const done=G.done[G.day+'gift'+id];
  +(msg?`<div class="card felt"><p style="margin:0">${msg}</p></div>`:'')
  +(done?`<p class="muted">Un cadeau par jour et par personne. Reviens demain 😉</p>`:`<div class="choices">${giftsFor(id).map(x=>`<button class="choice" type="button" data-gift="${x.k}" data-id="${id}" ${GEMS_ON&&x.g>G.gems?'disabled':''}>${esc(x.n)}${GEMS_ON?`<small class="t-pos">${x.g?x.g+' gemmes':'gratuit'}</small>`:''}</button>`).join('')}</div>`)
  +`<div class="row"><button class="gbtn ghost" type="button" data-pback="${id}">Retour</button></div>`}
-function giveGift(id,gk){if(G.done[G.day+'gift'+id])return;if(G.partner===id){pcCare(6,'gift');gfNote(id,'gest')}const x=giftsFor(id).find(g=>g.k===gk);if(!x||GEMS_ON&&x.g>G.gems)return;const r=G.rel[id],t=takenBy(id),likes=npcLikesMe(id),mine=G.partner===id;
+function giveGift(id,gk){if(G.done[G.day+'gift'+id])return;if(G.partner===id){pcCare(6,'gift');gfNote(id,'gest');gfNote(id,gk==='hibiscus'?'fl':'gift')}const x=giftsFor(id).find(g=>g.k===gk);if(!x||GEMS_ON&&x.g>G.gems)return;const r=G.rel[id],t=takenBy(id),likes=npcLikesMe(id),mine=G.partner===id;
  if(GEMS_ON)G.gems-=x.g;G.done[G.day+'gift'+id]=1;let da=x.da,dl=x.dl,line;
  if(t){dl=0;da=Math.max(0,da-1);line=`C'est adorable… mais je suis avec ${WHO[t].name}, je ne peux pas accepter ça comme ça 😕`}
  else if(!likes){dl=0;da+=1;line=pickR(["Oh, merci ! C'est trop gentil… en ami·e, hein ? 😅","Trop mignon, merci 😊"])}
  else if(x.need&&r.amour<x.need&&!mine){dl=2;line="Une lettre d'amour ?? 😳 Je… je ne sais pas quoi dire. Je la garde."}
  else line=pickR(mine?["T'es le ou la meilleur·e 🥹❤️","Je vais le garder pour toujours 💕","Tu me gâtes trop…"]:["Pour moi ?? 🥹 Merci…","Je rougis là, arrête 🙈💕","Personne ne m'avait jamais offert ça…"]);
+ if(gk==='hibiscus'&&gfOf(id))line=pickR(gfL(id,'fleurs'));
  if(gk==='fav'&&!t)line=`Mais comment tu savais que j'adore ${FAV[id]?FAV[id].plat:'ça'} ?? 😍`;
  const ch=relChange(id,da,dl),sf=seenFlirt(id);if(G.partner&&G.partner!==id&&!sf&&Math.random()<.3){fPotins(`${myHandle()} a offert un cadeau à ${WHO[id].handle}… et ce n'est pas son ou sa partenaire 👀`);jealous(id)}
  note(`Cadeau pour ${WHO[id].name} : ${x.n}${ch?' · '+ch.split(' : ')[1]:''}`);saveG();drawHUD();
@@ -6076,7 +6176,7 @@ function proposeDate(id,spot){if(G.done[G.day+'rdv'+id])return;G.done[G.day+'rdv
   let day=G.day,hour=18;if(ph.type!=='weekend'&&G.min>=16*60||G.min>=17*60+30){day=G.day+1;hour=wdOf(day)>=5||!schoolDay(day)?15:18}
   const pl={id:'pl'+Date.now()+Math.floor(Math.random()*999),by:id,day,hour,place:spot,status:'accepted',date:true};G.plans.push(pl);
   if(mine){gfNote(id,'out');gfNote(id,'gest');pcCare(6,'out')}
-  line=pickR(gfOf(id)?GF_OUI:["Oui !! J'ai trop hâte 🥹💕","Un vrai rendez-vous ? Avec toi ? Oui 😳❤️","Carrément. Je mets ma plus belle tenue 😏"])+` · ${PLACE_OUT[spot]} ${planWhen(pl)}`;ch=relChange(id,1,3);note(`💘 Rendez-vous avec ${WHO[id].name} ${PLACE_OUT[spot]} ${planWhen(pl)}`);
+  line=pickR(gfOf(id)?gfL(id,'oui'):["Oui !! J'ai trop hâte 🥹💕","Un vrai rendez-vous ? Avec toi ? Oui 😳❤️","Carrément. Je mets ma plus belle tenue 😏"])+` · ${PLACE_OUT[spot]} ${planWhen(pl)}`;ch=relChange(id,1,3);note(`💘 Rendez-vous avec ${WHO[id].name} ${PLACE_OUT[spot]} ${planWhen(pl)}`);
   if(G.partner&&!mine)jealous(id)}
  else{line=t?`Je ne peux pas… je suis avec ${WHO[t].name}.`:!npcLikesMe(id)?pickR(["Un rendez-vous… en ami·e alors ? Non, désolé·e, je préfère pas 😅","Je t'adore, mais pas comme ça…"]):pickR(["C'est un peu tôt pour moi… 🙈","Pas cette fois, mais redemande-moi 😉","Je… je ne suis pas prêt·e"]);ch=relChange(id,-1,t||!npcLikesMe(id)?-4:-1)}
  saveG();drawHUD();openSheet(rdvSheet(id,`<b>${WHO[id].name} :</b> « ${esc(genderize(line,id))} »${ch?`<br><small class="muted">${esc(ch)}</small>`:''}`))}
