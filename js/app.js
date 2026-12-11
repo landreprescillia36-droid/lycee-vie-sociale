@@ -4023,9 +4023,11 @@ const GF_PROF={
   neglige:["Je trouve qu'on se voit moins.","Tu as l'air {p:occupé·e} ces derniers temps.","J'aimerais bien qu'on passe davantage de temps ensemble.","Je ne te demande pas d'être constamment disponible.","J'aimerais simplement que tu me montres que tu tiens à moi.","Je préfère te dire ce que je ressens plutôt que de garder ça pour moi."],
   avenir:["J'aimerais avoir une vie stable.","Je voudrais un travail qui me plaît.","J'aimerais voyager tranquillement.","Je veux avoir mon propre chez-moi.","J'aimerais construire quelque chose de durable avec quelqu'un en qui j'ai confiance."]}};
 /* profil et préférence de chaque fille (le profil = tendance générale, la préférence = ce qui la rend vraiment heureuse) */
-const GF_OF={ines:['attachee','messages'],maelle:['sociable','cadeaux'],jade:['reservee','surprises'],kenza:['romantique','fleurs'],eva:['timide','compliments'],noemie:['independante','surprises'],jessica:['serieuse','sorties'],meisha:['taquine','fleurs'],anais:['sociable','sorties']};
 const GF_PREFS=['fleurs','sorties','messages','compliments','cadeaux','surprises'];
-const gfProf=id=>(GF_OF[id]||[Object.keys(GF_PROF)[hash(id)%8]])[0],gfPref=id=>(GF_OF[id]||[0,GF_PREFS[hash(id+'p')%6]])[1];
+/* tirés au sort à chaque partie (G.gfp) : les 8 profils sont répartis entre les filles, la préférence est libre */
+function gfAssign(id){G.gfp=G.gfp||{};if(!G.gfp[id]){const girls=NPCS.map(n=>n.id).filter(x=>FICHES[x]&&FICHES[x].g==='f'&&!G.gfp[x]),P=Object.keys(GF_PROF).sort(()=>Math.random()-.5),used=Object.values(G.gfp).map(v=>v[0]);
+ let free=P.filter(k=>!used.includes(k));girls.sort(()=>Math.random()-.5).forEach(x=>{if(!free.length)free=P.slice();G.gfp[x]=[free.shift(),pickR(GF_PREFS)]});if(!G.gfp[id])G.gfp[id]=[pickR(P),pickR(GF_PREFS)]}return G.gfp[id]}
+const gfProf=id=>gfAssign(id)[0],gfPref=id=>gfAssign(id)[1];
 /* jours sans cette attention avant qu'elle le ressente (bonjour, bonne nuit, compliment, sortie, geste, mot tendre) et seuils des étapes 1 → 5 */
 const GF_T={romantique:{cp:4,gest:4,aff:3},independante:{gm:6,gn:6,aff:7,out:7},sociable:{out:5},attachee:{gm:2,gn:2,aff:2},reservee:{gm:5,gn:5,cp:8}},GF_T0={gm:3,gn:3,cp:6,out:8,gest:6,aff:4};
 const GF_ST={timide:[4,6,7,9,11],attachee:[1,3,5,8,10]},GF_ST0=[2,4,6,8,10];
