@@ -3146,12 +3146,24 @@ function smartLine(id,text,chan){
  const V=isFam(id)?R:VOICE[id];
  /* en couple : « bonne nuit », « bonjour », « tu me manques »… réponses douces */
  if(isNpc(id)&&isMine(id)){const pn=petName(id);
+  if(gfOf(id)){
+   if(/(bonne nuit|dors bien|je vais (dormir|me coucher)|fais de beaux r[eê]ves)/.test(t))return sty(id,fresh(GF_NUIT),'love');
+   if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60)return sty(id,fresh(GF_MATIN),'love');
+   if(/(tu me manques|tu m'as manqu|j'ai envie de te voir|hâte de te voir|hate de te voir)/.test(t))return sty(id,fresh(GF_MANQUE),'love');
+   if(PLAIS_RE.test(t))return sty(id,fresh(["Évidemment, sinon je serais pas avec toi 😘","Plus que tu ne crois ❤️","Tu poses vraiment la question ? 🥰"]),'love');
+   if(COMPL_RE.test(t))return sty(id,fresh(GF_COMPL()),'love');
+   if(/(je t'aime|je tiens à toi|je tiens a toi|tu comptes pour moi|je suis bien avec toi)/.test(t))return sty(id,fresh(GF_TENDRE),'love');
+   if(/(dans (\d+|deux|trois|cinq|dix) ans|plus tard|ton avenir|notre avenir|ton futur|tu te vois|tu t'imagines?|après le bac|apres le bac|ton r[eê]ve|tu r[eê]ves de)/.test(t))return sty(id,fresh(GF_AVENIR),'love');
+   if(chan!=='talk'&&SORTIE_RE.test(text)&&!STOP_OUT_RE.test(t)&&/\?|on va|viens|ça te dit|ca te dit/.test(t))return sty(id,fresh(GF_OUI),'love')}
   if(/(bonne nuit|dors bien|je vais (dormir|me coucher)|fais de beaux r[eê]ves)/.test(t))return sty(id,fresh([`Bonne nuit ${pn} ❤️ fais de beaux rêves`,`Dors bien ${pn}, je pense à toi 🌙`,`Bonne nuit ${pn} 😘 vivement demain`,`Fais de beaux rêves… de moi 😏❤️`,`Bonne nuit ${pn}, je t'aime 🌙`,`Déjà ? Bon… dors bien, tu me manques déjà 🥺`,`Bisous ${pn}, repose-toi bien ❤️`,`Bonne nuit toi 🥰 à demain`,`Dors bien ${pn}, t'as été {p:parfait·e} aujourd'hui ❤️`]),'love');
   if(/^(bonjour|coucou|hello|salut|bien dormi|bon matin)\b/.test(t)&&G.min<11*60)return sty(id,fresh([`Bonjour ${pn} ☀️ bien dormi ?`,`Coucou ${pn} ❤️ j'ai rêvé de toi`,`Hey ${pn} 🥰 t'es déjà {p:réveillé·e} ?`,`Bonjour toi ❤️ ça fait plaisir de te lire dès le matin`,`Coucou ${pn} 😘 bonne journée à toi`,`Hey ! Je pensais justement à toi ☀️`,`Bonjour ${pn} 🥰 t'as bien dormi ?`]),'love');
   if(/(tu me manques|tu m'as manqu|j'ai envie de te voir|hâte de te voir|hate de te voir)/.test(t))return sty(id,fresh(["Toi aussi tu me manques… trop 🥺","J'ai trop envie de te voir aussi","On se voit vite, promis ❤️","Si tu savais à quel point tu me manques 🥹","Moi aussi… je compte les heures ❤️","Viens, on se voit ! J'en peux plus 🥺","T'es dans ma tête toute la journée, tu sais ?"]),'love');
-  if(/(t'es|tu es|t es) (trop |vraiment |tellement |si |super )?(beau|belle|mignon|mignonne|canon|magnifique|craquant|craquante|parfait|parfaite)/.test(t))return sty(id,fresh(["Arrête, tu vas me faire rougir 😳","C'est toi qui es {p:magnifique} ❤️","Venant de toi, ça me fait fondre 🥰","Pas autant que toi 😏❤️","Tu dis ça pour que je t'invite au resto ? 😂❤️","Ohh 🥹 t'es {p:adorable} quand tu dis ça","Je le prends, venant de {p:la plus belle personne} du lycée 😘"]),'love')}
+  if(PLAIS_RE.test(t))return sty(id,fresh(["Évidemment, sinon je serais pas avec toi 😘","Plus que tu ne crois ❤️"]),'love');
+  if(COMPL_RE.test(t))return sty(id,fresh(["Arrête, tu vas me faire rougir 😳","C'est toi qui es {p:magnifique} ❤️","Venant de toi, ça me fait fondre 🥰","Pas autant que toi 😏❤️","Tu dis ça pour que je t'invite au resto ? 😂❤️","Ohh 🥹 t'es {p:adorable} quand tu dis ça","Je le prends, venant de {p:la plus belle personne} du lycée 😘"]),'love')}
  /* compliment (pas en couple) */
- if(isNpc(id)&&/(t'es|tu es|t es) (trop |vraiment |tellement |si |super )?(beau|belle|mignon|mignonne|canon|magnifique|craquant|craquante)/.test(t)){const am=G.rel[id].amour;return sty(id,fresh(am>=40?["Arrête, je vais rougir 😳","Toi aussi tu sais 😏","Ohh… merci 🥹","Tu me fais rougir là 😳","Je savais que t'allais craquer 😏"]:["Haha merci 😅","C'est gentil !","Oh, merci 😊","Ah bon ? Merci 😄","Ça fait plaisir, merci !"]),'happy')}
+ if(isNpc(id)&&!isMine(id)&&PLAIS_RE.test(t)&&!/(il|elle) te pla/.test(t)){const am=G.rel[id].amour,lk=npcLikesMe(id),tk=takenBy(id);return sty(id,fresh(tk?[`Je suis avec ${WHO[tk].name}, tu sais 😅`,`Tu sais bien que je suis en couple 😅`]:lk&&am>=50?["Peut-être bien… 🙈","Tu veux vraiment savoir ? … oui 😳","Ça se voit tant que ça ? 🙈"]:lk&&am>=20?["Hmm… à toi de le découvrir 😏","Peut-être… on verra 😳","Pourquoi tu demandes ça ? 👀"]:["T'es {p:sympa}, mais… pas comme ça 😅","Je t'aime bien, mais en ami·e 🙂","Euh… je te vois plutôt comme un·e ami·e 😅"]),lk&&am>=20?'love':'neutral')}
+ if(isNpc(id)&&!isMine(id)&&/tu me plais/.test(t)){const am=G.rel[id].amour,lk=npcLikesMe(id),tk=takenBy(id);return sty(id,fresh(tk?[`C'est gentil… mais je suis avec ${WHO[tk].name}.`]:lk&&am>=40?["Toi aussi tu me plais… 🙈","Sérieux ? Moi aussi 😳❤️","J'osais pas te le dire… moi aussi 🥹"]:lk?["Ah bon ? 😳 Je… je sais pas quoi dire","Oh… ça me touche 🙈 laisse-moi un peu de temps"]:["Oh… je t'apprécie beaucoup, mais en ami·e 😅","C'est gentil… mais je ressens pas la même chose, désolé·e"]))}
+ if(isNpc(id)&&COMPL_RE.test(t)){const am=G.rel[id].amour;return sty(id,fresh(am>=40?["Arrête, je vais rougir 😳","Toi aussi tu sais 😏","Ohh… merci 🥹","Tu me fais rougir là 😳","Je savais que t'allais craquer 😏"]:["Haha merci 😅","C'est gentil !","Oh, merci 😊","Ah bon ? Merci 😄","Ça fait plaisir, merci !"]),'happy')}
  /* « tu lui plais », « elle a dit que tu lui plais » : la personne réagit à la nouvelle */
  if(isNpc(id)&&/(tu (lui|le|la) plai[st]|elle (t'aime|te kiffe|te trouve (beau|mignon))|il (t'aime|te kiffe|te trouve (beau|belle|mignon|mignonne))|t'as (une|ta) chance|t'as une touche)/.test(t))return sty(id,fresh(["Sérieux ?! Elle a dit ça ? 😳","Attends… t'es {p:sûr·e} ? 😳","Arrête, tu me fais marcher 😂 … c'est vrai ?","Ohh… ça me fait plaisir, j'avoue 🥹","Non… elle a vraiment dit ça ? Raconte-moi tout 👀","Tu me donnes de l'espoir là 😳","Ok… maintenant je stresse 😅 Je fais quoi ?"].map(x=>/Elle a dit/.test(x)&&(FICHES[id]||{}).o!=='hetero'?x.replace('Elle a','On t\'a'):x)),'happy');
  /* l'avenir : « tu t'imagines où dans 5 ans ? », « tu veux faire quoi plus tard ? » */
@@ -3605,7 +3617,7 @@ const proposalText=(id,pl)=>{if(isMine(id))return genderize(pickR([`J'aimerais q
 async function sendChat(text){
  text=(text||'').trim();if(!text||!chat||busyId)return;const id=chat.id;
  if(G.partner===id)pcCare(2,'msg');if(isNpc(id)){phInit();G.knows[id]=1}/* tu lui écris : il ou elle a ton numéro, sa réponse arrive */
- pushMsg(id,'me',text);bdayWish(id,text);needUp('soc',isFam(id)?2:3);G.st.msgs++;if(isFam(id))G.st.famTalks++;
+ pushMsg(id,'me',text);gfHear(id,text);bdayWish(id,text);needUp('soc',isFam(id)?2:3);G.st.msgs++;if(isFam(id))G.st.famTalks++;
  if(isNpc(id)&&ltSilent(id)){saveG();drawChatMsgs();setTimeout(()=>toast(`${WHO[id].name} a vu ton message`),1200);return}
  busyId=id;drawChatMsgs();
  let out=null;const li=isNpc(id)?loveIntent(id,text):null;
@@ -3849,13 +3861,15 @@ function partnerTick(){
  const seen=new Set((G.threads[id]||[]).slice(-40).map(m=>m.text)),pickR=L=>{const f=L.filter(x=>!seen.has(genderize(x,id)));return (f.length?f:L)[Math.floor(Math.random()*(f.length||L.length))]};/* pas deux fois la même phrase de suite */
  const say=(txt,ex)=>{pushMsg(id,'them',genderize(txt,id),ex);G.lastPing[id]=d*1440+G.min};
  pcEvents();if(!G.partner||ltMuted(id))return;const pc=pcInit();if(pc&&(pc.cold>=d||pc.ev===d||pc.h<30&&Math.random()<.6))return;/* fâché·e ou en froid : pas de mots doux */
+ /* une fille n'envoie ni bonjour ni bonne nuit d'elle-même, ne fixe pas de rendez-vous : elle dit ses envies (cahier de Prescillia) */
+ if(gfOf(id)){if(gfTick(id,say,h,ph,done,set))return}
  /* le matin : « bien dormi ? » ; le soir : « bonne nuit » */
- if(h>=7&&h<=9&&!done('m')&&!ptMuted(id,'m')&&Math.random()<(h===9?1:.5)){set('m');say(pickR(PT_MATIN(pn)));return}
- if(h===22&&!done('n')&&!ptMuted(id,'n')){set('n');say(pickR(PT_SOIR(pn)));return}
+ if(!gfOf(id)&&h>=7&&h<=9&&!done('m')&&!ptMuted(id,'m')&&Math.random()<(h===9?1:.5)){set('m');say(pickR(PT_MATIN(pn)));return}
+ if(!gfOf(id)&&h===22&&!done('n')&&!ptMuted(id,'n')){set('n');say(pickR(PT_SOIR(pn)));return}
  if(ph.type==='cours')return;
  /* rendez-vous du week-end : vendredi soir ou samedi / dimanche matin, une fois par week-end */
  const wk=d-wd;/* le lundi de la semaine : vendredi et week-end comptent ensemble */
- if((wd===4&&h>=17&&h<=20||we&&h>=9&&h<=12)&&G.ptRdv!==wk&&!ptMuted(id,'rdv')&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.45){G.ptRdv=wk;
+ if(!gfOf(id)&&(wd===4&&h>=17&&h<=20||we&&h>=9&&h<=12)&&G.ptRdv!==wk&&!ptMuted(id,'rdv')&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.45){G.ptRdv=wk;
   const sp=pickR(Object.keys(DATE_SPOTS)),lieu=PLACE_OUT[sp];
   if(wd===4){say(pickR([`Tu veux faire quoi ce week-end ${pn} ? J'ai envie qu'on passe du temps ensemble 🥰`,`J'aimerais qu'on aille ${lieu} ce week-end… quand tu seras libre ? ❤️`,`Ce week-end je suis tout·e à toi 😏 On va ${lieu} ?`,`J'ai une idée pour ce week-end : toi et moi, ${lieu} 🥰 T'es {p:libre} quand ?`,`Ça fait longtemps qu'on s'est pas fait un vrai rendez-vous… ${lieu} ce week-end ? ❤️`,`Réserve-moi un moment ce week-end ${pn} 😏 je t'emmène ${lieu}`,`Ce week-end, je veux te voir. ${lieu.replace(/^./,c=>c.toUpperCase())}, ça te dit ? 🥹`]),{mq:{k:'prdv',o:['Samedi 🥰','Dimanche ❤️','Pas ce week-end'],d:{sp,days:[d+1,d+2]}}});return}
   say(pickR([`J'ai envie de te voir, tu me manques… on va ${lieu} aujourd'hui ? 🥺`,`J'aimerais qu'on aille ${lieu} aujourd'hui, si t'es libre ❤️`,`${pn.replace(/^./,c=>c.toUpperCase())}, ça te dirait ${lieu} aujourd'hui ? Juste toi et moi 🥰`,`Il fait trop beau, viens on va ${lieu} ? ☀️❤️`,`Aujourd'hui je t'emmène ${lieu}, t'es {p:partant·e} ? 😏`,`Je m'ennuie sans toi… ${lieu} cet après-midi ? 🥹`,`T'as prévu quoi aujourd'hui ? Moi j'aimerais bien t'emmener ${lieu} 🥰`]),{mq:{k:'prdv',o:['Oui, avec plaisir 🥰','Une autre fois'],d:{sp,days:[d]}}});return}
@@ -3866,7 +3880,7 @@ function partnerTick(){
  if(h>=12&&h<=20&&d-(G.ptGift??-99)>=6&&!ptMuted(id,'gift')&&Math.random()<.12){G.ptGift=d;const [g,e]=pickR(PT_GIFTS);say(pickR([`Je t'ai pris un petit truc… ${g} ${e} Je te le donne demain 🥰`,`J'ai vu ${g} et j'ai pensé à toi ${e} C'est pour toi ❤️`,`Surprise ${e} ${g}, parce que je t'aime`,`Ferme les yeux… ${e} ${g} ! Pour toi ${pn} 🥰`,`J'ai un cadeau pour toi : ${g} ${e} Pas de raison, juste parce que c'est toi`,`Devine ce que je t'ai acheté ? ${g} ${e} J'espère que ça va te plaire 🥹`,`${e} ${g}… parce que tu le mérites ❤️`]));G.ptGot=G.ptGot||[];G.ptGot.push({id,g,e,day:d});relChange(id,0,1);needUp('fun',8);note(`🎁 ${WHO[id].name} t'a offert ${g}`);toast(`🎁 ${WHO[id].name} t'a offert ${g} ${e}`);return}
  if(ltHoney(id)&&h>=12&&h<=21&&!done('lb')&&!ptMuted(id,'mq')&&Math.random()<.2){set('lb');say(pickR(LT_HONEY(pn)));return}
  /* « tu me manques » */
- if(h>=12&&h<=21&&!done('mq')&&!ptMuted(id,'mq')&&d-(G.ptCall??-9)>0&&Math.random()<.06){set('mq');say(pickR(PT_MANQUE(pn)))}
+ if(!gfOf(id)&&h>=12&&h<=21&&!done('mq')&&!ptMuted(id,'mq')&&d-(G.ptCall??-9)>0&&Math.random()<.06){set('mq');say(pickR(PT_MANQUE(pn)))}
 }
 MQ_FX.pcall=(id,j)=>{if(j){return pickR(["D'accord, plus tard alors ❤️","Ok, je t'écris ce soir 😘","Pas de souci, appelle-moi quand tu peux 🥰","Ok… mais tu me dois un appel 😏"])}
  setTimeout(()=>{toast(`📞 ${WHO[id].name} t'appelle…`);closeSheet();setTimeout(()=>{note(`📞 ${WHO[id].name} t'a appelé·e`);openTalk(id,{call:1})},900)},1400);return pickR(["Je t'appelle 📞","Ça sonne 😄","J'arrive 📞❤️","Décroche vite 😘"])};
@@ -3909,18 +3923,69 @@ function formCouple(a,b,why){if(coupleOf(a)||coupleOf(b))return false;G.couples.
    tent = camarade qui le ou la tente (vraie rumeur possible), ev = dernier jour d'un souci (dispute, reproche, rumeur) */
 function pcInit(){const id=G.partner;if(!id||!isNpc(id))return null;if(!G.pc||G.pc.id!==id)G.pc={id,h:75,last:G.day,cold:-1,tent:null,ev:G.day-2,low:0,care:{}};return G.pc}
 function pcCare(n,k){const c=pcInit();if(!c)return;if(k){if(c.care[G.day+k])return;c.care[G.day+k]=1}ltNice(n);c.h=clamp(c.h+n,0,100);if(n>0)c.last=G.day}
+/* ---------- relation amoureuse avec une fille (cahier de Prescillia) : c'est surtout au joueur de prendre les initiatives ---------- */
+const gfOf=id=>!!G&&G.partner===id&&isNpc(id)&&!!FICHES[id]&&FICHES[id].g==='f';
+function gfInit(c){const d=G.pday!=null?G.pday:G.day;['gm','gn','cp','out','gest','aff'].forEach(k=>{if(c[k]==null)c[k]=d});if(c.wIgn==null)c.wIgn=0;if(c.ng==null)c.ng=0;if(c.stg==null)c.stg=0;return c}
+/* compliments : « t'es belle », « je te trouve belle », « tu es magnifique », « tu me plais », « t'as un beau sourire »… */
+const COMPL_RE=/((t'es|tu es|t es|t'étais|tu étais|je te trouve|que t'es|que tu es|tu restes)\s+(trop |vraiment |tellement |si |super |très |tres |hyper |grave |toujours |aussi )*(belle|beau|jolie|joli|mignonne|mignon|magnifique|canon|craquante|craquant|sublime|charmante|charmant|ravissante|splendide|sexy|bg|parfaite|parfait|adorable|élégante|elegante|la plus belle|le plus beau)(?![a-zà-ÿ])|tu me plais|t'es mon genre|tu es mon genre|t'as (de beaux|des beaux|un beau|un joli|de jolis|des jolis|un sourire|le plus beau)|(ton|ta|tes) (sourire|regard|yeux|cheveux|tenue|style)( \S+)? (est|sont|te va|te vont) (trop |vraiment |tellement |si |super )?(beau|beaux|belle|belles|magnifiques?|jolis?|jolies?|parfaite?s?|incroyables?)|t'es (trop )?(belle|beau|jolie|mignonne|magnifique) aujourd'hui)/;
+/* « je te plais ? », « et moi je te plais ? », « tu me trouves belle ? » */
+const PLAIS_RE=/(je te pla[iî][st]|tu me trouves (beau|belle|mignon|mignonne|joli|jolie|canon|attirant|attirante)|je suis ton genre|tu me kiffes|tu m'aimes bien|tu craques pour moi|t'as un crush sur moi|tu as un crush sur moi)/;
+const GF_MATIN=["Coucou ❤️ tu as bien dormi ?","Bonjour toi 🥰","Hey ! Ça me fait plaisir d'avoir de tes nouvelles.","Coucou, tu m'as manqué hier soir ❤️","Bonjour mon cœur 😘","Enfin {p:réveillé·e} ? 😂❤️","Coucouuu, j'espère que tu as bien dormi."];
+const GF_NUITR=["Tu ne me souhaites même plus bonne nuit ? 🥺","J'avoue que nos petits messages du soir me manquent.","Tu t'endors sans me dire bonne nuit maintenant ? 😕","J'aurais bien aimé avoir mon petit message avant de dormir ❤️","Tu ne penses plus à moi le soir ? 🥲","Bon… je vais dormir sans mon bisous du soir alors."];
+const GF_NUIT=["Bonne nuit mon cœur ❤️ fais de beaux rêves.","Dors bien toi aussi 🥰","Fais de beaux rêves, je t'embrasse 😘","Bonne nuit bébé, à demain ❤️","Tu vas me manquer jusqu'à demain 🥺","Je vais m'endormir en pensant à toi."];
+const GF_MANQUE=["Toi aussi, j'aimerais tellement être avec toi 🥺","J'ai hâte de te retrouver ❤️","Tu sais que j'aimerais bien te voir plus souvent ?","Viens me faire un câlin alors 🥰","Tu me manques aussi, beaucoup.","J'aimerais bien passer plus de temps avec toi.","Vivement qu'on se retrouve ❤️"];
+const GF_COMPL=()=>["Arrête, je vais rougir 😳","C'est adorable de ta part ❤️","Tu trouves vraiment ? 🥹","Et encore, tu ne m'as pas vue aujourd'hui 😂","Merci mon cœur 😘","Tu sais toujours comment me faire sourire.",`Toi aussi, tu es ${me().sexe==='f'?'belle':me().sexe==='m'?'beau':'magnifique'} ❤️`];
+const GF_ENVIE=["Oh, j'aurais trop aimé qu'on aille à la plage ensemble 🥺","Ça fait longtemps que je ne suis pas allée au cinéma.","J'aimerais trop découvrir ce restaurant un jour.","On devrait aller à la rivière un de ces jours.","J'ai vu des photos de cet endroit, ça a l'air magnifique.","Ça me ferait plaisir de passer une journée avec toi.","J'aurais bien aimé faire ça avec toi ❤️","Tu sais, ça fait longtemps qu'on n'a pas fait de sortie tous les deux.","J'aimerais bien qu'on se fasse un petit restaurant.","Ça te dirait qu'on aille quelque part ensemble un de ces jours ?"];
+const GF_OUI=["Avec plaisir ! 🥰","Ouiii, j'aimerais trop !","Oh, ça me ferait vraiment plaisir ❤️","J'ai hâte qu'on y soit !","Rien que d'être avec toi, ça me va.","Trop bonne idée, mon cœur 😘"];
+const GF_AVENIR=["J'aimerais beaucoup voyager plus tard. Ce serait encore mieux avec toi ❤️","J'aimerais avoir mon propre appartement un jour.","Je rêve de découvrir plein de pays.","J'aimerais construire quelque chose de sérieux avec la bonne personne.","J'espère qu'on sera encore ensemble dans quelques années 🥰"];
+const GF_TENDRE=["Tu sais que je tiens énormément à toi ?","Je suis bien quand je suis avec toi ❤️","Tu me rends heureuse.","J'aime nos petits moments ensemble.","J'aimerais te faire un câlin là maintenant.","Tu es {p:important·e} pour moi.","J'espère que tu sais à quel point je t'aime.","J'aime quand tu prends soin de moi.","Je me sens bien à tes côtés."];
+const GF_ETAPE=[null,["Tu es un peu {p:distant·e} ces derniers temps, non ?","J'ai l'impression qu'on se parle moins.","Tu ne fais plus autant attention à moi qu'avant."],
+ ["J'aimerais que tu prennes un peu plus d'initiatives.","C'est toujours moi qui dois réclamer ton attention ?","J'aimerais que tu me proposes des sorties de temps en temps.","J'ai besoin de sentir que tu as envie d'être avec moi."],
+ ["J'ai l'impression que notre relation passe après tout le reste.","Je ne veux pas avoir à réclamer constamment de l'attention.","J'ai besoin de plus d'efforts dans cette relation.","Je commence à me demander si tu tiens toujours autant à moi."]];
+const GF_FIN=["Je crois qu'on ne recherche plus la même chose.","Je ne me sens plus vraiment aimée dans cette relation.","J'ai essayé de t'expliquer ce qui me manquait, mais rien ne change.","Je pense qu'il vaut mieux qu'on s'arrête là."];
+/* ce que le joueur fait pour elle (messages, gestes, sorties) */
+function gfNote(id,k){const c=pcInit();if(!c||c.id!==id)return;gfInit(c);c[k]=G.day;if(k==='out'){if(c.wish){c.wish=null;c.wIgn=Math.max(0,c.wIgn-1)}}}
+function gfHear(id,text){if(G.partner!==id)return;const c=pcInit();if(!c)return;gfInit(c);const t=text.toLowerCase().replace(/[’`]/g,"'");
+ if(/^(bonjour|coucou|hello|salut|hey|bien dormi|bon matin|wesh|wsh|cc|slt|bjr)\b/.test(t)&&G.min<12*60){c.gm=G.day;pcCare(2,'gm')}
+ if(/(bonne nuit|dors bien|fais de beaux r[eê]ves|je vais (dormir|me coucher)|bonne soirée et bonne nuit)/.test(t)){c.gn=G.day;pcCare(2,'gn')}
+ if(COMPL_RE.test(t)){c.cp=G.day;pcCare(3,'cp')}
+ if(/(je t'aime|tu me manques|je pense à toi|je pense a toi|je tiens à toi|je tiens a toi|t'es (tout|toute) pour moi|tu comptes pour moi|bisou|câlin|calin|❤|😘|🥰)/.test(t)){c.aff=G.day;pcCare(2,'aff')}
+ if(SORTIE_RE.test(t)&&!STOP_OUT_RE.test(t)){gfNote(id,'out');pcCare(5,'out')}}
+/* chaque matin : ses envies ignorées, les attentions qui manquent, les étapes jusqu'à la rupture */
+function gfDay(){const c=pcInit();if(!c||!gfOf(c.id))return false;gfInit(c);const id=c.id,d=G.day;
+ if(c.wish&&d-c.wish.day>=3){c.wish=null;c.wIgn++;c.h=clamp(c.h-4,0,100)}
+ if(d-(G.pday!=null?G.pday:d)<4)return false;
+ const miss=[d-c.gm>3,d-c.gn>3,d-c.cp>6,d-c.out>8||c.wIgn>=2,d-c.gest>6,d-Math.max(c.aff,c.cp,c.gest)>4].filter(Boolean).length;
+ if(miss>=3)c.ng++;else if(miss<=1)c.ng=Math.max(0,c.ng-2);
+ const st=c.ng>=9?4:c.ng>=6?3:c.ng>=4?2:c.ng>=2?1:0;
+ if(st>c.stg&&st<4){c.stgMsg=st;c.h=clamp(c.h-3*st,0,100)}
+ if(st===0&&c.stg>=2)c.stgMsg=-1;/* tu as fait des efforts : elle le remarque */
+ c.stg=st;
+ /* la rupture n'est pas automatique : elle dépend de la durée, de son amour (h) et de tes efforts récents */
+ if(st===4&&c.h<55&&Math.random()<clamp((c.ng-8)*.12+(55-c.h)/100-(miss<=2?.15:0),0,.8)){pushMsg(id,'them',genderize(pickR(GF_FIN),id));breakUp(id,1,1);G.pc=null;return true}
+ return false}
+/* dans la journée : message d'étape, remarque sur la bonne nuit, envie de sortie, mot tendre */
+function gfTick(id,say,h,ph,done,set){const c=gfInit(pcInit()),d=G.day;
+ if(c.stgMsg&&h>=12&&h<=21&&ph.type!=='cours'){const st=c.stgMsg;c.stgMsg=0;
+  if(st<0){say(pickR(["J'aime quand tu prends soin de moi.","Je me sens bien à tes côtés.","Tu me rends heureuse."]));return true}
+  say(pickR(GF_ETAPE[st]),{mq:{k:'pneg',o:['Pardon, je vais faire plus attention ❤️','On se voit ce week-end ? Rien que nous deux ❤️',P('Je suis juste débordé·e avec les cours'),P('T\'es trop collant·e')],d:{}}});c.ev=d;return true}
+ if(h===22&&!done('nr')&&d-c.gn>=3&&d-(G.pday??d)>=3&&d-(c.gnR??-9)>=3&&Math.random()<(d-c.gn>=4?1:.6)){set('nr');c.gnR=d;c.h=clamp(c.h-2,0,100);say(pickR(GF_NUITR));return true}
+ if(ph.type==='cours')return true;
+ if(!c.wish&&h>=12&&h<=20&&d-c.out>=3&&d-(c.wishD??-9)>=4&&!G.plans.some(x=>x.by===id&&x.day>=d&&['pending','hour','accepted'].includes(x.status))&&Math.random()<.08){c.wish={day:d};c.wishD=d;say(pickR(GF_ENVIE));return true}
+ if(c.h>=55&&!c.stg&&h>=12&&h<=21&&!done('td')&&Math.random()<.04){set('td');say(pickR(GF_TENDRE));return true}
+ return false}
 const pcTxt=h=>h>=80?'Fusionnel 💞':h>=60?'Ça va bien 😊':h>=40?'Un peu tendu 😕':h>=20?'Ça va mal 😣':'Au bord de la rupture 💔';
 const capF=s=>s.replace(/^./,c=>c.toUpperCase());
 /* chaque matin */
-function pcDay(){const c=pcInit();if(!c)return;const id=c.id,gap=G.day-c.last;
+function pcDay(){const c=pcInit();if(!c)return;const id=c.id,gap=G.day-c.last;if(gfDay())return;
  c.h=clamp(c.h-1-(gap>=3?2:0)-(gap>=5?2:0)+(G.rel[id].ami>=70?1:0),0,100);c.care={};
  /* quand ça va mal, quelqu'un d'autre peut lui plaire */
  if(!c.tent&&c.h<45&&Math.random()<.12){const L=NPCS.map(n=>n.id).filter(y=>y!==id&&crCan(id,y)&&!coupleOf(y));if(L.length)c.tent=pickR(L)}
  if(c.tent&&c.h>=70&&Math.random()<.3)c.tent=null;
  c.low=c.h<10?c.low+1:0;
- if((c.low>=2||c.tent&&c.h<25&&Math.random()<.15)&&ltOf(id)!=='distant')pcLeave(id)}
+ if((c.low>=2||c.tent&&c.h<25&&Math.random()<.15)&&ltOf(id)!=='distant'&&(!gfOf(id)||c.stg>=4))pcLeave(id)}
 /* il ou elle te quitte */
-function pcLeave(id){const c=G.pc,y=c&&c.tent;pushMsg(id,'them',genderize(pickR(y?[`Faut que je te dise un truc… je crois que je ressens quelque chose pour ${CNAME(y)}. Je préfère arrêter avant de te faire plus de mal 💔`]:["Faut qu'on parle… je crois que c'est mieux qu'on arrête. Ça marche plus entre nous 💔","Je t'aime bien, mais je suis plus heureux·se avec toi… on arrête là 💔","J'ai beaucoup réfléchi… je crois qu'on devrait se séparer. Pardon 💔"]),id));
+function pcLeave(id){const c=G.pc,y=c&&c.tent;pushMsg(id,'them',genderize(pickR(!y&&gfOf(id)?GF_FIN:y?[`Faut que je te dise un truc… je crois que je ressens quelque chose pour ${CNAME(y)}. Je préfère arrêter avant de te faire plus de mal 💔`]:["Faut qu'on parle… je crois que c'est mieux qu'on arrête. Ça marche plus entre nous 💔","Je t'aime bien, mais je suis plus heureux·se avec toi… on arrête là 💔","J'ai beaucoup réfléchi… je crois qu'on devrait se séparer. Pardon 💔"]),id));
  breakUp(id,1,1);G.pc=null;if(y&&!coupleOf(y)&&crCan(y,id))setTimeout(()=>{if(!coupleOf(id)&&!coupleOf(y))formCouple(id,y,'tent')},10)}
 /* les disputes : un reproche, juste ou non */
 function pcFightPick(id){const c=G.pc,pn=petName(id),ids=NPCS.map(n=>n.id).filter(x=>x!==id&&metOf(x));
@@ -3934,7 +3999,7 @@ function pcEvents(){const c=pcInit();if(!c)return;const id=c.id,h=Math.floor(G.m
  if(ph.type==='cours'||h<12||h>21||c.cold>=d||d-c.ev<2)return;
  if(ltEvents(c))return;
  /* elle ou il te reproche de le ou la délaisser */
- if(c.h<45&&Math.random()<.15){c.ev=d;pushMsg(id,'them',genderize(pickR(["J'ai l'impression que tu t'intéresses plus à moi…","On se parle presque plus… il se passe quoi ? 😔","Tu me manques, mais j'ai l'impression que c'est pas réciproque 🥺"]),id),
+ if(!gfOf(id)&&c.h<45&&Math.random()<.15){c.ev=d;pushMsg(id,'them',genderize(pickR(["J'ai l'impression que tu t'intéresses plus à moi…","On se parle presque plus… il se passe quoi ? 😔","Tu me manques, mais j'ai l'impression que c'est pas réciproque 🥺"]),id),
   {mq:{k:'pneg',o:['Pardon, je vais faire plus attention ❤️','On se voit ce week-end ? Rien que nous deux ❤️',P('Je suis juste débordé·e avec les cours'),P('T\'es trop collant·e')],d:{}}});return}
  /* une dispute */
  if(Math.random()<.025+(70-c.h)/900){const f=pcFightPick(id);c.ev=d;pushMsg(id,'them',genderize(P(f.t),id),{mq:{k:'pfight',o:['Tu as raison, pardon… je suis désolé·e','Je t\'explique calmement','Tu exagères là…','Je change de sujet'].map(P),d:{just:f.just?1:0}}});return}
@@ -3942,7 +4007,7 @@ function pcEvents(){const c=pcInit();if(!c)return;const id=c.id,h=Math.floor(G.m
  if(Math.random()<.035){const inf=pcInformer(id);if(inf){c.ev=d;pcRumor(inf,id)}}}
 MQ_FX.pneg=(id,j)=>{const c=pcInit();if(!c)return '';
  if(j===0){pcCare(6);c.prom=G.day;return pickR(["D'accord… je te crois ❤️","Merci… j'avais besoin de l'entendre 🥺","Ok ❤️ Tu me manquais c'est tout"])}
- if(j===1){pcCare(10);G.ptRdv=null;return pickR(["Oui !! 🥰 J'ai trop hâte","Tu sais parler toi 😏❤️ Avec plaisir","Rien que nous deux… j'adore l'idée 🥰"])}
+ if(j===1){pcCare(10);G.ptRdv=null;gfNote(id,'out');return pickR(["Oui !! 🥰 J'ai trop hâte","Tu sais parler toi 😏❤️ Avec plaisir","Rien que nous deux… j'adore l'idée 🥰"])}
  if(j===2){pcCare(2);return pickR(["Je comprends… mais un message ça prend deux secondes 😕","Ok… fais juste un effort stp","Mouais… le bac, toujours le bac 😮‍💨"])}
  ltNice(-4);c.h=clamp(c.h-14,0,100);c.cold=G.day+1;relChange(id,-4,-6);return pickR(["Collant·e ?? Ok. Je te laisse tranquille alors.","Wow. Merci 🙃","Ok… je retiens."])};
 MQ_FX.pfight=(id,j,d)=>{const c=pcInit();if(!c)return '';const J=d.just;
@@ -5949,10 +6014,10 @@ function personAct(id,a){if(a==='sortie'&&G.noOut)delete G.noOut[id];
 const takenBy=id=>{const c=coupleOf(id);return c&&c!=='me'?c:null};
 function seenFlirt(id){if(!G.partner||G.partner===id)return '';const map=presence(phase());if(!(map[G.place]||[]).includes(G.partner))return '';
  relChange(G.partner,-4,-10);G.pfight=G.day;pushMsg(G.partner,'them',pickR(["J'ai tout vu. Sympa… 😒","Sérieux ?? Devant moi ?","On en parle plus tard."]));const m=P(`${WHO[G.partner].name} t'a vu·e faire les yeux doux à ${WHO[id].name}`);note(m);return ' · '+m}
-function romActs(id){return G.partner===id?[['calin','Faire un câlin 🤗'],['main','Lui prendre la main 🤝'],['bisou','Faire un bisou 😘'],['cadeau','Offrir un cadeau 🎁'],['rdv','Proposer un rendez-vous 💘'],['rompre','Rompre 💔']]
+function romActs(id){return G.partner===id?[['calin','Faire un câlin 🤗'],['main','Lui prendre la main 🤝'],['bisou','Faire un bisou 😘'],['fleurs','Offrir des fleurs 💐'],['surprise','Lui préparer une surprise 🎉'],['cadeau','Offrir un cadeau 🎁'],['resto',"L'inviter au restaurant 🍽️"],['rdv','Proposer un rendez-vous 💘'],['rompre','Rompre 💔']]
  :[['regard','Lancer un regard complice 👀'],['mot','Glisser un mot doux 💌'],['main','Lui frôler la main 🤭'],['cadeau','Offrir un cadeau romantique 🎁'],['rdv','Proposer un rendez-vous amoureux 💘'],['declarer','Demander de sortir ensemble ❤️']]}
 function romHTML(id){if(!(iLike(id)||G.partner===id))return '';const k=phase().key+id;
- return `<span class="eyebrow">💘 Romance</span><div class="acts">${romActs(id).map(([a,l])=>{const off=a==='cadeau'?G.done[G.day+'gift'+id]:a==='rdv'?G.done[G.day+'rdv'+id]:a==='declarer'?G.done[G.day+'decl'+id]:G.done[k+'ro'+a];return `<button class="act" type="button" data-ro="${a}" data-id="${id}" ${off?'disabled':''}><span>${l}</span></button>`}).join('')}</div>`}
+ return `<span class="eyebrow">💘 Romance</span><div class="acts">${romActs(id).map(([a,l])=>{const off=a==='cadeau'?G.done[G.day+'gift'+id]:a==='rdv'||a==='resto'?G.done[G.day+'rdv'+id]:a==='declarer'?G.done[G.day+'decl'+id]:G.done[k+'ro'+a];return `<button class="act" type="button" data-ro="${a}" data-id="${id}" ${off?'disabled':''}><span>${l}</span></button>`}).join('')}</div>`}
 function romOut(id,line,ch,extra){const o=$('paOut');if(o)o.innerHTML=`<b>${WHO[id].name} :</b> « ${esc(genderize(line,id))} »${ch||extra?`<br><small class="muted">${esc([ch,extra].filter(Boolean).join(' · '))}</small>`:''}`}
 function declareTo(id){const r=G.rel[id],t=takenBy(id);G.done[G.day+'decl'+id]=1;G.confessed=G.confessed||{};G.confessed[id]=1;
  if(t)return {line:`Je suis touché·e… mais je suis avec ${WHO[t].name}. Je suis désolé·e.`,ch:relChange(id,-1,-3)};
@@ -5964,13 +6029,16 @@ function declareTo(id){const r=G.rel[id],t=takenBy(id);G.done[G.day+'decl'+id]=1
 function romAct(id,a){const ph=phase(),k=ph.key+id,r=G.rel[id],f=FICHES[id],V=VOICE[id],t=takenBy(id),likes=npcLikesMe(id),mine=G.partner===id;
  if(a==='cadeau'){openSheet(giftSheet(id));return}
  if(a==='rdv'){openSheet(rdvSheet(id));return}
+ if(a==='resto'){proposeDate(id,'resto');return}
  if(a==='rompre'){breakUpSheet(id);return}
  if(G.energy<2){toast(P('Trop fatigué·e : va manger ou te reposer'));return}
  G.energy=clamp(G.energy-2,0,100);let da=0,dl=0,line;
  if(a==='declarer'){const d=declareTo(id);romOut(id,d.line,d.ch);if(d.ok)setTimeout(()=>openPerson(id),1600);checkObjectives();saveG();drawHUD();return}
  G.done[k+'ro'+a]=1;
- if(mine)pcCare(3,'ro'+a);
- if(mine){if(a==='calin'){da=3;dl=4;line=pickR(["*se blottit contre toi* 🥹","J'avais besoin de ça 💕","Reste encore un peu…"])}
+ if(mine){pcCare(a==='fleurs'||a==='surprise'?5:3,'ro'+a);gfNote(id,'gest')}
+ if(mine){if(a==='fleurs'){da=2;dl=6;line=pickR(gfOf(id)?["Des fleurs ? Pour moi ?? 🥹💐","Elles sont magnifiques… merci mon cœur ❤️","Personne ne m'offre jamais de fleurs… t'es {p:adorable} 🥰"]:["Des fleurs ? 😳 Merci… ça me touche ❤️","T'es trop mignon·ne 🥹💐"])}
+  else if(a==='surprise'){da=3;dl=7;line=pickR(["Attends… tu as préparé tout ça pour moi ?? 😭❤️","J'en reviens pas… merci, vraiment 🥹","T'es incroyable, tu le sais ? 🥰"])}
+  else if(a==='calin'){da=3;dl=4;line=pickR(["*se blottit contre toi* 🥹","J'avais besoin de ça 💕","Reste encore un peu…"])}
   else if(a==='main'){da=2;dl=4;line=pickR(["*serre ta main et sourit*","On marche comme ça jusqu'en cours ? 🥰","*entrelace ses doigts aux tiens*"])}
   else{da=2;dl=6;line=pickR(["*rougit* Pas devant tout le monde 🙈… encore un ?","😘❤️","T'es trop mignon·ne quand tu fais ça"]);if(Math.random()<.25)fPotins(`on a vu ${myHandle()} et ${WHO[id].handle} s'embrasser près des casiers 😳💞`)}}
  else if(a==='regard'){if(likes&&!t){da=1;dl=Math.round(2+f.rom*3);line=pickR(["*rougit et détourne les yeux* 🙈","*te rend ton sourire*","Pourquoi tu me regardes comme ça ? 😳"])}else{line=t?"*détourne le regard*":"*ne remarque rien et continue de parler*"}}
@@ -5986,7 +6054,7 @@ function giftSheet(id,msg){const done=G.done[G.day+'gift'+id];
  +(msg?`<div class="card felt"><p style="margin:0">${msg}</p></div>`:'')
  +(done?`<p class="muted">Un cadeau par jour et par personne. Reviens demain 😉</p>`:`<div class="choices">${giftsFor(id).map(x=>`<button class="choice" type="button" data-gift="${x.k}" data-id="${id}" ${GEMS_ON&&x.g>G.gems?'disabled':''}>${esc(x.n)}${GEMS_ON?`<small class="t-pos">${x.g?x.g+' gemmes':'gratuit'}</small>`:''}</button>`).join('')}</div>`)
  +`<div class="row"><button class="gbtn ghost" type="button" data-pback="${id}">Retour</button></div>`}
-function giveGift(id,gk){if(G.done[G.day+'gift'+id])return;if(G.partner===id)pcCare(6,'gift');const x=giftsFor(id).find(g=>g.k===gk);if(!x||GEMS_ON&&x.g>G.gems)return;const r=G.rel[id],t=takenBy(id),likes=npcLikesMe(id),mine=G.partner===id;
+function giveGift(id,gk){if(G.done[G.day+'gift'+id])return;if(G.partner===id){pcCare(6,'gift');gfNote(id,'gest')}const x=giftsFor(id).find(g=>g.k===gk);if(!x||GEMS_ON&&x.g>G.gems)return;const r=G.rel[id],t=takenBy(id),likes=npcLikesMe(id),mine=G.partner===id;
  if(GEMS_ON)G.gems-=x.g;G.done[G.day+'gift'+id]=1;let da=x.da,dl=x.dl,line;
  if(t){dl=0;da=Math.max(0,da-1);line=`C'est adorable… mais je suis avec ${WHO[t].name}, je ne peux pas accepter ça comme ça 😕`}
  else if(!likes){dl=0;da+=1;line=pickR(["Oh, merci ! C'est trop gentil… en ami·e, hein ? 😅","Trop mignon, merci 😊"])}
@@ -6007,7 +6075,8 @@ function proposeDate(id,spot){if(G.done[G.day+'rdv'+id])return;G.done[G.day+'rdv
  if(Math.random()<p&&!G.plans.some(x=>x.by===id&&x.status==='accepted')){
   let day=G.day,hour=18;if(ph.type!=='weekend'&&G.min>=16*60||G.min>=17*60+30){day=G.day+1;hour=wdOf(day)>=5||!schoolDay(day)?15:18}
   const pl={id:'pl'+Date.now()+Math.floor(Math.random()*999),by:id,day,hour,place:spot,status:'accepted',date:true};G.plans.push(pl);
-  line=pickR(["Oui !! J'ai trop hâte 🥹💕","Un vrai rendez-vous ? Avec toi ? Oui 😳❤️","Carrément. Je mets ma plus belle tenue 😏"])+` · ${PLACE_OUT[spot]} ${planWhen(pl)}`;ch=relChange(id,1,3);note(`💘 Rendez-vous avec ${WHO[id].name} ${PLACE_OUT[spot]} ${planWhen(pl)}`);
+  if(mine){gfNote(id,'out');gfNote(id,'gest');pcCare(6,'out')}
+  line=pickR(gfOf(id)?GF_OUI:["Oui !! J'ai trop hâte 🥹💕","Un vrai rendez-vous ? Avec toi ? Oui 😳❤️","Carrément. Je mets ma plus belle tenue 😏"])+` · ${PLACE_OUT[spot]} ${planWhen(pl)}`;ch=relChange(id,1,3);note(`💘 Rendez-vous avec ${WHO[id].name} ${PLACE_OUT[spot]} ${planWhen(pl)}`);
   if(G.partner&&!mine)jealous(id)}
  else{line=t?`Je ne peux pas… je suis avec ${WHO[t].name}.`:!npcLikesMe(id)?pickR(["Un rendez-vous… en ami·e alors ? Non, désolé·e, je préfère pas 😅","Je t'adore, mais pas comme ça…"]):pickR(["C'est un peu tôt pour moi… 🙈","Pas cette fois, mais redemande-moi 😉","Je… je ne suis pas prêt·e"]);ch=relChange(id,-1,t||!npcLikesMe(id)?-4:-1)}
  saveG();drawHUD();openSheet(rdvSheet(id,`<b>${WHO[id].name} :</b> « ${esc(genderize(line,id))} »${ch?`<br><small class="muted">${esc(ch)}</small>`:''}`))}
