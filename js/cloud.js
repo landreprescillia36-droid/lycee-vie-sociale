@@ -49,7 +49,8 @@
   const msg=`<p class="muted" id="cloudMsg" role="status">${esc(status)}</p>`;
   if(user)openSheet(`${sheetHead('Mon compte',esc(user.email||''))}
    <p class="story-text">Ta partie est sauvegardée en ligne : connecte-toi avec le même compte sur ton téléphone ou ton ordinateur pour la retrouver.</p>${msg}
-   <div class="row"><button class="gbtn ghost" type="button" id="cloudLogout">Se déconnecter</button><button class="gbtn" type="button" id="cloudSaveNow">Sauvegarder maintenant</button></div>`);
+   <div class="row"><button class="gbtn ghost" type="button" id="cloudLogout">Se déconnecter</button><button class="gbtn" type="button" id="cloudSaveNow">Sauvegarder maintenant</button></div>
+   <button class="linkbtn danger-link" type="button" id="cloudDelAsk">Supprimer mon compte</button>`);
   else openSheet(`${sheetHead('Mon compte','Retrouve ta partie sur tous tes appareils')}
    <button class="gbtn google-btn" type="button" id="cloudGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continuer avec Google</span></button>
    <p class="muted or-sep"><span>ou avec ton e-mail</span></p>
@@ -57,6 +58,19 @@
    <label class="muted" for="cloudPass">Mot de passe (6 caractères minimum)</label><div class="composer"><input id="cloudPass" type="password" minlength="6" autocomplete="current-password" required></div>
    ${msg}<div class="row"><button class="gbtn ghost" type="button" id="cloudSignup">Créer un compte</button><button class="gbtn" type="submit">Se connecter</button></div></form>`);
  }
+ /* suppression du compte (fonction supprimer_mon_compte, voir supabase/suppression-compte.sql) */
+ function delAsk(){openSheet(`${sheetHead('Supprimer mon compte',esc(user.email||''))}
+   <p class="story-text">Ton compte et ta sauvegarde en ligne seront <b>effacés définitivement</b>. On ne pourra pas les récupérer.</p>
+   <p class="muted">La partie enregistrée sur cet appareil reste ici, sauf si tu choisis de l'effacer aussi.</p>
+   <label class="delchk"><input type="checkbox" id="cloudDelLocal"> Effacer aussi la partie de cet appareil</label>
+   <p class="muted" id="cloudMsg" role="status"></p>
+   <div class="row"><button class="gbtn ghost" type="button" id="cloudDelNo">Annuler</button><button class="gbtn danger" type="button" id="cloudDelYes">Supprimer définitivement</button></div>`)}
+ async function delYes(){const wipe=$('cloudDelLocal')&&$('cloudDelLocal').checked;clearTimeout(timer);timer=null;say('Suppression…');
+  const {error}=await sb.rpc('supprimer_mon_compte');
+  if(error){say('Suppression impossible pour l\'instant ('+(/function|schema|not find/i.test(error.message)?'service pas encore prêt':'pas de réseau ?')+'). Réessaie plus tard ou écris à landreprescillia36@gmail.com.');return}
+  user=null;await sb.auth.signOut().catch(()=>{});
+  if(wipe){write(KEY,null);write(GKEY,null);location.reload();return}
+  closeSheet();toast('Ton compte a été supprimé')}
  const say=t=>{status=t;const m=$('cloudMsg');if(m)m.textContent=t};
  const creds=()=>({email:($('cloudEmail').value||'').trim(),password:$('cloudPass').value||''});
  async function login(){const c=creds();if(!c.email||c.password.length<6){say('Écris ton e-mail et un mot de passe de 6 caractères minimum.');return}
@@ -77,6 +91,9 @@
   else if(id==='cloudSignup')signup();
   else if(id==='cloudSaveNow'){lastSent=null;say('Envoi…');pushNow().then(()=>say(status))}
   else if(id==='cloudLogout'){pushNow().finally(()=>sb.auth.signOut());closeSheet();toast('Déconnecté·e : ta partie reste sur cet appareil')}
+  else if(id==='cloudDelAsk')delAsk();
+  else if(id==='cloudDelNo')open();
+  else if(id==='cloudDelYes')delYes();
   else if(id==='cloudUseOnline'&&pending)useOnline(pending);
   else if(id==='cloudKeepLocal'){checked=true;lastSent=null;closeSheet();pushNow().then(()=>toast('Partie de cet appareil envoyée en ligne'))}});
 

@@ -657,3 +657,7 @@ details.reglages[open] summary::after{content:"▴"}
 /* atelier : zones tactiles d'au moins 44 px */
 .sub{min-height:44px;padding:10px 15px}
 .sdice,.colwheel.sm,.dice{width:44px;height:44px}
+/* suppression du compte */
+.danger-link{color:#d64545;margin-top:10px}
+.delchk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.delchk input{width:22px;height:22px;accent-color:#d64545}
