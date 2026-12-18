@@ -5,3 +5,6 @@ tools/captures/
 .env.*
 .DS_Store
 lycee-vie-sociale.zip
+/www/
+/android/
+/sortie/

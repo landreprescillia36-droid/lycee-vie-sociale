@@ -1,0 +1,58 @@
+# Fabrique l'appli Android (fichier .aab pour le Play Store) avec Capacitor.
+# Lancement : onglet Actions → « Appli Android » → Run workflow. Le fichier est dans « Artifacts » en bas de la page du lancement.
+# Signature : la clé d'envoi chiffrée est dans tools/android/upload.jks.enc ; son mot de passe est le secret ANDROID_KEY_PASSWORD.
+name: Appli Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [playstore]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Capacitor
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3
+      - name: Fichiers du jeu
+        run: |
+          mkdir -p www
+          cp -r index.html manifest.webmanifest css js fonts icons assets legal www/
+          # dans l'appli : seulement les .webp (comme sur le site)
+          find www/assets -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) ! -name 'logo.png' -delete
+      - name: Projet Android
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --assetPath tools/android --iconBackgroundColor '#ffb627' --splashBackgroundColor '#E8EEF5' --splashBackgroundColorDark '#E8EEF5'
+          V=$(grep -o "APP_VERSION='[0-9]*'" js/app.js | grep -o '[0-9]*')
+          sed -i "s/versionCode [0-9]*/versionCode $((V*100 + GITHUB_RUN_NUMBER % 100))/; s/versionName \"[^\"]*\"/versionName \"$V\"/" android/app/build.gradle
+          sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          grep -n "versionCode\|versionName" android/app/build.gradle
+      - name: Fabrication
+        run: cd android && ./gradlew --no-daemon bundleRelease
+      - name: Signature
+        env:
+          PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          V=$(grep -o "APP_VERSION='[0-9]*'" js/app.js | grep -o '[0-9]*')
+          mkdir -p sortie
+          if [ -n "$PASS" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in tools/android/upload.jks.enc -out upload.jks -pass env:PASS
+            jarsigner -keystore upload.jks -storepass "$PASS" -keypass "$PASS" -sigalg SHA256withRSA -digestalg SHA-256 \
+              -signedjar "sortie/novalya-$V.aab" android/app/build/outputs/bundle/release/app-release.aab novalya
+            rm -f upload.jks
+          else
+            echo "::warning::Secret ANDROID_KEY_PASSWORD absent : fichier NON signé (refusé par le Play Store)."
+            cp android/app/build/outputs/bundle/release/app-release.aab "sortie/novalya-$V-non-signe.aab"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novalya-android
+          path: sortie/*.aab

@@ -1,5 +1,7 @@
 /* numéro de version visible dans l'appli (à augmenter avec VERSION dans sw.js) */
 const APP_VERSION='200';
+/* appli Android (Capacitor) : le jeu est dans l'appli, les mises à jour passent par le Play Store */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 /* gemmes mises de côté pour l'instant (demande de Prescillia) : le compteur G.gems continue en silence,
    mais rien ne les montre, ne les coûte ni ne les annonce. Remettre à true pour les réactiver. */
 const GEMS_ON=false;
@@ -6048,7 +6050,7 @@ function drawProfile(){
   <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="gbtn ghost" type="button" id="gEdit">Modifier mon avatar</button><button class="gbtn ghost" type="button" id="gFam">Modifier ma famille</button>${window.CLOUD?'<button class="gbtn ghost" type="button" id="gCompte">Mon compte</button>':''}</div></div></div>
  ${myCrushCard()}
  <div class="sec-title">Ma famille${me().nom?' · '+esc(me().nom):''}</div><div class="card list">${G.family.length?G.family.map(f=>`<div class="relrow"><div class="av">${avatarOf(f.id)}</div><div class="info"><div class="top"><span>${esc(f.name)}</span><small>${f.role} · ${S(f.id,f.trait)}</small></div><div class="gg"><span>Complicité</span><div class="bar"><i style="width:${G.famRel[f.id]}%;background:#ff9f5a"></i></div><b>${G.famRel[f.id]}</b></div></div><button class="gbtn ghost" type="button" data-chat="${f.id}">Écrire</button></div>`).join(''):'<p class="muted">Aucun membre de famille.</p>'}</div>
- <details class="card reglages"><summary><b>⚙️ Réglages</b></summary><p class="muted" style="margin:8px 0 0">Version ${APP_VERSION} · « Mettre à jour l'appli » est dans le menu ⚙</p><hr><button class="gbtn danger" type="button" id="gRestart">Recommencer la partie</button></details>`;
+ <details class="card reglages"><summary><b>⚙️ Réglages</b></summary><p class="muted" style="margin:8px 0 0">Version ${APP_VERSION}${NATIVE?'':" · « Mettre à jour l'appli » est dans le menu ⚙"}</p><hr><button class="gbtn danger" type="button" id="gRestart">Recommencer la partie</button></details>`;
  drawNav();saveG();
 }
 function drawView(){
@@ -7680,7 +7682,7 @@ function drawMenu(){
   <button class="mrow" type="button" data-m="notes"><span class="mic">📊</span><span><b>Mes notes</b><small>Moyenne du trimestre : ${fmtG(avg)}/20</small></span></button>
   ${GEMS_ON?'<button class="mrow" type="button" data-m="shop"><span class="mic">🛍️</span><span><b>Boutique</b><small>Bientôt disponible</small></span></button>':''}
   <button class="mrow" type="button" data-m="notif"><span class="mic">🔔</span><span><b>Notifications</b><small>${G.unread?G.unread+' nouvelle'+(G.unread>1?'s':''):'Ce qui s\'est passé récemment'}</small></span></button>
-  <button class="mrow" type="button" data-m="maj"><span class="mic">🔄</span><span><b>Mettre à jour l'appli</b><small>Version ${APP_VERSION}</small></span></button>
+${NATIVE?'':`  <button class="mrow" type="button" data-m="maj"><span class="mic">🔄</span><span><b>Mettre à jour l'appli</b><small>Version ${APP_VERSION}</small></span></button>`}
   <button class="mrow danger" type="button" data-m="quit"><span class="mic">🚪</span><span><b>Quitter la partie</b><small>Retour à l'atelier, ta partie est sauvegardée</small></span></button>
  </div><button class="gbtn ghost" type="button" data-m="x">Fermer</button></div>`;
  hudTick();

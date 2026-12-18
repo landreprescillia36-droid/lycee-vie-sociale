@@ -10,6 +10,10 @@
  if(!C.supabaseUrl||!C.supabaseAnonKey||!window.supabase)return;
  const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
  const TABLE='sauvegardes',THROTTLE=30000;
+ /* dans l'appli Android, le jeu tourne sur https://localhost : les liens des e-mails renvoient vers le site,
+    et la connexion Google (qui repasse par une page web) est cachée pour l'instant */
+ const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ const BACK=NAT?'https://landreprescillia36-droid.github.io/lycee-vie-sociale/':location.origin+location.pathname;
  let user=null,timer=null,lastSent=null,status='',checked=false,pending=null;
  const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
  const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -52,8 +56,8 @@
    <div class="row"><button class="gbtn ghost" type="button" id="cloudLogout">Se déconnecter</button><button class="gbtn" type="button" id="cloudSaveNow">Sauvegarder maintenant</button></div>
    <button class="linkbtn danger-link" type="button" id="cloudDelAsk">Supprimer mon compte</button>`);
   else openSheet(`${sheetHead('Mon compte','Retrouve ta partie sur tous tes appareils')}
-   <button class="gbtn google-btn" type="button" id="cloudGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continuer avec Google</span></button>
-   <p class="muted or-sep"><span>ou avec ton e-mail</span></p>
+   ${NAT?'':`<button class="gbtn google-btn" type="button" id="cloudGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continuer avec Google</span></button>
+   <p class="muted or-sep"><span>ou avec ton e-mail</span></p>`}
    <form class="stack" id="cloudForm"><label class="muted" for="cloudEmail">Adresse e-mail</label><div class="composer"><input id="cloudEmail" type="email" autocomplete="email" required></div>
    <label class="muted" for="cloudPass">Mot de passe (6 caractères minimum)</label><div class="composer"><input id="cloudPass" type="password" minlength="6" autocomplete="current-password" required></div>
    ${msg}<div class="row"><button class="gbtn ghost" type="button" id="cloudSignup">Créer un compte</button><button class="gbtn" type="submit">Se connecter</button></div></form>`);
@@ -81,7 +85,7 @@
   const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error)say(/not enabled|provider/i.test(error.message)?'La connexion Google n\'est pas encore activée.':'Connexion Google impossible : '+error.message)}
  async function signup(){const c=creds();if(!c.email||c.password.length<6){say('Écris ton e-mail et un mot de passe de 6 caractères minimum.');return}
-  say('Création du compte…');const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+  say('Création du compte…');const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:BACK}});
   if(error){say(/registered|exists/i.test(error.message)?'Ce compte existe déjà : clique sur « Se connecter ».':'Création impossible : '+error.message);return}
   if(!data.session)say('Compte créé ! Ouvre le lien reçu par e-mail pour le confirmer, puis connecte-toi.')}
 

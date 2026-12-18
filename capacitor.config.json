@@ -1,0 +1,6 @@
+{
+  "appId": "com.novalya.jeu",
+  "appName": "Novalya",
+  "webDir": "www",
+  "android": { "backgroundColor": "#E8EEF5" }
+}

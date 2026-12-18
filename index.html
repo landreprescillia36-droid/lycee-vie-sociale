@@ -146,7 +146,7 @@ window.addEventListener('error',function(e){var l=document.getElementById('loade
 <script src="js/cloud.js"></script>
 <script>
 /* application installable : le service worker n'existe qu'en https ou sur localhost (pas en ouvrant le fichier directement) */
-if('serviceWorker' in navigator && location.protocol!=='file:'){
+if('serviceWorker' in navigator && location.protocol!=='file:' && !(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
   /* nouvelle version installée : on recharge une fois pour l'afficher tout de suite */
   const avant=!!navigator.serviceWorker.controller;let fait=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(avant&&!fait){fait=true;location.reload()}});
