@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -36,7 +36,7 @@ jobs:
           npx cap sync android
           grep -n "versionCode\|versionName" android/app/build.gradle
       - name: Fabrication
-        run: cd android && ./gradlew --no-daemon bundleRelease
+        run: cd android && ./gradlew --no-daemon bundleRelease assembleRelease
       - name: Signature
         env:
           PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -47,6 +47,10 @@ jobs:
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in tools/android/upload.jks.enc -out upload.jks -pass env:PASS
             jarsigner -keystore upload.jks -storepass "$PASS" -keypass "$PASS" -sigalg SHA256withRSA -digestalg SHA-256 \
               -signedjar "sortie/novalya-$V.aab" android/app/build/outputs/bundle/release/app-release.aab novalya
+            # APK pour installer directement sur un téléphone (test), signé avec la même clé
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-aligne.apk
+            $BT/apksigner sign --ks upload.jks --ks-pass env:PASS --key-pass env:PASS --ks-key-alias novalya --out "sortie/novalya-$V-test.apk" app-aligne.apk
             rm -f upload.jks
           else
             echo "::warning::Secret ANDROID_KEY_PASSWORD absent : fichier NON signé (refusé par le Play Store)."
@@ -55,4 +59,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: novalya-android
-          path: sortie/*.aab
+          path: sortie/*
